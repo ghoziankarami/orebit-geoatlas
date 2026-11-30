@@ -8,6 +8,12 @@ tier atau tes, jangan push, jangan merge. Model dan sesi kamu harus berbeda dari
 
 TARGET: AUTO
 
+0. SINKRON AMAN (lakukan dulu, sebelum membaca aturan):
+   `git fetch`. Bila branch sekarang `main`, `git status --porcelain` kosong, dan `git merge --ff-only origin/main`
+   berhasil: biarkan. Bila tidak (ada perubahan lokal, branch lain, atau main menyimpang dari origin):
+   JANGAN pull, merge, rebase, reset, atau stash; catat "main lokal tertinggal/menyimpang" di laporan dan baca
+   aturan dari `git show origin/main:<file>` (bukan dari file lokal).
+
 1. BACA ATURAN: AGENTS.md (dan PIPELINE.md / CLAUDE.md bila ada), docs/INVARIANTS.md, runbook WP atau playbook
    (peran, gerbang per risiko, "Disiplin plan", otorisasi gelombang).
 2. TEMUKAN BAHAN SENDIRI (hanya baca):

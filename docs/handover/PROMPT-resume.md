@@ -5,7 +5,13 @@ Tempel ke sesi baru yang dibuka di folder repo ini, dengan model orkestrator ses
 ```text
 RESUME. Kamu Orchestrator untuk repo ini. Jangan bertanya "lanjut?"; ikuti langkah ini.
 
-0. BACA ATURAN: AGENTS.md (dan PIPELINE.md / CLAUDE.md bila ada), lalu runbook WP atau playbook,
+0a. SINKRON AMAN (lakukan dulu, sebelum membaca aturan):
+   `git fetch`. Bila branch sekarang `main`, `git status --porcelain` kosong, dan `git merge --ff-only origin/main`
+   berhasil: biarkan. Bila tidak (ada perubahan lokal, branch lain, atau main menyimpang dari origin):
+   JANGAN pull, merge, rebase, reset, atau stash; catat "main lokal tertinggal/menyimpang" di laporan dan baca
+   aturan dari `git show origin/main:<file>` (bukan dari file lokal).
+
+0b. BACA ATURAN: AGENTS.md (dan PIPELINE.md / CLAUDE.md bila ada), lalu runbook WP atau playbook,
    khusus bagian "Profil model, otorisasi gelombang dan disiplin plan" dan "Disiplin plan".
 
 1. LIHAT KONDISI (hanya baca):
