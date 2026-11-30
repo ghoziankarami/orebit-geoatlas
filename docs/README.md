@@ -26,6 +26,8 @@ Kelas dokumen yang diizinkan:
 | `docs/handover/HANDOVER-geoatlas.md` | operasional | Dokumen handover operasional yang memuat satu-satunya `## ACTIVE CHECKPOINT` |
 | `docs/handover/WORK-PACKAGES-geoatlas.md` | rencana | Registry dan kartu Work Package (`WP-01`..`WP-20`) untuk eksekutor T1 dan reviewer T2/T3 |
 | `docs/handover/PROMPT-close-all-tasks.md` | operasional | Prompt eksekusi satu kali (gerbang G1–G8, tabel closing 28 tugas, dan loop multi-agent) |
+| `docs/handover/PROMPT-resume.md` | operasional | Prompt resume orkestrator: baca kondisi, profil model, loop WP, laporan A–D |
+| `docs/handover/PROMPT-review.md` | operasional | Prompt reviewer independen umum (TARGET: AUTO) |
 | `docs/runbooks/agent-work-packages.md` | operasional | Standar kerja Work Package, pemisahan peran Eksekutor–Reviewer, lane, dan Definition of Done |
 | `docs/runbooks/fast-local-orchestration.md` | operasional | Panduan CI lokal cepat (`local-ci.sh`), micro-brief hemat token (`wp.py brief`), dan wave paralel |
 | `docs/runbooks/deploy-atlas-vps.md` | operasional | Runbook deploy produksi `atlas.orebit.id` dan verifikasi HTTP Range / SHA256 |
