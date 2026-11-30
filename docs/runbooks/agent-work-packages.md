@@ -71,3 +71,18 @@ Setiap WP di [WORK-PACKAGES-geoatlas.md](../handover/WORK-PACKAGES-geoatlas.md) 
 - `**Selesai bila (DoD):**`
 - `**Tes:**`
 - `**STOP-TANYA:**`
+
+## 5. Profil model, otorisasi gelombang dan disiplin plan (sama di semua repo Orebit)
+
+**Profil menurut model yang tersedia.** Penuh (eksekutor T3 + reviewer T2: Claude Code, Codex, Antigravity): semua risiko. CommandCode (`deepseek/deepseek-v4.1-flash` + `claude-haiku-5-5` saja): hanya kartu **LOW/MEDIUM**; kartu HIGH/RELEASE tidak dipaksakan: dilewati, dicatat "menunggu harness T2/T3", lanjut WP lain. Review HIGH boleh dilakukan pemilik di luar agent: jalankan `wp.py review` di sesi Sonnet atau GPT Sol 6.2 (`gpt-sol-6-2`), reviewer menulis `local-verdict` dengan `--reviewer-model` dan `--review-session` miliknya. Merge HIGH tetap atas izin pemilik.
+
+**Otorisasi gelombang.** Agar run semalam tidak menunggu pemilik, pemilik boleh menulis blok `OTORISASI GELOMBANG WA-<tanggal>-<n>` (daftar WP tertutup, batas waktu, risiko maksimal) di prompt peluncuran; orkestrator menyalinnya ke log. Dalam daftar itu orkestrator boleh klaim, push branch WP, buka PR, dan merge bila: reviewer berbeda memberi PASS untuk exact HEAD; receipt CI lokal exact-SHA PASS; gerbang kartu hijau tanpa regresi; tidak ada NEEDS_FIX terbuka, angka/kontrak tidak berubah, STOP-TANYA tidak terpicu; setelah merge gerbang cepat di `main` dijalankan ulang dan bila merah WP berikutnya tidak di-merge. RELEASE, deploy, force-push, WP HUMAN, dan perubahan angka selalu butuh keputusan baru pemilik. WP yang naik ke pemilik tidak menghentikan WP lain yang bebas. Pemilik memeriksa belakangan (log, `git log --first-parent main`); merge salah dibatalkan dengan `git revert -m 1`.
+
+### Disiplin plan (model murah tetap ikut plan)
+
+Token murah (DeepSeek Flash) bukan alasan melonggarkan plan. Aturan baku untuk semua model:
+1. Kerjakan hanya langkah dan lingkup file di kartu WP. Jangan mendesain ulang, memperluas lingkup, atau mengubah kartu; usul perubahan ditulis di log sebagai "butuh pemilik".
+2. Maksimal 3 iterasi fix→tes per masalah. Gejala sama dua kali berarti akar penyebabnya belum benar: berhenti menebak, baca bukti, bukan variasi acak.
+3. Setelah iterasi ketiga: STOP di WP itu, tulis akar masalah + bukti di log, tandai dependennya terblokir, lanjut WP lain yang bebas. Jangan berputar.
+4. Jangan menjalankan ulang tier penuh tanpa perubahan kode di antaranya.
+5. Satu baris log per langkah (waktu, WP, langkah, hasil, commit).

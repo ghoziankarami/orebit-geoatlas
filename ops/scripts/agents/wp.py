@@ -30,6 +30,7 @@ MODELS = {
     "claude-sonnet-5-5": 2,
     "claude-opus-5-5": 3,
     "gpt-sol-6-1": 3,
+    "gpt-sol-6-2": 3,
     "pemilik": 0,
     "manusia": 0,
 }
