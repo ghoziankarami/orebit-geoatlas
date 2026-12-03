@@ -28,20 +28,19 @@ GeoAtlas adalah aplikasi web. Tidak perlu app store atau terminal; buka [atlas.o
 
 ## Data Anda
 
-Waypoint dan penampang hanya tersimpan di browser perangkat ini. Data tidak dikirim ke server GeoAtlas, karena aplikasi ini tidak punya akun dan tidak punya backend. Menghapus data situs di browser juga menghapus waypoint dan penampang Anda. Foto waypoint belum bisa dilampirkan; fitur ini **segera hadir**. Di iPhone, Safari dapat menghapus data situs yang tidak dipasang ke layar utama dan tidak dibuka selama 7 hari.
+Waypoint, foto lapangan, dan penampang hanya tersimpan di browser perangkat ini. Data tidak dikirim ke server GeoAtlas, karena aplikasi ini tidak punya akun dan tidak punya backend. Menghapus data situs di browser juga menghapus data lokal Anda. Di iPhone, Safari dapat menghapus data situs yang tidak dipasang ke layar utama dan tidak dibuka selama 7 hari.
 
-- **Cadangan sekarang:** ekspor waypoint sebagai GPX atau CSV. Ini hanya ekspor; belum bisa diimpor kembali.
-- **Segera hadir:** Paket Lapangan (.zip) berisi waypoint, foto, dan penampang yang bisa diimpor kembali, termasuk di HP baru; serta foto yang melekat pada tiap waypoint.
+- **Cadangan & pindah perangkat:** ekspor **Paket Lapangan (.zip)** berisi waypoint, foto lapangan, dan penampang yang bisa diimpor kembali (termasuk di HP atau laptop baru), atau ekspor waypoint sebagai GPX/CSV untuk QGIS, Avenza, dan GPS.
 
-**Your data:** waypoints and sections stay only in this device's browser. Nothing is sent to a GeoAtlas server. Clearing the site's data in the browser deletes your waypoints and sections. On iPhone, Safari may delete the data of a site that is not installed to the home screen and has not been opened for 7 days. Today you can back up waypoints as GPX or CSV only, which cannot be imported back yet. Photos cannot be attached to waypoints yet; this is **coming soon**. Also coming soon: a Field package (.zip) you can import again, including on a new phone.
+**Your data:** waypoints, field photos, and sections stay only in this device's browser. Nothing is sent to a GeoAtlas server. Clearing the site's data in the browser deletes your local records. On iPhone, Safari may delete the data of a site that is not installed to the home screen and has not been opened for 7 days. Back up or move between devices with a **Field package (.zip)** containing waypoints, attached photos, and sections that can be imported back, or export waypoints as GPX/CSV.
 
 ## Fitur
 
 **Di lapangan (HP)**
 - GPS langsung dengan lingkar akurasi dan mode ikuti; kartu menyebut unit geologi di bawah posisi (ketuk untuk detail).
-- Waypoint singkapan, sampel, struktur, foto, lainnya. Struktur diisi strike/dip (kaidah tangan kanan) dan digambar sebagai simbol strike/dip. "Foto" hanya label jenis waypoint; lampiran foto **segera hadir**. / Waypoint types: outcrop, sample, structure, photo (a label only; attaching photos is **coming soon**), other.
+- Waypoint singkapan, sampel, struktur, foto, lainnya — mendukung lampiran foto lapangan tersimpan lokal dan ekspor/impor **Paket Lapangan (.zip)**. Struktur diisi strike/dip (kaidah tangan kanan) dan digambar sebagai simbol strike/dip.
 - Penampang geologi dari posisi Anda: topografi DEM, kontak dari peta, waypoint di dekat lintasan diproyeksikan, dip hasil ukur menggantikan dip asumsi.
-- Pasang ke layar utama (PWA) tanpa app store; tile yang pernah dibuka tetap tampil saat sinyal lemah; sesi (tampilan, filter, lintasan) tersimpan otomatis.
+- Pasang ke layar utama (PWA) tanpa app store; **Simpan area offline** menyimpan tile geologi PMTiles (HTTP Range cache) untuk area kerja agar tetap bisa dibuka saat tanpa sinyal; sesi (tampilan, filter, lintasan) tersimpan otomatis.
 
 **Peta dan data**
 - Warna menurut umur (skala waktu ICS) atau litologi; filter rentang umur, preset era, legenda yang bisa diklik.
