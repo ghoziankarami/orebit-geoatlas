@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 Orebit (Ghozian Islam Karami)
+"""Headless MCP server for Orebit GeoAtlas (`python3 -m pipeline.mcp_server`).
+
+Provides deterministic Indonesian 8-region geological map intelligence,
+stratigraphic/lithology crosswalk classification, confidence-honest unit lookup
+(`curated` / `auto` / `flagged`), and bounding-box exploration handoffs for
+Orebit GeoSuite and Orebit PitOpt.
+
+Works with `mcp.server.fastmcp.FastMCP` when installed, and falls back cleanly
+to a zero-dependency JSON-RPC 2.0 stdio server using Python's standard library.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import sys
+from pathlib import Path
+
+PIPE_DIR = Path(__file__).resolve().parent
+if str(PIPE_DIR) not in sys.path:
+    sys.path.insert(0, str(PIPE_DIR))
+
+from auto_crosswalk import age_for, lith_for  # noqa: E402
+from common import EQUAL_AREA_CRS, REF, REGION_BBOX, REGION_ORDER, ROOT  # noqa: E402
+
+MCP_PROTOCOL_VERSION = "2025-03-26"
+SERVER_NAME = "orebit-geoatlas"
+SERVER_VERSION = "1.0.0"
+
+_INDEX_CACHE: list[dict] | None = None
+_UNITS_CSV_CACHE: dict[str, dict[str, str]] | None = None
+
+
+def _load_national_index() -> list[dict]:
+    global _INDEX_CACHE
+    if _INDEX_CACHE is None:
+        idx_path = ROOT / "app" / "public" / "data" / "indonesia-units-index.json"
+        if idx_path.is_file():
+            doc = json.loads(idx_path.read_text(encoding="utf-8"))
+            _INDEX_CACHE = list(doc.get("units") or [])
+        else:
+            _INDEX_CACHE = []
+    return _INDEX_CACHE
+
+
+def _load_units_csv() -> dict[str, dict[str, str]]:
+    global _UNITS_CSV_CACHE
+    if _UNITS_CSV_CACHE is None:
+        lines = (REF / "units.csv").read_text(encoding="utf-8").splitlines()
+        body = "\n".join(ln for ln in lines if not ln.startswith("#"))
+        _UNITS_CSV_CACHE = {
+            (row.get("unit_id") or "").strip(): {k: (v or "").strip() for k, v in row.items()}
+            for row in csv.DictReader(io.StringIO(body))
+            if (row.get("unit_id") or "").strip()
+        }
+    return _UNITS_CSV_CACHE
+
+
+def list_regions() -> dict:
+    """List Indonesia's 8 national geological regions, WGS84 bounding boxes, and Equal-Area CRS."""
+    return {
+        "schema": "orebit-geoatlas-regions-v1",
+        "equal_area_crs": EQUAL_AREA_CRS,
+        "regions": [
+            {
+                "id": reg,
+                "bbox": list(REGION_BBOX[reg]),
+            }
+            for reg in REGION_ORDER
+        ],
+    }
+
+
+def search_geology_units(query: str, region: str = "", confidence: str = "", limit: int = 15) -> dict:
+    """Search Indonesian geological formations across all 8 national regions with explicit confidence."""
+    needle = (query or "").strip().lower()
+    if len(needle) < 2:
+        raise ValueError("query must be at least 2 characters")
+    reg_filter = (region or "").strip().lower()
+    if reg_filter and reg_filter not in REGION_BBOX:
+        raise ValueError(f"Unknown region {region!r}; expected one of {', '.join(REGION_ORDER)}")
+    conf_filter = (confidence or "").strip().lower()
+    if conf_filter and conf_filter not in {"curated", "auto", "flagged"}:
+        raise ValueError("confidence must be 'curated', 'auto', 'flagged', or empty")
+    lim = max(1, min(50, int(limit)))
+
+    scored: list[tuple[int, float, dict]] = []
+    for u in _load_national_index():
+        if reg_filter and str(u.get("region") or "").lower() != reg_filter:
+            continue
+        if conf_filter and str(u.get("confidence") or "").lower() != conf_filter:
+            continue
+        uid = str(u.get("unit_id") or "").lower()
+        sym = str(u.get("symbol") or "").lower()
+        form = str(u.get("formation") or "").lower()
+        lith = f"{u.get('lith_class', '')} {u.get('lith_detail', '')}".lower()
+        desc = str(u.get("description") or "").lower()
+        score = 0
+        if uid == needle or sym == needle:
+            score = 100
+        elif form == needle:
+            score = 95
+        elif sym.startswith(needle) or uid.startswith(needle):
+            score = 80
+        elif form.startswith(needle):
+            score = 75
+        elif needle in form:
+            score = 60
+        elif needle in sym or needle in uid:
+            score = 55
+        elif needle in lith or needle in desc:
+            score = 40
+        if score > 0:
+            if u.get("confidence") == "curated":
+                score += 5
+            scored.append((score, float(u.get("area_km2") or 0.0), u))
+
+    scored.sort(key=lambda t: (-t[0], -t[1]))
+    hits = [t[2] for t in scored[:lim]]
+    return {
+        "query": query,
+        "region": reg_filter or None,
+        "confidence": conf_filter or None,
+        "count": len(hits),
+        "units": hits,
+    }
+
+
+def get_unit_detail(unit_id: str) -> dict:
+    """Return full reference metadata and audit confidence (`curated`/`auto`/`flagged`) for a unit_id."""
+    key = (unit_id or "").strip()
+    if not key:
+        raise ValueError("unit_id is required")
+    units_csv = _load_units_csv()
+    ref_row = units_csv.get(key) or units_csv.get(key.upper())
+    idx_matches = [u for u in _load_national_index() if str(u.get("unit_id") or "").upper() == key.upper()]
+    if not ref_row and not idx_matches:
+        return {"found": False, "unit_id": key}
+    return {
+        "found": True,
+        "unit_id": ref_row["unit_id"] if ref_row else idx_matches[0]["unit_id"],
+        "reference": ref_row,
+        "index_occurrences": idx_matches,
+    }
+
+
+def classify_crosswalk_term(age_text: str = "", lith_text: str = "") -> dict:
+    """Deterministically map Indonesian/English map-sheet age and lithology descriptions (marked auto)."""
+    top_ma, base_ma = age_for(age_text) if age_text else (None, None)
+    lith_cls = lith_for(lith_text) if lith_text else None
+    return {
+        "age_text": age_text,
+        "age_top_ma": top_ma,
+        "age_base_ma": base_ma,
+        "lith_text": lith_text,
+        "lith_class": lith_cls,
+        "confidence": "auto",
+        "note": "[AUTO] Mechanical crosswalk classification; requires geologist review before 'curated' upgrade.",
+    }
+
+
+def query_units_in_bbox(
+    lon_min: float,
+    lat_min: float,
+    lon_max: float,
+    lat_max: float,
+    limit: int = 25,
+) -> dict:
+    """Return geological formations intersecting a WGS84 bounding box for GeoSuite / PitOpt handoff."""
+    w, s, e, n = float(lon_min), float(lat_min), float(lon_max), float(lat_max)
+    if w > e or s > n:
+        raise ValueError("Invalid bbox: lon_min must be <= lon_max and lat_min <= lat_max")
+    lim = max(1, min(100, int(limit)))
+    matches = []
+    for u in _load_national_index():
+        b = u.get("bbox")
+        if isinstance(b, list) and len(b) == 4:
+            if b[0] <= e and b[2] >= w and b[1] <= n and b[3] >= s:
+                matches.append(u)
+    matches.sort(key=lambda u: -float(u.get("area_km2") or 0.0))
+    return {
+        "schema": "orebit-handoff-v1",
+        "source_app": SERVER_NAME,
+        "crs": "EPSG:4326",
+        "equal_area_crs": EQUAL_AREA_CRS,
+        "bbox": [w, s, e, n],
+        "total_matching": len(matches),
+        "units": matches[:lim],
+    }
+
+
+TOOL_SPECS = [
+    {
+        "name": "list_regions",
+        "description": list_regions.__doc__,
+        "inputSchema": {"type": "object", "properties": {}},
+        "fn": lambda _args: list_regions(),
+    },
+    {
+        "name": "search_geology_units",
+        "description": search_geology_units.__doc__,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Formation name, unit symbol, or lithology keyword."},
+                "region": {"type": "string", "description": "Optional archipelago region filter."},
+                "confidence": {"type": "string", "description": "Optional confidence filter: curated, auto, or flagged."},
+                "limit": {"type": "integer", "description": "Max results (1-50, default 15)."},
+            },
+            "required": ["query"],
+        },
+        "fn": lambda a: search_geology_units(
+            query=str(a.get("query", "")),
+            region=str(a.get("region", "")),
+            confidence=str(a.get("confidence", "")),
+            limit=int(a.get("limit", 15)),
+        ),
+    },
+    {
+        "name": "get_unit_detail",
+        "description": get_unit_detail.__doc__,
+        "inputSchema": {
+            "type": "object",
+            "properties": {"unit_id": {"type": "string", "description": "Unit ID, e.g. TRJKG, PUK, PCKS1."}},
+            "required": ["unit_id"],
+        },
+        "fn": lambda a: get_unit_detail(unit_id=str(a.get("unit_id", ""))),
+    },
+    {
+        "name": "classify_crosswalk_term",
+        "description": classify_crosswalk_term.__doc__,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "age_text": {"type": "string", "description": "Indonesian or English stratigraphic age string."},
+                "lith_text": {"type": "string", "description": "Indonesian or English rock description."},
+            },
+        },
+        "fn": lambda a: classify_crosswalk_term(
+            age_text=str(a.get("age_text", "")),
+            lith_text=str(a.get("lith_text", "")),
+        ),
+    },
+    {
+        "name": "query_units_in_bbox",
+        "description": query_units_in_bbox.__doc__,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lon_min": {"type": "number"},
+                "lat_min": {"type": "number"},
+                "lon_max": {"type": "number"},
+                "lat_max": {"type": "number"},
+                "limit": {"type": "integer"},
+            },
+            "required": ["lon_min", "lat_min", "lon_max", "lat_max"],
+        },
+        "fn": lambda a: query_units_in_bbox(
+            lon_min=float(a["lon_min"]),
+            lat_min=float(a["lat_min"]),
+            lon_max=float(a["lon_max"]),
+            lat_max=float(a["lat_max"]),
+            limit=int(a.get("limit", 25)),
+        ),
+    },
+]
+
+
+def handle_jsonrpc_message(payload: dict) -> dict | None:
+    """Process a single JSON-RPC 2.0 MCP message (used by stdio fallback and contract tests)."""
+    if not isinstance(payload, dict) or payload.get("jsonrpc") != "2.0":
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+    method = payload.get("method")
+    has_id = "id" in payload
+    req_id = payload.get("id")
+    params = payload.get("params") or {}
+    if not has_id:
+        return None
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+            },
+        }
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {}}
+    if method == "tools/list":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "tools": [
+                    {"name": s["name"], "description": s["description"], "inputSchema": s["inputSchema"]}
+                    for s in TOOL_SPECS
+                ]
+            },
+        }
+    if method == "tools/call":
+        tname = params.get("name")
+        targs = params.get("arguments") or {}
+        spec = next((s for s in TOOL_SPECS if s["name"] == tname), None)
+        if spec is None:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": f"Unknown tool: {tname}"}}
+        try:
+            res = spec["fn"](targs)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}],
+                    "structuredContent": res,
+                    "isError": False,
+                },
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": str(exc)}],
+                    "isError": True,
+                },
+            }
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+
+def serve_stdio() -> None:
+    for line in sys.stdin:
+        raw = line.strip()
+        if not raw:
+            continue
+        try:
+            msg = json.loads(raw)
+        except ValueError:
+            resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+        else:
+            resp = handle_jsonrpc_message(msg)
+        if resp is not None:
+            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    try:
+        from mcp.server.fastmcp import FastMCP  # type: ignore[import-not-found]
+    except ImportError:
+        serve_stdio()
+    else:
+        mcp_app = FastMCP(SERVER_NAME)
+        mcp_app.tool()(list_regions)
+        mcp_app.tool()(search_geology_units)
+        mcp_app.tool()(get_unit_detail)
+        mcp_app.tool()(classify_crosswalk_term)
+        mcp_app.tool()(query_units_in_bbox)
+        mcp_app.run()

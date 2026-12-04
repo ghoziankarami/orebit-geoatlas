@@ -31,6 +31,7 @@ import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, KIND_COLOR, kin
 import { createFieldPackage } from "./field_package";
 import { loadSession, restoreHashIfEmpty, saveSession } from "./session";
 import { createShpImportController } from "./shp_import";
+import { initGeoAtlasCommands } from "./commands";
 
 const sessionRestored = restoreHashIfEmpty();
 const state = readState();
@@ -1471,3 +1472,59 @@ syncBasemapButtons();
 applyText();
 applyMode();
 if (isMobile()) setSnap("peek");
+
+initGeoAtlasCommands({
+  getViewport: () => {
+    const c = map.getCenter();
+    const b = map.getBounds();
+    return {
+      center: { lng: Number(c.lng.toFixed(6)), lat: Number(c.lat.toFixed(6)) },
+      zoom: Number(map.getZoom().toFixed(2)),
+      pitch: Number(map.getPitch().toFixed(1)),
+      bearing: Number(map.getBearing().toFixed(1)),
+      bounds: [
+        Number(b.getWest().toFixed(6)),
+        Number(b.getSouth().toFixed(6)),
+        Number(b.getEast().toFixed(6)),
+        Number(b.getNorth().toFixed(6)),
+      ],
+    };
+  },
+  getState: () => ({ ...state }),
+  jumpRegion: (regionId: string) => {
+    const found = REGIONS.find((r) => r.id === regionId);
+    if (!found) return false;
+    pushViewHistory();
+    state.region = found.id;
+    writeState(state);
+    renderRegionBar();
+    map.fitBounds(found.bbox, { padding: isMobile() ? 24 : 48, duration: 0 });
+    return true;
+  },
+  updateFilters: (patch) => {
+    if (patch.mode) state.mode = patch.mode;
+    if (patch.ageMin !== undefined) state.ageMin = Math.max(0, Math.min(CONFIG.ageMaxMa, patch.ageMin));
+    if (patch.ageMax !== undefined) state.ageMax = Math.max(state.ageMin, Math.min(CONFIG.ageMaxMa, patch.ageMax));
+    if (patch.lithFilter !== undefined) state.lithFilter = patch.lithFilter || undefined;
+    if (patch.confFilter !== undefined) state.confFilter = patch.confFilter;
+    ageMin.value = String(Math.round(state.ageMin));
+    ageMax.value = String(Math.round(state.ageMax));
+    updateAgeReadout();
+    syncConfButtons();
+    renderEraBar();
+    applyMode();
+    applyFiltersToMap();
+    syncActiveFilterBar();
+    writeState(state);
+  },
+  getActiveUnit: () => {
+    if (activeIndexUnit) return { source: "index", ...activeIndexUnit };
+    if (activeFeature) {
+      return {
+        source: activeFeature.source,
+        properties: { ...(activeFeature.properties ?? {}) },
+      };
+    }
+    return null;
+  },
+});

@@ -137,6 +137,45 @@ class TestPipelineContracts(unittest.TestCase):
             if m:
                 self.assertEqual((float(r["age_top_ma"]), float(r["age_base_ma"])), expected[m.group(1)], r["unit_id"])
 
+    def test_mcp_server_tools_and_jsonrpc(self) -> None:
+        import mcp_server  # noqa: PLC0415
+
+        init_res = mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+        self.assertEqual(init_res["result"]["serverInfo"]["name"], "orebit-geoatlas")
+
+        list_res = mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        tool_names = {t["name"] for t in list_res["result"]["tools"]}
+        self.assertEqual(
+            tool_names,
+            {"list_regions", "search_geology_units", "get_unit_detail", "classify_crosswalk_term", "query_units_in_bbox"},
+        )
+
+        # Verify confidence honesty on TRJKG (curated) and PUK (flagged)
+        trjkg = mcp_server.get_unit_detail("TRJKG")
+        self.assertTrue(trjkg["found"])
+        self.assertEqual(trjkg["reference"]["confidence"], "curated")
+        puk = mcp_server.get_unit_detail("PUK")
+        self.assertEqual(puk["reference"]["confidence"], "flagged")
+
+        # Verify mechanical crosswalk marks [AUTO]
+        cw = mcp_server.classify_crosswalk_term("Miosen - Pliosen", "Batugamping terumbu")
+        self.assertEqual(cw["confidence"], "auto")
+        self.assertIn("[AUTO]", cw["note"])
+        self.assertEqual(cw["lith_class"], "carbonate")
+
+        # Verify bbox handoff package via JSON-RPC tools/call
+        call_res = mcp_server.handle_jsonrpc_message({
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "query_units_in_bbox", "arguments": {"lon_min": 105.5, "lat_min": -3.5, "lon_max": 108.5, "lat_max": -1.5, "limit": 5}},
+        })
+        self.assertFalse(call_res["result"]["isError"])
+        pkg = call_res["result"]["structuredContent"]
+        self.assertEqual(pkg["schema"], "orebit-handoff-v1")
+        self.assertEqual(pkg["equal_area_crs"], "EPSG:6933")
+        self.assertGreater(pkg["total_matching"], 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

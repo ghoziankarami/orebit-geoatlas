@@ -31,7 +31,7 @@ if (!globalThis.history) globalThis.history = { replaceState: () => {} };
 const keepDir = Boolean(process.env.GEOATLAS_COMPILE_DIR);
 const tempDir = keepDir ? resolve(ROOT, process.env.GEOATLAS_COMPILE_DIR) : mkdtempSync(join(tmpdir(), "geoatlas-contracts-"));
 if (keepDir) mkdirSync(tempDir, { recursive: true });
-const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline"];
+const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands"];
 
 for (const name of modulesToCompile) {
   let src = readFileSync(resolve(ROOT, `app/src/${name}.ts`), "utf-8");
@@ -1320,7 +1320,79 @@ try {
     for (const id of ["offlineBlock", "offSave", "offClear", "offCancel", "offProgress", "offStatus", "offProgText", "t-offTitle", "t-offHint"]) assert.ok(html.includes(`id="${id}"`), `index.html memuat #${id}`);
   }
 
-  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install)");
+  // 18. Unified OrebitCommands / GeoAtlasCommands contract
+  {
+    const cmdsMod = await import(join(tempDir, "commands.mjs"));
+    let curRegion = "all";
+    let curState = { mode: "age", ageMin: 0, ageMax: 541, confFilter: "all", basemap: "light", lines: true, geologyOpacity: 75 };
+    const sampleUnits = [
+      {
+        unit_id: "TRJKG",
+        symbol: "TRJkg",
+        formation: "Granit Klabat",
+        region: "babel",
+        lith_class: "plutonic_felsic",
+        lith_detail: "Granit biotit",
+        age_top_ma: 143.1,
+        age_base_ma: 251.902,
+        interval_top: "Early Cretaceous",
+        interval_base: "Permian",
+        color_hex: "#f28e8e",
+        confidence: "curated",
+        polygons: 12,
+        area_km2: 450.5,
+        bbox: [105.8, -2.5, 106.5, -1.8],
+      },
+    ];
+    const sampleWps = [
+      {
+        id: "wp-1",
+        name: "WP-001",
+        note: "Vein kontak granit",
+        kind: "structure",
+        structType: "contact",
+        strike: 35,
+        dip: 60,
+        lat: -2.1,
+        lng: 106.1,
+        elevM: 85,
+        accM: 4,
+        unit: "Granit Klabat",
+        symbol: "TRJkg",
+        time: "2026-12-05T00:00:00Z",
+      },
+    ];
+    const api = cmdsMod.createGeoAtlasCommands({
+      getViewport: () => ({ center: { lng: 106.1, lat: -2.1 }, zoom: 9.5, pitch: 0, bearing: 0, bounds: [105.5, -3.0, 107.0, -1.5] }),
+      getState: () => ({ ...curState, region: curRegion }),
+      jumpRegion: (r) => {
+        if (!["all", "babel", "sumatra", "jawa", "balinusra", "kalimantan", "sulawesi", "maluku", "papua"].includes(r)) return false;
+        curRegion = r;
+        return true;
+      },
+      updateFilters: (p) => { Object.assign(curState, p); },
+      getActiveUnit: () => sampleUnits[0],
+      getUnits: async () => sampleUnits,
+      getWaypoints: () => sampleWps,
+    });
+    const descriptors = api.list();
+    assert.ok(descriptors.some((d) => d.name === "map.viewport"));
+    assert.ok(descriptors.some((d) => d.name === "handoff.bboxPackage"));
+    const vpRes = await api.run("map.viewport");
+    assert.equal(vpRes.ok, true);
+    assert.equal(vpRes.data.equal_area_crs, "EPSG:6933");
+    const srch = await api.run("units.search", { query: "Klabat" });
+    assert.equal(srch.ok, true);
+    assert.equal(srch.data.units[0].unit_id, "TRJKG");
+    const pkg = await api.run("handoff.bboxPackage", {});
+    assert.equal(pkg.ok, true);
+    assert.equal(pkg.data.units_total_matching, 1);
+    assert.equal(pkg.data.waypoints_count, 1);
+    const bad = await api.run("unknown.cmd", {});
+    assert.equal(bad.ok, false);
+  }
+
+  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands)");
 } finally {
   if (!keepDir) rmSync(tempDir, { recursive: true, force: true });
 }
