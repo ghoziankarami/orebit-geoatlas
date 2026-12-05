@@ -249,7 +249,7 @@ function appendInline(parent: HTMLElement, text: string): void {
   if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
 }
 
-function renderMarkdown(text: string): HTMLDivElement {
+export function renderMarkdown(text: string): HTMLDivElement {
   const root = el("div", { className: "ai-chat-md" });
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
   const isTbl = (j: number) =>

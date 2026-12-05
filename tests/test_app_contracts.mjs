@@ -1399,6 +1399,14 @@ try {
     assert.equal(bm.ok, true);
     assert.equal(bm.data.basemap, "satellite");
     assert.equal(bm.data.lines, false);
+    assert.equal((await api.run("map.jumpRegion", { region: "sulawesi" })).ok, true);
+    assert.equal((await api.run("map.jumpRegion", { region: "invalid" })).ok, false);
+    assert.equal((await api.run("map.setFilter", { mode: "lith", ageMin: 10, ageMax: 250, lithFilter: "plutonic_felsic", confFilter: "curated" })).ok, true);
+    assert.equal((await api.run("map.setFilter", { mode: "bad" })).ok, false);
+    assert.equal((await api.run("units.active", {})).ok, true);
+    assert.equal((await api.run("waypoints.list", {})).data.count, 1);
+    assert.equal((await api.run("waypoints.list", { bbox: [105.5, -3.0, 107.0, -1.5] })).data.count, 1);
+    assert.equal((await api.run("waypoints.list", { bbox: [110, -3, 111, -2] })).data.count, 0);
     const pkg = await api.run("handoff.bboxPackage", {});
     assert.equal(pkg.ok, true);
     assert.equal(pkg.data.units_total_matching, 1);
@@ -1416,10 +1424,63 @@ try {
     assert.equal(chatMod.validateEndpointUrl("http://127.0.0.1:11434/v1").href, "http://127.0.0.1:11434/v1/chat/completions");
     assert.equal(chatMod.validateEndpointUrl("http://example.com/v1/chat/completions").ok, false);
     assert.equal(chatMod.validateEndpointUrl("https://user:pass@api.openai.com/v1").ok, false);
+    assert.equal(chatMod.validateEndpointUrl("").empty, true);
+    assert.equal(chatMod.validateEndpointUrl("https://bad host/v1").ok, false);
     assert.equal(chatMod.toWireName("units.search"), "units_search");
     const built = chatMod.buildToolsPayload(api);
     assert.ok(built.tools.some((tool) => tool.function.name === "units_search"));
     assert.equal(built.wireToCmd.get("handoff_bboxPackage"), "handoff.bboxPackage");
+
+    // Exercise safe DOM Markdown renderer (headings, lists, code fences, tables, inline formatting)
+    const prevDoc = globalThis.document;
+    const makeNode = (tag) => {
+      const n = {
+        tagName: tag.toUpperCase(),
+        className: "",
+        textContent: "",
+        attrs: {},
+        children: [],
+        setAttribute(k, v) { this.attrs[k] = v; },
+        appendChild(c) { this.children.push(c); return c; },
+        append(...cs) { this.children.push(...cs); },
+      };
+      return n;
+    };
+    globalThis.document = {
+      createElement: (tag) => makeNode(tag),
+      createTextNode: (txt) => ({ nodeType: 3, textContent: String(txt) }),
+    };
+    try {
+      const md = chatMod.renderMarkdown([
+        "### Ringkasan Geologi",
+        "",
+        "**Granit Klabat** (`TRJkg`) berumur *Trias–Jura*.",
+        "Baris kedua paragraf.",
+        "",
+        "- Wilayah: `babel`",
+        "- Confidence: `curated`",
+        "",
+        "1. Langkah satu",
+        "2. Langkah dua",
+        "",
+        "| Unit | Umur |",
+        "| --- | --- |",
+        "| TRJkg | 143–252 Ma |",
+        "",
+        "```json",
+        "{\"unit\":\"TRJKG\"}",
+        "```",
+      ].join("\n"));
+      const tags = md.children.map((c) => c.tagName);
+      assert.ok(tags.includes("H4"));
+      assert.ok(tags.includes("P"));
+      assert.ok(tags.includes("UL"));
+      assert.ok(tags.includes("OL"));
+      assert.ok(tags.includes("DIV"));
+      assert.ok(tags.includes("PRE"));
+    } finally {
+      globalThis.document = prevDoc;
+    }
   }
 
   console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat)");
