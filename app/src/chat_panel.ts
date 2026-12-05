@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 /**
- * Optional user-endpoint AI Chat drawer (`window.GeoAtlasChat` & `window.OrebitChat`)
- * with PitOpt / GeoSuite parity:
- * - Off by default, zero network calls at boot or before explicit user consent
- * - 1-click OpenRouter Free AI (OAuth PKCE S256) + Ollama / LM Studio / OpenAI / Custom presets
- * - Multi-turn OpenAI-compatible tool calling directly via `window.GeoAtlasCommands` (`window.OrebitCommands`)
+ * Optional user-endpoint AI Chat drawer (`window.GeoAtlasChat` & `window.OrebitChat`):
+ * - Zero network calls at boot before user configures or connects a provider
+ * - 1-click OpenRouter Free AI (OAuth PKCE S256) with automatic localStorage persistence
+ * - Presets for Ollama, LM Studio, OpenAI, OpenRouter, and Custom OpenAI-compatible endpoints
+ * - Zero confusing checkboxes: once connected, ready to chat across reloads until disconnected
+ * - Multi-turn tool calling directly via `window.GeoAtlasCommands` (`window.OrebitCommands`)
  * - Multimodal outcrop/rock image attachments (PNG/JPEG/WebP, max 3 × 4 MB)
  * - Strict DOM element construction only (zero HTML injection sinks)
  */
@@ -14,8 +15,8 @@ import { t, type Key } from "./i18n";
 const KEY_ENABLED = "geoatlas.aiChat.enabled.v1";
 const KEY_ENDPOINT = "geoatlas.aiChat.endpoint.v1";
 const KEY_MODEL = "geoatlas.aiChat.model.v1";
-const KEY_REMEMBER = "geoatlas.aiChat.rememberKey.v1";
 const KEY_APIKEY = "geoatlas.aiChat.apiKey.v1";
+const KEY_OPENROUTER_KEY = "geoatlas.aiChat.openrouterKey.v1";
 const KEY_REOPEN = "geoatlas.aiChat.reopenOnce.v1";
 const KEY_PKCE_VERIFIER = "geoatlas.aiChat.pkceVerifier.v1";
 
@@ -37,10 +38,10 @@ export interface ChatPreset {
 }
 
 export const PRESETS: readonly ChatPreset[] = [
+  { id: "openrouter", label: "OpenRouter (Free)", endpoint: OPENROUTER_ENDPOINT, model: OPENROUTER_FREE_MODEL },
   { id: "ollama", label: "Ollama", endpoint: "http://127.0.0.1:11434/v1/chat/completions", model: "qwen2.5:7b" },
   { id: "lmstudio", label: "LM Studio", endpoint: "http://127.0.0.1:1234/v1/chat/completions", model: "local-model" },
   { id: "openai", label: "OpenAI", endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
-  { id: "openrouter", label: "OpenRouter (Free)", endpoint: OPENROUTER_ENDPOINT, model: OPENROUTER_FREE_MODEL },
 ];
 
 export const PROMPT_CHIP_KEYS: readonly Key[] = [
@@ -82,6 +83,20 @@ export function validateEndpointUrl(raw: string): EndpointCheck {
   }
   u.pathname = u.pathname.replace(/\/v1\/?$/, "/v1/chat/completions");
   return { ok: true, empty: false, href: u.href, origin: u.origin, isLoopback: isLoopbackHttp };
+}
+
+/** Cloud providers that strictly require a Bearer API key (preventing false "Connected" + HTTP 401). */
+export function requiresApiKey(check: EndpointCheck): boolean {
+  if (!check.ok || check.isLoopback || !check.origin) return false;
+  return check.origin === OPENROUTER_ORIGIN || check.origin === "https://api.openai.com";
+}
+
+export function isEndpointReady(rawEndpoint: string, apiKey: string, enabledFlag: boolean): boolean {
+  if (!enabledFlag) return false;
+  const check = validateEndpointUrl(rawEndpoint);
+  if (!check.ok) return false;
+  if (requiresApiKey(check) && !String(apiKey || "").trim()) return false;
+  return true;
 }
 
 export function toWireName(name: string): string {
@@ -344,10 +359,14 @@ export function renderMarkdown(text: string): HTMLDivElement {
 }
 
 export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
-  let inMemoryApiKey = lsGet(KEY_REMEMBER) === "1" ? (lsGet(KEY_APIKEY) || "") : "";
-  if (lsGet(KEY_REMEMBER) !== "1") lsRemove(KEY_APIKEY);
+  // Restore saved key automatically (prefer active key, falling back to saved OpenRouter key when endpoint is OpenRouter)
+  const initialEndpoint = lsGet(KEY_ENDPOINT) || "";
+  let savedApiKey = lsGet(KEY_APIKEY) || "";
+  if (!savedApiKey && initialEndpoint.startsWith(OPENROUTER_ORIGIN)) {
+    savedApiKey = lsGet(KEY_OPENROUTER_KEY) || "";
+    if (savedApiKey) lsSet(KEY_APIKEY, savedApiKey);
+  }
 
-  let sessionConsent = false;
   let customMode = false;
   let isOpen = false;
   let isSending = false;
@@ -380,18 +399,10 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     modelInput: HTMLInputElement;
     apiKeyLabel: HTMLSpanElement;
     apiKeyInput: HTMLInputElement;
-    rememberBox: HTMLInputElement;
-    rememberText: HTMLSpanElement;
+    privacyNote: HTMLParagraphElement;
     configErr: HTMLParagraphElement;
     banner: HTMLDivElement;
     bannerText: HTMLSpanElement;
-    disclosure: HTMLDivElement;
-    disclosureTitle: HTMLElement;
-    disclosureItems: HTMLLIElement[];
-    consentBox: HTMLInputElement;
-    consentText: HTMLSpanElement;
-    chipsLabel: HTMLSpanElement;
-    chipBtns: { key: Key; btn: HTMLButtonElement }[];
     messagesBox: HTMLDivElement;
     attachBar: HTMLDivElement;
     fileInput: HTMLInputElement;
@@ -403,17 +414,34 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
 
   let ui: ChatUi | null = null;
 
-  function isChatActive(): boolean {
-    if (lsGet(KEY_ENABLED) !== "1") return false;
-    const ep = ui ? ui.endpointInput.value : (lsGet(KEY_ENDPOINT) || "");
-    return validateEndpointUrl(ep).ok;
+  function currentEndpointRaw(): string {
+    return ui ? ui.endpointInput.value : (lsGet(KEY_ENDPOINT) || "");
   }
 
-  function syncTriggerBtn(): void {
-    const btn = document.getElementById("aiChatBtn");
-    if (!btn) return;
-    btn.classList.toggle("is-active", isChatActive());
-    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  function isChatActive(): boolean {
+    return isEndpointReady(currentEndpointRaw(), savedApiKey, lsGet(KEY_ENABLED) === "1");
+  }
+
+  function syncTriggerBtns(): void {
+    const active = isChatActive();
+    for (const id of ["aiChatBtn", "aiChatMobileBtn"]) {
+      const btn = document.getElementById(id);
+      if (!btn) continue;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+  }
+
+  function persistKey(keyVal: string, endpointVal: string): void {
+    savedApiKey = keyVal.trim();
+    if (savedApiKey) {
+      lsSet(KEY_APIKEY, savedApiKey);
+      if (endpointVal.startsWith(OPENROUTER_ORIGIN)) {
+        lsSet(KEY_OPENROUTER_KEY, savedApiKey);
+      }
+    } else {
+      lsRemove(KEY_APIKEY);
+    }
   }
 
   function renderAttachments(): void {
@@ -457,10 +485,35 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     if (!ui) return;
     const box = ui.messagesBox;
     box.replaceChildren();
+    const ready = isChatActive();
+
     if (!transcript.length && !isSending) {
-      box.appendChild(el("p", { className: "ai-chat-empty" }, t("aiChatEmpty")));
+      const emptyWrap = el("div", { className: "ai-chat-empty-wrap" });
+      emptyWrap.appendChild(
+        el("p", { className: "ai-chat-empty" }, ready ? t("aiChatEmptyReady") : t("aiChatEmpty")),
+      );
+      const chipsLabel = el("span", { className: "ai-chat-label" }, t("aiChatChipsLabel"));
+      const chipsRow = el("div", { className: "ai-chat-chip-row" });
+      for (const key of PROMPT_CHIP_KEYS) {
+        const btn = el("button", { type: "button", className: "ai-chat-chip-btn" }, t(key));
+        btn.addEventListener("click", () => {
+          if (!ui) return;
+          ui.promptInput.value = t(key);
+          if (isChatActive()) {
+            void sendMessage();
+          } else {
+            ui.configDetails.open = true;
+            ui.freeBtn.focus();
+            syncUiState();
+          }
+        });
+        chipsRow.appendChild(btn);
+      }
+      emptyWrap.append(chipsLabel, chipsRow);
+      box.appendChild(emptyWrap);
       return;
     }
+
     for (const item of transcript) {
       const card = el("div", { className: "ai-chat-msg", "data-chat-role": item.role });
       const head = el("div", { className: "ai-chat-msg-head" });
@@ -506,16 +559,16 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
 
   function syncUiState(): void {
     if (!ui) return;
-    const active = isChatActive();
+    const ready = isChatActive();
     ui.titleEl.textContent = t("aiChatTitle");
     ui.panel.setAttribute("aria-label", t("aiChatPanelLabel"));
     ui.closeBtn.setAttribute("aria-label", t("close"));
     ui.clearBtn.textContent = t("aiChatClear");
     ui.clearBtn.hidden = !transcript.length;
     ui.disableBtn.textContent = t("aiChatDisable");
-    ui.disableBtn.hidden = !active && !lsGet(KEY_ENABLED);
-    ui.statusBadge.textContent = active ? t("aiChatStatusOn") : t("aiChatStatusOff");
-    ui.statusBadge.className = "ai-chat-badge" + (active ? " on" : "");
+    ui.disableBtn.hidden = !ready && !lsGet(KEY_ENABLED) && !savedApiKey;
+    ui.statusBadge.textContent = ready ? t("aiChatStatusOn") : t("aiChatStatusOff");
+    ui.statusBadge.className = "ai-chat-badge" + (ready ? " on" : "");
 
     ui.configSummary.textContent = t("aiChatConfigSummary");
     ui.freeTitle.textContent = t("aiChatFreeTitle");
@@ -541,12 +594,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     ui.modelLabel.textContent = t("aiChatModelLabel");
     ui.apiKeyLabel.textContent = t("aiChatApiKeyLabel");
     ui.apiKeyInput.placeholder = t("aiChatApiKeyPlaceholder");
-    ui.rememberText.textContent = t("aiChatRememberKey");
-
-    ui.chipsLabel.textContent = t("aiChatChipsLabel");
-    for (const item of ui.chipBtns) {
-      item.btn.textContent = t(item.key);
-    }
+    ui.privacyNote.textContent = t("aiChatPrivacyNote");
 
     ui.attachBtn.title = t("aiChatAttach");
     ui.attachBtn.setAttribute("aria-label", t("aiChatAttach"));
@@ -563,29 +611,21 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       ui.banner.hidden = false;
       ui.banner.className = "ai-chat-banner";
       ui.bannerText.textContent = t("aiChatBannerEmpty");
-    } else if (check.ok && lsGet(KEY_ENABLED) === "1") {
+    } else if (check.ok && requiresApiKey(check) && !savedApiKey) {
+      ui.banner.hidden = false;
+      ui.banner.className = "ai-chat-banner";
+      ui.bannerText.textContent = trVars("aiChatBannerNeedKey", { origin: displayOrigin });
+    } else if (ready) {
       ui.banner.hidden = false;
       ui.banner.className = "ai-chat-banner ok";
       ui.bannerText.textContent = trVars("aiChatBannerReady", { origin: displayOrigin });
-    } else if (check.ok) {
-      ui.banner.hidden = false;
-      ui.banner.className = "ai-chat-banner";
-      ui.bannerText.textContent = t("aiChatBannerDisabled");
     } else {
       ui.banner.hidden = true;
     }
 
-    ui.disclosure.classList.toggle("is-consented", sessionConsent);
-    ui.disclosureTitle.textContent = trVars("aiChatDisclosureTitle", { origin: displayOrigin });
-    ui.disclosureItems[0].textContent = trVars("aiChatDisclosureHost", { origin: displayOrigin });
-    ui.disclosureItems[1].textContent = t("aiChatDisclosurePrompt");
-    ui.disclosureItems[2].textContent = t("aiChatDisclosureSummary");
-    ui.disclosureItems[3].textContent = t("aiChatDisclosureTools");
-    ui.consentText.textContent = trVars("aiChatConsent", { origin: displayOrigin });
-
-    ui.sendBtn.disabled = isSending || !sessionConsent || !check.ok || lsGet(KEY_ENABLED) !== "1";
+    ui.sendBtn.disabled = isSending || !ready;
     renderMessages();
-    syncTriggerBtn();
+    syncTriggerBtns();
   }
 
   async function startOpenRouterPkce(): Promise<void> {
@@ -654,17 +694,21 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       if (!data || typeof data.key !== "string" || !data.key.trim()) {
         throw new Error(t("aiChatPkceNoKey"));
       }
-      inMemoryApiKey = data.key.trim();
+      const newKey = data.key.trim();
+      lsSet(KEY_ENABLED, "1");
+      lsSet(KEY_ENDPOINT, OPENROUTER_ENDPOINT);
+      lsSet(KEY_MODEL, OPENROUTER_FREE_MODEL);
+      persistKey(newKey, OPENROUTER_ENDPOINT);
       if (ui) {
-        ui.apiKeyInput.value = inMemoryApiKey;
-        if (ui.rememberBox.checked) {
-          lsSet(KEY_REMEMBER, "1");
-          lsSet(KEY_APIKEY, inMemoryApiKey);
-        }
+        ui.endpointInput.value = OPENROUTER_ENDPOINT;
+        ui.modelInput.value = OPENROUTER_FREE_MODEL;
+        ui.apiKeyInput.value = newKey;
+        ui.configDetails.open = false;
       }
       pkceStatusMsg = t("aiChatPkceConnected");
     } catch (err) {
       pkceStatusMsg = t("aiChatPkceFail") + " " + (err instanceof Error ? err.message : String(err));
+      if (ui) ui.configDetails.open = true;
     }
     syncUiState();
     return true;
@@ -685,15 +729,12 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
   }
 
   async function postCompletions(endpointCheck: EndpointCheck, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-    if (!sessionConsent || !ui || !ui.consentBox.checked) {
-      throw new Error(t("aiChatConsentRequired"));
-    }
     const recheck = validateEndpointUrl(endpointCheck.href || "");
     if (!recheck.ok || !recheck.href || recheck.origin !== endpointCheck.origin) {
       throw new Error(t("aiChatInvalidUrl"));
     }
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (inMemoryApiKey) headers.Authorization = "Bearer " + inMemoryApiKey;
+    if (savedApiKey) headers.Authorization = "Bearer " + savedApiKey;
     const res = await fetch(recheck.href, {
       method: "POST",
       headers,
@@ -728,19 +769,22 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     if (!ui || isSending) return;
     const rawPrompt = ui.promptInput.value.trim();
     const hasImages = pendingImages.length > 0;
-    if ((!rawPrompt && !hasImages) || !sessionConsent || !ui.consentBox.checked) return;
+    if (!rawPrompt && !hasImages) return;
 
     const endpointCheck = validateEndpointUrl(ui.endpointInput.value);
-    if (!endpointCheck.ok || lsGet(KEY_ENABLED) !== "1") {
+    if (!endpointCheck.ok || !isChatActive()) {
+      ui.configDetails.open = true;
       syncUiState();
       return;
     }
 
+    ui.configDetails.open = false;
     const prompt = rawPrompt || t("aiChatImageDefaultPrompt");
     const imgs = pendingImages.slice();
     pendingImages = [];
     renderAttachments();
     ui.promptInput.value = "";
+    ui.promptInput.style.height = "";
     isSending = true;
     transcript.push({ role: "user", text: prompt, images: imgs.length ? imgs : undefined });
     syncUiState();
@@ -872,9 +916,15 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
         renderMessages();
       }
     } catch (err) {
-      const errText = err instanceof Error ? err.message : String(err);
-      const corsNote = typeof location !== "undefined" && location.protocol === "https:" ? " " + t("aiChatCorsNote") : "";
-      transcript.push({ role: "model", text: t("aiChatReqFailed") + " " + errText + corsNote });
+      const status = (err as { status?: number })?.status;
+      if (status === 401) {
+        if (ui) ui.configDetails.open = true;
+        transcript.push({ role: "model", text: t("aiChatAuthFailed") });
+      } else {
+        const errText = err instanceof Error ? err.message : String(err);
+        const corsNote = typeof location !== "undefined" && location.protocol === "https:" ? " " + t("aiChatCorsNote") : "";
+        transcript.push({ role: "model", text: t("aiChatReqFailed") + " " + errText + corsNote });
+      }
       renderMessages();
     } finally {
       isSending = false;
@@ -957,43 +1007,17 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       id: "aiChatApiKey",
       autocomplete: "off",
     });
-    apiKeyInput.value = inMemoryApiKey;
+    apiKeyInput.value = savedApiKey;
     keyWrap.append(apiKeyLabel, apiKeyInput);
-
-    const remLabel = el("label", { className: "ai-chat-check" });
-    const rememberBox = el("input", { type: "checkbox", id: "aiChatRememberKey" });
-    rememberBox.checked = lsGet(KEY_REMEMBER) === "1";
-    const rememberText = el("span");
-    remLabel.append(rememberBox, rememberText);
 
     const configErr = el("p", { className: "ai-chat-err", role: "alert", hidden: true });
     const banner = el("div", { className: "ai-chat-banner", hidden: true });
     const bannerText = el("span");
     banner.appendChild(bannerText);
+    const privacyNote = el("p", { className: "ai-chat-hint" });
 
-    configBody.append(freeCard, presetsWrap, epWrap, modWrap, keyWrap, remLabel, configErr, banner);
+    configBody.append(freeCard, presetsWrap, epWrap, modWrap, keyWrap, configErr, banner, privacyNote);
     configDetails.append(configSummary, configBody);
-
-    const disclosure = el("div", { className: "ai-chat-disclosure" });
-    const disclosureTitle = el("strong", { className: "ai-chat-disclosure-title" });
-    const disclosureList = el("ul", { className: "ai-chat-disclosure-list" });
-    const disclosureItems = [el("li"), el("li"), el("li"), el("li")];
-    disclosureList.append(...disclosureItems);
-    const consentLabel = el("label", { className: "ai-chat-check ai-chat-consent" });
-    const consentBox = el("input", { type: "checkbox", id: "aiChatConsent" });
-    const consentText = el("span");
-    consentLabel.append(consentBox, consentText);
-    disclosure.append(disclosureTitle, disclosureList, consentLabel);
-
-    const chipsWrap = el("div", { className: "ai-chat-chips" });
-    const chipsLabel = el("span", { className: "ai-chat-label" });
-    const chipsRow = el("div", { className: "ai-chat-chip-row" });
-    const chipBtns = PROMPT_CHIP_KEYS.map((key) => {
-      const btn = el("button", { type: "button", className: "ai-chat-chip-btn" });
-      chipsRow.appendChild(btn);
-      return { key, btn };
-    });
-    chipsWrap.append(chipsLabel, chipsRow);
 
     const messagesBox = el("div", { id: "aiChatMessages", className: "ai-chat-messages", "aria-live": "polite" });
 
@@ -1009,12 +1033,12 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     const inputLabel = el("label", { className: "sr-only", for: "aiChatPrompt" });
     const composeRow = el("div", { className: "ai-chat-compose" });
     const attachBtn = el("button", { type: "button", id: "aiChatAttachBtn", className: "ai-chat-attach-btn" }, "📎");
-    const promptInput = el("textarea", { id: "aiChatPrompt", rows: "2", maxlength: "4000" });
+    const promptInput = el("textarea", { id: "aiChatPrompt", rows: "1", maxlength: "4000" });
     const sendBtn = el("button", { type: "submit", id: "aiChatSend", className: "btn primary ai-chat-send" });
     composeRow.append(attachBtn, promptInput, sendBtn);
     form.append(attachBar, fileInput, inputLabel, composeRow);
 
-    panel.append(head, configDetails, disclosure, chipsWrap, messagesBox, form);
+    panel.append(head, configDetails, messagesBox, form);
     const mapCtrls = document.getElementById("mapControls");
     if (mapCtrls && mapCtrls.parentNode) {
       mapCtrls.parentNode.insertBefore(panel, mapCtrls);
@@ -1031,8 +1055,12 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     });
     disableBtn.addEventListener("click", () => {
       lsRemove(KEY_ENABLED);
-      sessionConsent = false;
-      consentBox.checked = false;
+      lsRemove(KEY_APIKEY);
+      lsRemove(KEY_OPENROUTER_KEY);
+      savedApiKey = "";
+      apiKeyInput.value = "";
+      pkceStatusMsg = "";
+      configDetails.open = true;
       syncUiState();
     });
     freeBtn.addEventListener("click", () => { void startOpenRouterPkce(); });
@@ -1045,6 +1073,14 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
         lsSet(KEY_ENABLED, "1");
         lsSet(KEY_ENDPOINT, item.spec.endpoint);
         lsSet(KEY_MODEL, item.spec.model);
+        if (item.spec.id === "openrouter" && !savedApiKey) {
+          const rememberedOr = lsGet(KEY_OPENROUTER_KEY) || "";
+          if (rememberedOr) {
+            savedApiKey = rememberedOr;
+            lsSet(KEY_APIKEY, rememberedOr);
+            apiKeyInput.value = rememberedOr;
+          }
+        }
         syncUiState();
       });
     }
@@ -1059,6 +1095,14 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       if (check.ok && check.href) {
         lsSet(KEY_ENABLED, "1");
         lsSet(KEY_ENDPOINT, check.href);
+        if (check.origin === OPENROUTER_ORIGIN && !savedApiKey) {
+          const rememberedOr = lsGet(KEY_OPENROUTER_KEY) || "";
+          if (rememberedOr) {
+            savedApiKey = rememberedOr;
+            lsSet(KEY_APIKEY, rememberedOr);
+            apiKeyInput.value = rememberedOr;
+          }
+        }
       }
       syncUiState();
     });
@@ -1067,33 +1111,11 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       syncUiState();
     });
     apiKeyInput.addEventListener("input", () => {
-      inMemoryApiKey = apiKeyInput.value.trim();
-      if (rememberBox.checked) {
-        lsSet(KEY_REMEMBER, "1");
-        lsSet(KEY_APIKEY, inMemoryApiKey);
-      }
-    });
-    rememberBox.addEventListener("change", () => {
-      if (rememberBox.checked) {
-        lsSet(KEY_REMEMBER, "1");
-        lsSet(KEY_APIKEY, inMemoryApiKey);
-      } else {
-        lsRemove(KEY_REMEMBER);
-        lsRemove(KEY_APIKEY);
-      }
-    });
-    consentBox.addEventListener("change", () => {
-      sessionConsent = consentBox.checked;
+      const val = apiKeyInput.value.trim();
+      if (val) lsSet(KEY_ENABLED, "1");
+      persistKey(val, endpointInput.value.trim());
       syncUiState();
     });
-
-    for (const item of chipBtns) {
-      item.btn.addEventListener("click", () => {
-        promptInput.value = t(item.key);
-        promptInput.focus();
-        if (!sendBtn.disabled) void sendMessage();
-      });
-    }
 
     attachBtn.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", () => {
@@ -1104,15 +1126,15 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       e.preventDefault();
       void sendMessage();
     });
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(84, promptInput.scrollHeight) + "px";
+    });
     promptInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         void sendMessage();
       }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && isOpen) close(true);
     });
 
     ui = {
@@ -1138,18 +1160,10 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       modelInput,
       apiKeyLabel,
       apiKeyInput,
-      rememberBox,
-      rememberText,
+      privacyNote,
       configErr,
       banner,
       bannerText,
-      disclosure,
-      disclosureTitle,
-      disclosureItems,
-      consentBox,
-      consentText,
-      chipsLabel,
-      chipBtns,
       messagesBox,
       attachBar,
       fileInput,
@@ -1168,19 +1182,24 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     openerEl = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     isOpen = true;
     panelUi.panel.hidden = false;
+    panelUi.configDetails.open = !isChatActive();
     syncUiState();
-    panelUi.promptInput.focus({ preventScroll: true });
+    if (window.innerWidth > 760) {
+      panelUi.promptInput.focus({ preventScroll: true });
+    }
   }
 
   function close(restoreFocus = false): void {
     if (!ui || !isOpen) return;
     isOpen = false;
     ui.panel.hidden = true;
-    syncTriggerBtn();
+    syncTriggerBtns();
     if (restoreFocus) {
       const target = (openerEl && openerEl.isConnected)
         ? openerEl
-        : document.getElementById("aiChatBtn");
+        : (document.getElementById("aiChatMobileBtn")?.offsetParent
+          ? document.getElementById("aiChatMobileBtn")
+          : document.getElementById("aiChatBtn"));
       if (target && target.isConnected) target.focus({ preventScroll: true });
     }
   }
@@ -1192,7 +1211,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
 
   function refreshI18n(): void {
     if (ui) syncUiState();
-    else syncTriggerBtn();
+    else syncTriggerBtns();
   }
 
   const api: GeoAtlasChatApi = Object.freeze({
@@ -1214,7 +1233,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     } catch {
       // ignore
     }
-    syncTriggerBtn();
+    syncTriggerBtns();
     void handlePkceCallback().then((handled) => {
       if (!handled && reopen && isChatActive()) open(null);
     });

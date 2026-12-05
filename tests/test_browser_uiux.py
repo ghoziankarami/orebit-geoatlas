@@ -1070,8 +1070,9 @@ class TestBrowserUIUX(unittest.TestCase):
             browser.close()
 
     def test_ai_chat_drawer_zero_overlap_and_tool_loop(self) -> None:
-        """AI Chat opsional: mati bawaan, bebas tabrakan di desktop 1366x768, wajib consent, dan tool-calling OrebitCommands."""
+        """AI Chat: tanpa centang consent, tersimpan otomatis setelah reload/preset switch, bebas tabrakan desktop 1366x768 & mobile 375x812."""
         received: list[dict] = []
+        auth_headers: list[str] = []
 
         class MockOpenAIHandler(http.server.BaseHTTPRequestHandler):
             def log_message(self, *_args):
@@ -1090,6 +1091,7 @@ class TestBrowserUIUX(unittest.TestCase):
             def do_POST(self):
                 length = int(self.headers.get("Content-Length", "0"))
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
+                auth_headers.append(self.headers.get("Authorization", ""))
                 received.append(body)
                 if len(received) == 1:
                     resp = {
@@ -1132,19 +1134,20 @@ class TestBrowserUIUX(unittest.TestCase):
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch()
+                # 1. Desktop 1366x768: zero overlap, zero consent checkbox, tool loop & persistence across reload
                 context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID")
                 route_external_hermetic(context, self.base_url)
-                # Izinkan loopback mock server menembus route hermetic
                 context.route(f"http://127.0.0.1:{mock_port}/**", lambda route: route.continue_())
                 page = context.new_page()
                 perr, cerr = attach_error_guards(page)
 
                 page.goto(self.app_url, wait_until="domcontentloaded")
                 page.wait_for_selector("#aiChatBtn")
-                self.assertEqual(len(received), 0, "Zero network calls before user opens & consents to AI chat")
+                self.assertEqual(len(received), 0, "Zero network calls before user sends a message")
 
                 page.locator("#aiChatBtn").click()
                 page.locator("#aiChatPanel").wait_for(state="visible")
+                self.assertEqual(page.locator("#aiChatConsent").count(), 0, "Confusing consent checkbox must not exist")
 
                 # Verifikasi Zero Overlap di desktop 1366x768
                 chat_box = page.locator("#aiChatPanel").bounding_box()
@@ -1156,28 +1159,67 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertFalse(boxes_overlap(chat_box, panel_box), f"AI chat overlaps left panel: {chat_box} vs {panel_box}")
                 self.assertFalse(boxes_overlap(chat_box, foot_box), f"AI chat overlaps map-foot: {chat_box} vs {foot_box}")
 
-                # Tombol kirim nonaktif sebelum endpoint + consent
-                self.assertTrue(page.locator("#aiChatSend").is_disabled())
+                # OpenRouter tanpa API key TIDAK boleh dianggap Terhubung
+                page.locator('.ai-chat-preset-btn[data-preset="openrouter"]').click()
+                self.assertTrue(page.locator("#aiChatSend").is_disabled(), "OpenRouter without API key must stay disabled")
 
-                # Isi endpoint mock loopback dan centang consent
+                # Isi kunci API OpenRouter -> langsung Terhubung & tersimpan, lalu uji pindah preset & kembali ke OpenRouter
+                page.locator("#aiChatApiKey").fill("sk-or-v1-persisted-key")
+                self.assertFalse(page.locator("#aiChatSend").is_disabled())
+                page.locator('.ai-chat-preset-btn[data-preset="ollama"]').click()
+                page.locator('.ai-chat-preset-btn[data-preset="openrouter"]').click()
+                self.assertEqual(page.locator("#aiChatApiKey").input_value(), "sk-or-v1-persisted-key")
+
+                # Arahkan ke mock server + kunci tersimpan, reload halaman, pastikan tetap Terhubung & pengaturan otomatis tertutup
                 page.locator("#aiChatEndpoint").fill(f"http://127.0.0.1:{mock_port}/v1/chat/completions")
                 page.locator("#aiChatModel").fill("mock-geo-model")
-                self.assertTrue(page.locator("#aiChatSend").is_disabled(), "Send must stay disabled before consent")
-                page.locator("#aiChatConsent").check()
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_selector("#aiChatBtn.is-active")
+                page.locator("#aiChatBtn").click()
+                page.locator("#aiChatPanel").wait_for(state="visible")
+                self.assertFalse(page.locator("#aiChatPanel details.ai-chat-config").evaluate("d => d.open"))
                 self.assertFalse(page.locator("#aiChatSend").is_disabled())
 
-                # Kirim pertanyaan & verifikasi 2-turn tool loop
+                # Kirim pertanyaan langsung tanpa centang apa pun & verifikasi 2-turn tool loop + Bearer header
                 page.locator("#aiChatPrompt").fill("Cari Granit Klabat")
                 page.locator("#aiChatSend").click()
                 page.wait_for_selector('.ai-chat-msg[data-chat-role="tool-result"]')
                 page.wait_for_selector('.ai-chat-msg[data-chat-role="model"] strong')
-
                 self.assertEqual(len(received), 2, "Expected 2 turns: tool call + final model response")
+                self.assertEqual(auth_headers[0], "Bearer sk-or-v1-persisted-key")
                 self.assertIn("Granit Klabat", page.locator("#aiChatMessages").inner_text())
                 self.assertIn("units.search", page.locator('.ai-chat-msg[data-chat-role="tool-result"]').inner_text())
+                self.assertEqual(perr, [], f"Unexpected desktop pageerrors: {perr}")
+                self.assertEqual(cerr, [], f"Unexpected desktop console.errors: {cerr}")
+                context.close()
 
-                self.assertEqual(perr, [], f"Unexpected pageerrors: {perr}")
-                self.assertEqual(cerr, [], f"Unexpected console.errors: {cerr}")
+                # 2. Mobile 375x812: tombol #aiChatMobileBtn di peek, header & input 100% utuh di layar, kontrol belakang tersembunyi
+                m_ctx = browser.new_context(viewport={"width": 375, "height": 812}, locale="id-ID")
+                route_external_hermetic(m_ctx, self.base_url)
+                m_page = m_ctx.new_page()
+                m_perr, m_cerr = attach_error_guards(m_page)
+                m_page.goto(self.app_url, wait_until="domcontentloaded")
+                m_page.wait_for_selector("#aiChatMobileBtn", state="visible")
+                m_page.locator("#aiChatMobileBtn").click()
+                m_page.locator("#aiChatPanel").wait_for(state="visible")
+
+                head_box = m_page.locator("#aiChatPanel .ai-chat-head").bounding_box()
+                close_box = m_page.locator("#aiChatClose").bounding_box()
+                form_box = m_page.locator("#aiChatPanel .ai-chat-form").bounding_box()
+                assert head_box and close_box and form_box
+                self.assertGreaterEqual(head_box["y"], 0, f"Mobile AI Chat header clipped at top: {head_box}")
+                self.assertGreaterEqual(close_box["width"], 40, f"Mobile close button too small: {close_box}")
+                self.assertLessEqual(form_box["y"] + form_box["height"], 812, f"Mobile compose bar clipped at bottom: {form_box}")
+                self.assertFalse(m_page.locator("#mapControls").is_visible(), "mapControls must hide behind mobile AI Chat")
+                self.assertFalse(m_page.locator(".map-foot").is_visible(), "map-foot must hide behind mobile AI Chat")
+                self.assertLessEqual(m_page.evaluate("document.documentElement.scrollWidth"), 375)
+
+                m_page.locator("#aiChatClose").click()
+                m_page.locator("#aiChatPanel").wait_for(state="hidden")
+                self.assertTrue(m_page.locator("#toolsSummary").is_visible(), "mapControls restored after closing AI Chat")
+                self.assertEqual(m_perr, [], f"Unexpected mobile pageerrors: {m_perr}")
+                self.assertEqual(m_cerr, [], f"Unexpected mobile console.errors: {m_cerr}")
+                m_ctx.close()
                 browser.close()
         finally:
             mock_srv.shutdown()

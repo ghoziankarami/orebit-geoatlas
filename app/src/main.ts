@@ -943,11 +943,13 @@ function applyText() {
   gps.refresh();
   wp.refresh();
   fieldPkg.refresh();
-  const aiBtn = document.getElementById("aiChatBtn");
-  if (aiBtn) {
-    aiBtn.textContent = t("aiChatBtn");
-    aiBtn.title = t("aiChatBtnTitle");
-    aiBtn.setAttribute("aria-label", t("aiChatBtnTitle"));
+  for (const id of ["aiChatBtn", "aiChatMobileBtn"]) {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.textContent = t("aiChatBtn");
+      btn.title = t("aiChatBtnTitle");
+      btn.setAttribute("aria-label", t("aiChatBtnTitle"));
+    }
   }
   aiChat?.refreshI18n();
 }
@@ -1132,9 +1134,19 @@ let activeFeature: maplibregl.MapGeoJSONFeature | null = null;
 let activeNearbyLines: maplibregl.MapGeoJSONFeature[] | undefined;
 let activeIndexUnit: NationalUnit | null = null;
 
+function collapseLeftPanelOnMediumViewport() {
+  if (!isMobile() && window.innerWidth <= 1060 && !panel.classList.contains("compact")) {
+    panel.classList.add("compact");
+    $("panelToggle").setAttribute("aria-expanded", "false");
+    updatePanelToggleLabel();
+  }
+}
+
 function selectFeature(f: maplibregl.MapGeoJSONFeature, nearbyLines?: maplibregl.MapGeoJSONFeature[]) {
   transect.hide();
   wp.close();
+  aiChat?.close(false);
+  collapseLeftPanelOnMediumViewport();
   activeFeature = f;
   activeIndexUnit = null;
   activeNearbyLines = nearbyLines;
@@ -1154,6 +1166,7 @@ function selectIndexUnit(u: NationalUnit) {
   transect.hide();
   wp.close();
   aiChat?.close(false);
+  collapseLeftPanelOnMediumViewport();
   activeFeature = null;
   activeNearbyLines = undefined;
   activeIndexUnit = u;
@@ -1241,6 +1254,7 @@ const transect = createTransectController(
       gps.pauseFollow();
       wp.close();
       hideDetail();
+      aiChat?.close(false);
       hoverTip.hidden = true;
       if (isMobile()) setSnap("peek");
     }
@@ -1282,6 +1296,8 @@ const wp = createWaypoints(map, {
     hideDetail();
     highlight(map, null);
     transect.hide();
+    aiChat?.close(false);
+    collapseLeftPanelOnMediumViewport();
     hoverTip.hidden = true;
     if (isMobile()) setSnap("peek");
   },
@@ -1318,6 +1334,8 @@ document.addEventListener("keydown", (event) => {
   if (toolsMenu.open) {
     toolsMenu.open = false;
     $("toolsSummary").focus();
+  } else if (aiChat?.isOpen()) {
+    aiChat.close(true);
   } else if (!$<HTMLElement>("wpPanel").hidden) {
     wp.close();
   } else if (transect.isActive() || !$<HTMLElement>("transectPanel").hidden) {
@@ -1565,9 +1583,12 @@ aiChat = initGeoAtlasChat({
     hideDetail();
     wp.close();
     transect.hide();
+    collapseLeftPanelOnMediumViewport();
     if (isMobile()) setSnap("peek");
   },
 });
-$("aiChatBtn").addEventListener("click", (e) => {
-  aiChat?.toggle(e.currentTarget as HTMLElement);
-});
+for (const id of ["aiChatBtn", "aiChatMobileBtn"]) {
+  document.getElementById(id)?.addEventListener("click", (e) => {
+    aiChat?.toggle(e.currentTarget as HTMLElement);
+  });
+}

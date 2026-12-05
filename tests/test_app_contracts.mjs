@@ -1426,6 +1426,13 @@ try {
     assert.equal(chatMod.validateEndpointUrl("https://user:pass@api.openai.com/v1").ok, false);
     assert.equal(chatMod.validateEndpointUrl("").empty, true);
     assert.equal(chatMod.validateEndpointUrl("https://bad host/v1").ok, false);
+    assert.equal(chatMod.requiresApiKey(chatMod.validateEndpointUrl("https://openrouter.ai/api/v1/chat/completions")), true);
+    assert.equal(chatMod.requiresApiKey(chatMod.validateEndpointUrl("http://127.0.0.1:11434/v1/chat/completions")), false);
+    assert.equal(chatMod.isEndpointReady("https://openrouter.ai/api/v1/chat/completions", "", true), false);
+    assert.equal(chatMod.isEndpointReady("https://openrouter.ai/api/v1/chat/completions", "sk-or-test", true), true);
+    assert.equal(chatMod.isEndpointReady("http://127.0.0.1:11434/v1/chat/completions", "", true), true);
+    assert.equal(chatMod.isEndpointReady("http://127.0.0.1:11434/v1/chat/completions", "", false), false);
+    assert.ok(!chatSrc.includes("aiChatConsent"), "chat_panel.ts must not contain confusing consent checkbox");
     assert.equal(chatMod.toWireName("units.search"), "units_search");
     const built = chatMod.buildToolsPayload(api);
     assert.ok(built.tools.some((tool) => tool.function.name === "units_search"));
