@@ -28,7 +28,7 @@ GeoAtlas adalah aplikasi web. Tidak perlu app store atau terminal; buka [atlas.o
 
 ## Pakai dari asisten AI (MCP)
 
-Setelah paket terbit di PyPI, cukup salin satu perintah, tanpa clone. Lihat [docs/MCP.md](docs/MCP.md).
+Cukup salin satu perintah, tanpa clone. Lihat [docs/MCP.md](docs/MCP.md).
 
 ## Data Anda
 
