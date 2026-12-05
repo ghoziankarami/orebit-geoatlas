@@ -736,6 +736,17 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertEqual(page.locator('a.btn.primary[href="/app/"]').count() >= 2, True)
                 self.assertEqual(page.locator('video source[src="/media/geoatlas-howto.mp4"]').count(), 1)
                 self.assertGreaterEqual(page.locator('a[href^="https://github.com/ghoziankarami/orebit-geoatlas"]').count(), 1)
+                # Unified Orebit MCP config section (agy, claude, codex)
+                mcp_txt = page.locator("#mcpCode").inner_text()
+                self.assertIn("orebit-geoatlas", mcp_txt)
+                self.assertIn("orebit-geosuite", mcp_txt)
+                self.assertIn("orebit-pitopt", mcp_txt)
+                page.locator('#mcpHarnessTabs button[data-harness="claude-code"]').click()
+                self.assertIn("claude mcp add", page.locator("#mcpCode").inner_text())
+                page.locator('#mcpHarnessTabs button[data-harness="codex"]').click()
+                self.assertIn("[mcp_servers.orebit_geoatlas]", page.locator("#mcpCode").inner_text())
+                page.locator('#mcpScopeTabs button[data-scope="geoatlas"]').click()
+                self.assertNotIn("orebit_pitopt", page.locator("#mcpCode").inner_text())
                 scroll_w = page.evaluate("document.documentElement.scrollWidth")
                 self.assertLessEqual(scroll_w, vp["width"], f"landing overflows at {vp}: {scroll_w}")
                 page.locator("#langBtn").click()
@@ -1200,6 +1211,13 @@ class TestBrowserUIUX(unittest.TestCase):
                 m_perr, m_cerr = attach_error_guards(m_page)
                 m_page.goto(self.app_url, wait_until="domcontentloaded")
                 m_page.wait_for_selector("#aiChatMobileBtn", state="visible")
+                # 1-tap mode chip di peek: Umur <-> Litologi
+                self.assertEqual(m_page.locator("#mobileModeChip").inner_text(), "Umur")
+                m_page.locator("#mobileModeChip").click()
+                self.assertEqual(m_page.locator("#mobileModeChip").inner_text(), "Litologi")
+                m_page.locator("#mobileModeChip").click()
+                self.assertEqual(m_page.locator("#mobileModeChip").inner_text(), "Umur")
+
                 m_page.locator("#aiChatMobileBtn").click()
                 m_page.locator("#aiChatPanel").wait_for(state="visible")
 
@@ -1213,6 +1231,17 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertFalse(m_page.locator("#mapControls").is_visible(), "mapControls must hide behind mobile AI Chat")
                 self.assertFalse(m_page.locator(".map-foot").is_visible(), "map-foot must hide behind mobile AI Chat")
                 self.assertLessEqual(m_page.evaluate("document.documentElement.scrollWidth"), 375)
+
+                # Minimize AI Chat di mobile -> bar mengecil (<60px), kontrol peta & FAB kembali terlihat tanpa overlap!
+                m_page.locator("#aiChatMin").click()
+                min_box = m_page.locator("#aiChatPanel").bounding_box()
+                fab_box = m_page.locator("#locateBtn").bounding_box()
+                assert min_box and fab_box
+                self.assertLessEqual(min_box["height"], 60, f"Minimized AI Chat too tall: {min_box}")
+                self.assertTrue(m_page.locator("#toolsSummary").is_visible(), "mapControls must reappear when AI Chat is minimized")
+                self.assertFalse(boxes_overlap(min_box, fab_box), f"Minimized AI Chat overlaps FAB: {min_box} vs {fab_box}")
+                m_page.locator("#aiChatMin").click()
+                self.assertFalse(m_page.locator("#mapControls").is_visible())
 
                 m_page.locator("#aiChatClose").click()
                 m_page.locator("#aiChatPanel").wait_for(state="hidden")

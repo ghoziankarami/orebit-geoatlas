@@ -162,6 +162,41 @@ def classify_crosswalk_term(age_text: str = "", lith_text: str = "") -> dict:
     }
 
 
+def _utm_info_for_lonlat(lon: float, lat: float) -> dict:
+    zone = max(1, min(60, int((lon + 180.0) // 6.0) + 1))
+    hemi = "N" if lat >= 0 else "S"
+    epsg = (32600 + zone) if lat >= 0 else (32700 + zone)
+    return {"utm_zone": f"{zone}{hemi}", "epsg": f"EPSG:{epsg}"}
+
+
+def point_geology_lookup(lat: float, lon: float, limit: int = 15) -> dict:
+    """Lookup candidate geological formations, archipelago region, and recommended UTM CRS (for GeoSuite/PitOpt) at a WGS84 (lat, lon) coordinate."""
+    la, lo = float(lat), float(lon)
+    if not (-90.0 <= la <= 90.0 and -180.0 <= lo <= 180.0):
+        raise ValueError("Invalid coordinates: lat must be [-90, 90] and lon must be [-180, 180]")
+    lim = max(1, min(50, int(limit)))
+    matched_regions = [
+        reg for reg in REGION_ORDER
+        if REGION_BBOX[reg][0] <= lo <= REGION_BBOX[reg][2] and REGION_BBOX[reg][1] <= la <= REGION_BBOX[reg][3]
+    ]
+    hits = []
+    for u in _load_national_index():
+        b = u.get("bbox")
+        if isinstance(b, list) and len(b) == 4 and b[0] <= lo <= b[2] and b[1] <= la <= b[3]:
+            hits.append(u)
+    hits.sort(key=lambda u: float(u.get("area_km2") or 1e12))
+    return {
+        "schema": "orebit-point-handoff-v1",
+        "source_app": SERVER_NAME,
+        "coordinate": {"lat": la, "lon": lo},
+        "recommended_metric_crs": _utm_info_for_lonlat(lo, la),
+        "equal_area_crs": EQUAL_AREA_CRS,
+        "regions": matched_regions,
+        "candidate_units_total": len(hits),
+        "candidate_units": hits[:lim],
+    }
+
+
 def query_units_in_bbox(
     lon_min: float,
     lat_min: float,
@@ -186,6 +221,7 @@ def query_units_in_bbox(
         "source_app": SERVER_NAME,
         "crs": "EPSG:4326",
         "equal_area_crs": EQUAL_AREA_CRS,
+        "recommended_metric_crs": _utm_info_for_lonlat((w + e) / 2.0, (s + n) / 2.0),
         "bbox": [w, s, e, n],
         "total_matching": len(matches),
         "units": matches[:lim],
@@ -266,6 +302,24 @@ TOOL_SPECS = [
             limit=int(a.get("limit", 25)),
         ),
     },
+    {
+        "name": "point_geology_lookup",
+        "description": point_geology_lookup.__doc__,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number", "description": "Latitude WGS84 (-11 to +6 for Indonesia)."},
+                "lon": {"type": "number", "description": "Longitude WGS84 (95 to 141 for Indonesia)."},
+                "limit": {"type": "integer", "description": "Max candidate units (1-50, default 15)."},
+            },
+            "required": ["lat", "lon"],
+        },
+        "fn": lambda a: point_geology_lookup(
+            lat=float(a["lat"]),
+            lon=float(a["lon"]),
+            limit=int(a.get("limit", 15)),
+        ),
+    },
 ]
 
 
@@ -280,17 +334,23 @@ def handle_jsonrpc_message(payload: dict) -> dict | None:
     if not has_id:
         return None
     if method == "initialize":
+        client_proto = str(params.get("protocolVersion") or "").strip()
+        negotiated = client_proto if client_proto in {"2024-11-05", "2025-03-26", "2025-06-18"} else MCP_PROTOCOL_VERSION
         return {
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
-                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "protocolVersion": negotiated,
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
             },
         }
     if method == "ping":
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
+    if method == "resources/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"resources": []}}
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": []}}
     if method == "tools/list":
         return {
             "jsonrpc": "2.0",
@@ -348,15 +408,6 @@ def serve_stdio() -> None:
 
 
 if __name__ == "__main__":
-    try:
-        from mcp.server.fastmcp import FastMCP  # type: ignore[import-not-found]
-    except ImportError:
-        serve_stdio()
-    else:
-        mcp_app = FastMCP(SERVER_NAME)
-        mcp_app.tool()(list_regions)
-        mcp_app.tool()(search_geology_units)
-        mcp_app.tool()(get_unit_detail)
-        mcp_app.tool()(classify_crosswalk_term)
-        mcp_app.tool()(query_units_in_bbox)
-        mcp_app.run()
+    # Zero-dependency JSON-RPC 2.0 stdio transport works identically across Claude,
+    # Codex, Antigravity (agy), Cursor, and Windsurf on Python 3.10+ without pip extras.
+    serve_stdio()

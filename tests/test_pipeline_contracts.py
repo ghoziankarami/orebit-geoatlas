@@ -140,15 +140,39 @@ class TestPipelineContracts(unittest.TestCase):
     def test_mcp_server_tools_and_jsonrpc(self) -> None:
         import mcp_server  # noqa: PLC0415
 
-        init_res = mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+        init_res = mcp_server.handle_jsonrpc_message(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}
+        )
         self.assertEqual(init_res["result"]["serverInfo"]["name"], "orebit-geoatlas")
+        self.assertEqual(init_res["result"]["protocolVersion"], "2024-11-05")
+        self.assertEqual(
+            mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 11, "method": "resources/list"})["result"],
+            {"resources": []},
+        )
+        self.assertEqual(
+            mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 12, "method": "prompts/list"})["result"],
+            {"prompts": []},
+        )
 
         list_res = mcp_server.handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         tool_names = {t["name"] for t in list_res["result"]["tools"]}
         self.assertEqual(
             tool_names,
-            {"list_regions", "search_geology_units", "get_unit_detail", "classify_crosswalk_term", "query_units_in_bbox"},
+            {
+                "list_regions",
+                "search_geology_units",
+                "get_unit_detail",
+                "classify_crosswalk_term",
+                "query_units_in_bbox",
+                "point_geology_lookup",
+            },
         )
+
+        # Verify point_geology_lookup returns Bangka UTM 48S EPSG:32748 for GeoSuite/PitOpt handoff
+        pt = mcp_server.point_geology_lookup(-2.1, 106.1, limit=5)
+        self.assertEqual(pt["recommended_metric_crs"], {"utm_zone": "48S", "epsg": "EPSG:32748"})
+        self.assertIn("babel", pt["regions"])
+        self.assertGreater(pt["candidate_units_total"], 0)
 
         # Verify confidence honesty on TRJKG (curated) and PUK (flagged)
         trjkg = mcp_server.get_unit_detail("TRJKG")

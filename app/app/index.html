@@ -43,6 +43,7 @@
         <button type="button" data-snap="half" id="snapHalf" aria-pressed="false"></button>
         <button type="button" data-snap="full" id="snapFull" aria-pressed="false"></button>
       </div>
+      <button class="ai-chat-chip mode-chip" id="mobileModeChip" type="button">Umur</button>
       <button class="ai-chat-chip" id="aiChatMobileBtn" type="button" aria-expanded="false" aria-controls="aiChatPanel">AI</button>
       <button class="install-chip" id="installChip" type="button" hidden></button>
     </div>
@@ -100,6 +101,8 @@
         </div>
         <p class="age-readout" id="ageReadout"></p>
       </section>
+
+      <section class="block legend" id="legend" aria-live="polite"></section>
 
       <section class="block" hidden>
         <h2 id="t-confTitle"></h2>
@@ -164,8 +167,6 @@
         </div>
       </section>
 
-      <section class="block legend" id="legend" aria-live="polite"></section>
-
       <footer class="panel-foot">
         <p id="t-disclaimer"></p>
         <div class="foot-links">
@@ -177,9 +178,12 @@
   </aside>
 
   <aside class="detail" id="detail" hidden aria-live="polite">
-    <button class="close" id="detailClose" type="button">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
-    </button>
+    <div class="drawer-ctrl-btns">
+      <button class="close drawer-min" id="detailMin" type="button" aria-expanded="true">▾</button>
+      <button class="close" id="detailClose" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
+      </button>
+    </div>
     <div id="detailBody"></div>
     <div class="detail-actions" id="detailActions">
       <a class="btn primary" id="detailSource" target="_blank" rel="noopener" hidden></a>
@@ -191,9 +195,12 @@
   </aside>
 
   <aside class="detail wp-panel" id="wpPanel" hidden aria-labelledby="wpPanelTitle">
-    <button class="close" id="wpClose" type="button">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
-    </button>
+    <div class="drawer-ctrl-btns">
+      <button class="close drawer-min" id="wpMin" type="button" aria-expanded="true">▾</button>
+      <button class="close" id="wpClose" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
+      </button>
+    </div>
     <p class="detail-kicker" id="wpPanelTitle">Waypoint</p>
     <div class="wp-field"><span id="t-wpKindTitle"></span><div class="wp-kind" id="wpKind" role="group"></div></div>
     <div class="wp-struct" id="wpStruct" hidden>
@@ -225,9 +232,12 @@
   <aside class="transect-panel" id="transectPanel" hidden aria-live="polite">
     <header class="transect-head">
       <h2 id="transectTitle"></h2>
-      <button class="close" id="transectClose" type="button" aria-label="Tutup">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
-      </button>
+      <div class="transect-head-btns">
+        <button class="close drawer-min" id="transectMin" type="button" aria-expanded="true">▾</button>
+        <button class="close" id="transectClose" type="button" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
+        </button>
+      </div>
     </header>
     <div id="transectBody"></div>
     <div class="transect-actions">

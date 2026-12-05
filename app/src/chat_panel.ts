@@ -167,6 +167,7 @@ interface TranscriptItem {
   ok?: boolean;
   jsonText?: string;
   images?: { name: string; url: string }[];
+  mapMutated?: boolean;
 }
 
 interface ChatPanelOptions {
@@ -177,6 +178,9 @@ export interface GeoAtlasChatApi {
   open: (opener?: HTMLElement | null) => void;
   close: (restoreFocus?: boolean) => void;
   toggle: (opener?: HTMLElement | null) => void;
+  minimize: () => void;
+  restore: () => void;
+  isMinimized: () => boolean;
   isOpen: () => boolean;
   isActive: () => boolean;
   refreshI18n: () => void;
@@ -369,6 +373,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
 
   let customMode = false;
   let isOpen = false;
+  let isMinimized = false;
   let isSending = false;
   let openerEl: HTMLElement | null = null;
   let pkceStatusMsg = "";
@@ -382,6 +387,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     statusBadge: HTMLSpanElement;
     clearBtn: HTMLButtonElement;
     disableBtn: HTMLButtonElement;
+    minBtn: HTMLButtonElement;
     closeBtn: HTMLButtonElement;
     configDetails: HTMLDetailsElement;
     configSummary: HTMLElement;
@@ -549,6 +555,11 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
         det.append(el("summary", null, "JSON"), el("pre", { className: "ai-chat-msg-json" }, item.jsonText));
         card.appendChild(det);
       }
+      if (item.mapMutated) {
+        const viewBtn = el("button", { type: "button", className: "ai-chat-view-map-btn" }, t("aiChatViewMap"));
+        viewBtn.addEventListener("click", () => minimize());
+        card.appendChild(viewBtn);
+      }
       box.appendChild(card);
     }
     if (isSending) {
@@ -562,11 +573,17 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     const ready = isChatActive();
     ui.titleEl.textContent = t("aiChatTitle");
     ui.panel.setAttribute("aria-label", t("aiChatPanelLabel"));
+    ui.panel.classList.toggle("is-minimized", isMinimized);
+    ui.minBtn.textContent = isMinimized ? "▴" : "▾";
+    const minLabel = isMinimized ? t("restorePanel") : t("minimizePanel");
+    ui.minBtn.setAttribute("aria-label", minLabel);
+    ui.minBtn.title = minLabel;
+    ui.minBtn.setAttribute("aria-expanded", String(!isMinimized));
     ui.closeBtn.setAttribute("aria-label", t("close"));
     ui.clearBtn.textContent = t("aiChatClear");
-    ui.clearBtn.hidden = !transcript.length;
+    ui.clearBtn.hidden = !transcript.length || isMinimized;
     ui.disableBtn.textContent = t("aiChatDisable");
-    ui.disableBtn.hidden = !ready && !lsGet(KEY_ENABLED) && !savedApiKey;
+    ui.disableBtn.hidden = (!ready && !lsGet(KEY_ENABLED) && !savedApiKey) || isMinimized;
     ui.statusBadge.textContent = ready ? t("aiChatStatusOn") : t("aiChatStatusOff");
     ui.statusBadge.className = "ai-chat-badge" + (ready ? " on" : "");
 
@@ -812,6 +829,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
 
       let completed = false;
       let toolsDropped = false;
+      let turnMutatedMap = false;
       for (let turn = 0; turn < MAX_TOOL_TURNS; turn++) {
         let data: Record<string, unknown>;
         const payload = (tools.length && !toolsDropped)
@@ -850,7 +868,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
           const replyText = String(msg.content || "");
           pushHistory("user", prompt);
           pushHistory("assistant", replyText);
-          transcript.push({ role: "model", text: replyText });
+          transcript.push({ role: "model", text: replyText, mapMutated: turnMutatedMap });
           renderMessages();
           completed = true;
           break;
@@ -895,6 +913,9 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
             result = await window.GeoAtlasCommands.run(cmdName, parsedArgs as Record<string, unknown>);
           }
 
+          if (result.ok && ["map.jumpRegion", "map.setFilter", "map.setBasemap", "units.select"].includes(cmdName)) {
+            turnMutatedMap = true;
+          }
           transcript.push({
             role: "tool-result",
             toolName: cmdName,
@@ -950,8 +971,9 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     const headActions = el("div", { className: "ai-chat-head-actions" });
     const clearBtn = el("button", { type: "button", id: "aiChatClear", className: "ai-chat-mini-btn" });
     const disableBtn = el("button", { type: "button", id: "aiChatDisable", className: "ai-chat-mini-btn" });
+    const minBtn = el("button", { type: "button", id: "aiChatMin", className: "ai-chat-close ai-chat-min" }, "▾");
     const closeBtn = el("button", { type: "button", id: "aiChatClose", className: "ai-chat-close" }, "×");
-    headActions.append(clearBtn, disableBtn, closeBtn);
+    headActions.append(clearBtn, disableBtn, minBtn, closeBtn);
     head.append(headLeft, headActions);
 
     const configDetails = el("details", { className: "ai-chat-config", open: !isChatActive() });
@@ -1047,6 +1069,13 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     }
 
     // Event wiring
+    headLeft.addEventListener("click", () => {
+      if (isMinimized) restore();
+    });
+    minBtn.addEventListener("click", () => {
+      if (isMinimized) restore();
+      else minimize();
+    });
     closeBtn.addEventListener("click", () => close(true));
     clearBtn.addEventListener("click", () => {
       transcript.length = 0;
@@ -1143,6 +1172,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       statusBadge,
       clearBtn,
       disableBtn,
+      minBtn,
       closeBtn,
       configDetails,
       configSummary,
@@ -1176,11 +1206,24 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     return ui;
   }
 
+  function minimize(): void {
+    if (!ui || !isOpen) return;
+    isMinimized = true;
+    syncUiState();
+  }
+
+  function restore(): void {
+    if (!ui || !isOpen) return;
+    isMinimized = false;
+    syncUiState();
+  }
+
   function open(opener?: HTMLElement | null): void {
     const panelUi = ensurePanel();
     if (opts.onBeforeOpen) opts.onBeforeOpen();
     openerEl = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     isOpen = true;
+    isMinimized = false;
     panelUi.panel.hidden = false;
     panelUi.configDetails.open = !isChatActive();
     syncUiState();
@@ -1192,7 +1235,9 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
   function close(restoreFocus = false): void {
     if (!ui || !isOpen) return;
     isOpen = false;
+    isMinimized = false;
     ui.panel.hidden = true;
+    ui.panel.classList.remove("is-minimized");
     syncTriggerBtns();
     if (restoreFocus) {
       const target = (openerEl && openerEl.isConnected)
@@ -1205,7 +1250,8 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
   }
 
   function toggle(opener?: HTMLElement | null): void {
-    if (isOpen) close(true);
+    if (isOpen && isMinimized) restore();
+    else if (isOpen) close(true);
     else open(opener);
   }
 
@@ -1218,6 +1264,9 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     open,
     close,
     toggle,
+    minimize,
+    restore,
+    isMinimized: () => isMinimized,
     isOpen: () => isOpen,
     isActive: isChatActive,
     refreshI18n,

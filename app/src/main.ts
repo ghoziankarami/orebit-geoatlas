@@ -954,8 +954,43 @@ function applyText() {
   aiChat?.refreshI18n();
 }
 
+function setDrawerMinimized(drawerId: string, minBtnId: string, minimized: boolean) {
+  const drawer = document.getElementById(drawerId);
+  const btn = document.getElementById(minBtnId);
+  if (!drawer || !btn) return;
+  drawer.classList.toggle("is-minimized", minimized);
+  btn.textContent = minimized ? "▴" : "▾";
+  const lbl = t(minimized ? "restorePanel" : "minimizePanel");
+  btn.setAttribute("aria-label", lbl);
+  btn.title = lbl;
+  btn.setAttribute("aria-expanded", String(!minimized));
+}
+
+function wireDrawerMinimize(drawerId: string, minBtnId: string) {
+  const btn = document.getElementById(minBtnId);
+  const drawer = document.getElementById(drawerId);
+  if (!btn || !drawer) return;
+  btn.addEventListener("click", () => {
+    setDrawerMinimized(drawerId, minBtnId, !drawer.classList.contains("is-minimized"));
+  });
+}
+
+function syncMobileModeChip() {
+  const chip = document.getElementById("mobileModeChip");
+  if (!chip) return;
+  const label = t(state.mode === "lith" ? "modeLith" : "modeAge");
+  chip.textContent = label;
+  chip.title = `${t("colorBy")}: ${label}`;
+  chip.setAttribute("aria-label", `${t("colorBy")}: ${label}`);
+  chip.classList.toggle("is-active", state.mode === "lith");
+}
 function updateSheetHint() {
   $("sheetHint").textContent = t(state.mode === "age" ? "sheetHintAge" : "sheetHintLith");
+  syncMobileModeChip();
+  for (const [dId, bId] of [["detail", "detailMin"], ["wpPanel", "wpMin"], ["transectPanel", "transectMin"]] as const) {
+    const d = document.getElementById(dId);
+    if (d) setDrawerMinimized(dId, bId, d.classList.contains("is-minimized"));
+  }
 }
 
 // ---------- Filter umur ----------
@@ -1031,6 +1066,15 @@ function applyMode() {
   updateSheetHint();
   setColorMode(map, state.mode);
 }
+document.getElementById("mobileModeChip")?.addEventListener("click", () => {
+  state.mode = state.mode === "age" ? "lith" : "age";
+  applyMode();
+  writeState(state);
+  toast(t(state.mode === "age" ? "sheetHintAge" : "sheetHintLith"));
+});
+wireDrawerMinimize("detail", "detailMin");
+wireDrawerMinimize("wpPanel", "wpMin");
+wireDrawerMinimize("transectPanel", "transectMin");
 modeButtons.forEach((b) =>
   b.addEventListener("click", () => {
     state.mode = b.dataset.mode === "lith" ? "lith" : "age";
@@ -1146,6 +1190,7 @@ function selectFeature(f: maplibregl.MapGeoJSONFeature, nearbyLines?: maplibregl
   transect.hide();
   wp.close();
   aiChat?.close(false);
+  setDrawerMinimized("detail", "detailMin", false);
   collapseLeftPanelOnMediumViewport();
   activeFeature = f;
   activeIndexUnit = null;
@@ -1166,6 +1211,7 @@ function selectIndexUnit(u: NationalUnit) {
   transect.hide();
   wp.close();
   aiChat?.close(false);
+  setDrawerMinimized("detail", "detailMin", false);
   collapseLeftPanelOnMediumViewport();
   activeFeature = null;
   activeNearbyLines = undefined;
@@ -1255,6 +1301,7 @@ const transect = createTransectController(
       wp.close();
       hideDetail();
       aiChat?.close(false);
+      setDrawerMinimized("transectPanel", "transectMin", false);
       hoverTip.hidden = true;
       if (isMobile()) setSnap("peek");
     }
@@ -1297,6 +1344,7 @@ const wp = createWaypoints(map, {
     highlight(map, null);
     transect.hide();
     aiChat?.close(false);
+    setDrawerMinimized("wpPanel", "wpMin", false);
     collapseLeftPanelOnMediumViewport();
     hoverTip.hidden = true;
     if (isMobile()) setSnap("peek");

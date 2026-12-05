@@ -45,6 +45,7 @@
       <nav class="top-nav" aria-label="Navigasi">
         <a href="#fitur" data-en="Features">Fitur</a>
         <a href="#cara-pakai" data-en="How to use">Cara pakai</a>
+        <a href="#mcp" data-en="MCP &amp; AI">MCP &amp; AI</a>
         <a href="#pasang" data-en="Install">Pasang</a>
         <a href="https://github.com/ghoziankarami/orebit-geoatlas" target="_blank" rel="noopener">GitHub</a>
         <button type="button" class="lang" id="langBtn">EN</button>
@@ -196,6 +197,52 @@
         </div>
       </div>
       <p class="fine" data-en="GPS needs location permission for atlas.orebit.id. If it was refused, allow it again in the browser’s site settings. Desktop adds SHP/GeoJSON/KML import, 3D terrain and PDF export.">GPS butuh izin lokasi untuk atlas.orebit.id. Bila pernah ditolak, izinkan lagi di pengaturan situs browser. Di desktop tersedia juga impor SHP/GeoJSON/KML, medan 3D, dan ekspor PDF.</p>
+    </section>
+
+    <section class="band" id="mcp">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Model Context Protocol (MCP) · Unified Orebit Ecosystem">Model Context Protocol (MCP) · Satu Ekosistem Orebit</p>
+        <h2 data-en="One MCP config for all AI agents: GeoAtlas, GeoSuite &amp; PitOpt">Satu setting MCP untuk semua AI agent: GeoAtlas, GeoSuite &amp; PitOpt</h2>
+        <p class="mcp-lead" data-en="Connect regional Indonesian geology (GeoAtlas), drillhole &amp; resource modeling (Orebit GeoSuite), and pit shell optimization (Orebit PitOpt) in a single configuration block. Works out of the box with Antigravity (agy), Claude Desktop, Claude Code, OpenAI Codex CLI, Cursor, and Windsurf.">
+          Hubungkan geologi regional 8 wilayah Indonesia (GeoAtlas), pemodelan bor &amp; sumber daya (Orebit GeoSuite), serta optimasi pit &amp; cadangan (Orebit PitOpt) cukup dalam satu blok konfigurasi. Langsung jalan di Antigravity (agy), Claude Desktop, Claude Code, OpenAI Codex CLI, Cursor, dan Windsurf.
+        </p>
+
+        <div class="mcp-card">
+          <div class="mcp-toolbar">
+            <div class="mcp-tabs" id="mcpScopeTabs" role="tablist" aria-label="Lingkup MCP">
+              <button type="button" role="tab" data-scope="suite" aria-selected="true" data-en="Full Orebit Suite (3 servers)">Paket Lengkap Orebit (3 server)</button>
+              <button type="button" role="tab" data-scope="geoatlas" aria-selected="false" data-en="GeoAtlas Only (zero-install)">GeoAtlas Saja (tanpa instalasi)</button>
+            </div>
+            <div class="mcp-tabs" id="mcpHarnessTabs" role="tablist" aria-label="Agent Harness">
+              <button type="button" role="tab" data-harness="agy" aria-selected="true">Antigravity (agy) · Cursor</button>
+              <button type="button" role="tab" data-harness="claude-desktop" aria-selected="false">Claude Desktop</button>
+              <button type="button" role="tab" data-harness="claude-code" aria-selected="false">Claude Code CLI</button>
+              <button type="button" role="tab" data-harness="codex" aria-selected="false">OpenAI Codex CLI</button>
+            </div>
+          </div>
+
+          <div class="mcp-code-head">
+            <span class="mcp-file-hint" id="mcpFileHint">~/.gemini/antigravity/mcp_config.json · .cursor/mcp.json</span>
+            <button type="button" class="btn small primary mcp-copy-btn" id="mcpCopyBtn" data-en="Copy config">Salin konfigurasi</button>
+          </div>
+          <pre class="mcp-pre"><code id="mcpCode"></code></pre>
+
+          <div class="mcp-notes">
+            <div class="mcp-note">
+              <strong data-en="1. GeoAtlas (Python 3 stdlib)">1. GeoAtlas (Python 3 bawaan)</strong>
+              <span data-en="Clone orebit-geoatlas and point to pipeline/mcp_server.py. Zero pip packages needed — exposes 6 tools including 8-region search, confidence audit, and automatic WGS84-to-UTM EPSG handoff.">Clone repo orebit-geoatlas lalu arahkan ke pipeline/mcp_server.py. Tanpa pip tambahan — menyediakan 6 tool termasuk pencarian 8 wilayah, audit confidence, dan konversi otomatis CRS UTM untuk handoff.</span>
+            </div>
+            <div class="mcp-note">
+              <strong data-en="2. Orebit GeoSuite / Desktop">2. Orebit GeoSuite / Desktop</strong>
+              <span data-en="Open Preferences → Local MCP in GeoSuite/Orebit Desktop to start the loopback 127.0.0.1 listener and copy your session port &amp; Bearer token.">Buka Preferences → Local MCP di GeoSuite/Orebit Desktop untuk menyalakan listener loopback 127.0.0.1 lalu salin port &amp; Bearer token sesi aktif.</span>
+            </div>
+            <div class="mcp-note">
+              <strong data-en="3. Orebit PitOpt">3. Orebit PitOpt</strong>
+              <span data-en="Runs headless via python -m pitopt.mcp_server (stdio) for batch YAML/shell runs, or via 127.0.0.1 loopback bridge to drive the live PitOpt UI.">Jalan headless lewat python -m pitopt.mcp_server (stdio) untuk optimasi batch, atau lewat bridge loopback 127.0.0.1 ke tab UI PitOpt aktif.</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="wrap" id="data-anda">
