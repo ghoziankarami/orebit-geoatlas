@@ -133,27 +133,3 @@ pre { margin: 0 0 14px; padding: 16px 18px; border-radius: 10px; background: #14
 .fgroup li { position: relative; padding-left: 26px; color: var(--ink-soft); font-size: 16px; line-height: 1.4; }
 .fgroup li::before { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 8px; border-left: 2.5px solid var(--tin); border-bottom: 2.5px solid var(--tin); transform: rotate(-45deg); }
 @media (max-width: 860px) { .fgrid { grid-template-columns: 1fr; } }
-
-/* unified MCP copy-paste card */
-.mcp-lead { max-width: 46em; color: var(--ink-soft); margin-bottom: 24px; }
-.mcp-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; box-shadow: 0 14px 36px rgba(21,39,48,.06); min-width: 0; }
-.mcp-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; }
-.mcp-tabs { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.mcp-tabs button {
-  border: 1px solid var(--line); background: var(--field); color: var(--ink-soft);
-  border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 600;
-  padding: 6px 13px; cursor: pointer; white-space: nowrap;
-}
-.mcp-tabs button[aria-selected="true"] { background: var(--tin); border-color: var(--tin); color: #fff; }
-.mcp-code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.mcp-file-hint { font-size: 13.5px; color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; min-width: 0; }
-.mcp-pre { margin: 0 0 18px; max-width: 100%; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
-.mcp-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.mcp-note { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; min-width: 0; }
-.mcp-note strong { color: var(--ink); font-size: 15px; }
-.mcp-note span { color: var(--ink-soft); line-height: 1.45; }
-@media (max-width: 860px) {
-  .mcp-card { padding: 16px; }
-  .mcp-notes { grid-template-columns: 1fr; gap: 12px; }
-  .mcp-tabs button { font-size: 12.5px; padding: 6px 10px; }
-}
