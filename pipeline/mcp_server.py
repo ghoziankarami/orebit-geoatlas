@@ -30,6 +30,15 @@ MCP_PROTOCOL_VERSION = "2025-03-26"
 SERVER_NAME = "orebit-geoatlas"
 SERVER_VERSION = "1.0.0"
 
+# Installed wheel ships both data files in ./data; a checkout reads them from the repo.
+_PACKAGED = PIPE_DIR / "data"
+UNITS_CSV = _PACKAGED / "units.csv" if _PACKAGED.is_dir() else REF / "units.csv"
+INDEX_JSON = (
+    _PACKAGED / "indonesia-units-index.json"
+    if _PACKAGED.is_dir()
+    else ROOT / "app" / "public" / "data" / "indonesia-units-index.json"
+)
+
 _INDEX_CACHE: list[dict] | None = None
 _UNITS_CSV_CACHE: dict[str, dict[str, str]] | None = None
 
@@ -37,9 +46,8 @@ _UNITS_CSV_CACHE: dict[str, dict[str, str]] | None = None
 def _load_national_index() -> list[dict]:
     global _INDEX_CACHE
     if _INDEX_CACHE is None:
-        idx_path = ROOT / "app" / "public" / "data" / "indonesia-units-index.json"
-        if idx_path.is_file():
-            doc = json.loads(idx_path.read_text(encoding="utf-8"))
+        if INDEX_JSON.is_file():
+            doc = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
             _INDEX_CACHE = list(doc.get("units") or [])
         else:
             _INDEX_CACHE = []
@@ -49,7 +57,7 @@ def _load_national_index() -> list[dict]:
 def _load_units_csv() -> dict[str, dict[str, str]]:
     global _UNITS_CSV_CACHE
     if _UNITS_CSV_CACHE is None:
-        lines = (REF / "units.csv").read_text(encoding="utf-8").splitlines()
+        lines = UNITS_CSV.read_text(encoding="utf-8").splitlines()
         body = "\n".join(ln for ln in lines if not ln.startswith("#"))
         _UNITS_CSV_CACHE = {
             (row.get("unit_id") or "").strip(): {k: (v or "").strip() for k, v in row.items()}
@@ -405,6 +413,9 @@ def serve_stdio() -> None:
         if resp is not None:
             sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
             sys.stdout.flush()
+
+
+main = serve_stdio  # console script: orebit-geoatlas-mcp
 
 
 if __name__ == "__main__":

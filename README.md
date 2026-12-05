@@ -26,6 +26,10 @@ GeoAtlas adalah aplikasi web. Tidak perlu app store atau terminal; buka [atlas.o
 
 **Install and use (no code):** open [atlas.orebit.id/app](https://atlas.orebit.id/app/) and install it from your browser. Desktop Chrome/Edge: click the install icon in the address bar. Android Chrome: menu ⋮ → Install app. iPhone Safari: Share → Add to Home Screen (Safari only). Opened from LinkedIn or WhatsApp? Tap ⋯ → Open in browser first, because in-app browsers cannot install the app and often block GPS.
 
+## Pakai dari asisten AI (MCP)
+
+Setelah paket terbit di PyPI, cukup salin satu perintah, tanpa clone. Lihat [docs/MCP.md](docs/MCP.md).
+
 ## Data Anda
 
 Waypoint, foto lapangan, dan penampang hanya tersimpan di browser perangkat ini. Data tidak dikirim ke server GeoAtlas, karena aplikasi ini tidak punya akun dan tidak punya backend. Menghapus data situs di browser juga menghapus data lokal Anda. Di iPhone, Safari dapat menghapus data situs yang tidak dipasang ke layar utama dan tidak dibuka selama 7 hari.

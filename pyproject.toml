@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orebit-geoatlas-mcp"
+version = "1.0.0"
+description = "Local stdio MCP server for Orebit GeoAtlas: Indonesian regional geology units, with confidence flags"
+readme = "docs/MCP.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Orebit" }]
+
+[project.urls]
+Homepage = "https://orebit.id/mcp"
+Source = "https://github.com/ghoziankarami/orebit-geoatlas"
+
+[project.scripts]
+orebit-geoatlas-mcp = "orebit_geoatlas_mcp.mcp_server:main"
+
+# The wheel is assembled from the repo's own files, so data and code keep one source.
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"pipeline/mcp_server.py" = "orebit_geoatlas_mcp/mcp_server.py"
+"pipeline/common.py" = "orebit_geoatlas_mcp/common.py"
+"pipeline/auto_crosswalk.py" = "orebit_geoatlas_mcp/auto_crosswalk.py"
+"reference/units.csv" = "orebit_geoatlas_mcp/data/units.csv"
+"app/public/data/indonesia-units-index.json" = "orebit_geoatlas_mcp/data/indonesia-units-index.json"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "pipeline/mcp_server.py",
+    "pipeline/common.py",
+    "pipeline/auto_crosswalk.py",
+    "reference/units.csv",
+    "app/public/data/indonesia-units-index.json",
+    "docs/MCP.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
+]

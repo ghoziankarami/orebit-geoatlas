@@ -20,6 +20,7 @@ Kelas dokumen yang diizinkan:
 | `docs/PLAN-geoatlas.md` | rencana | Satu-satunya antrean tugas terbuka (`TASKS`) menuju Full Satu Indonesia & UI/UX 100/100 |
 | `docs/geoatlas-completed.md` | log | Arsip tugas yang telah selesai (`DONE`) beserta bukti commit dan tes |
 | `docs/DEVELOPMENT.md` | operasional | Panduan pengembangan & kontribusi publik |
+| `docs/MCP.md` | operasional | Pemasangan server MCP (paket PyPI `orebit-geoatlas-mcp`); juga readme paket |
 | `docs/kurasi-crosswalk.md` | desain | Panduan kurasi crosswalk 8 wilayah nasional dan aturan tingkat kepercayaan (`confidence`) |
 | `docs/audit-validasi-geologi.md` | bukti | Audit silang validasi sumber geologi dan publikasi pembanding (Granit Klabat, Kluet, Kelapa Kampit) |
 | `docs/audits/` | bukti | Direktori laporan audit menyeluruh UI/UX, data nasional, dan rekaman uji usability (`HUM-01`) |
