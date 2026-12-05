@@ -11,7 +11,7 @@ type Lang = "id" | "en";
 type McpScope = "suite" | "geoatlas";
 type McpHarness = "agy" | "claude-desktop" | "claude-code" | "codex";
 
-let activeScope: McpScope = "suite";
+let activeScope: McpScope = "geoatlas";
 let activeHarness: McpHarness = "agy";
 
 const FILE_HINTS: Record<McpHarness, { id: string; en: string }> = {
