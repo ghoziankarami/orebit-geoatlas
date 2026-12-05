@@ -44,6 +44,8 @@ export interface GeoAtlasCommandContext {
     confFilter?: ConfidenceFilter;
   }) => void;
   getActiveUnit: () => Record<string, unknown> | null;
+  selectUnit?: (unit: NationalUnit) => void;
+  setBasemap?: (basemap?: "light" | "dark" | "topo" | "satellite", lines?: boolean) => void;
   getUnits?: () => Promise<readonly NationalUnit[]>;
   getWaypoints?: () => readonly Waypoint[];
 }
@@ -187,6 +189,35 @@ export function createGeoAtlasCommands(ctx: GeoAtlasCommandContext) {
       },
     },
 
+    "map.setBasemap": {
+      kind: "act",
+      title: "Switch map basemap (light, dark, topo, satellite) or toggle geological structure lines",
+      params: {
+        basemap: { type: "string", description: 'Basemap style: "light", "dark", "topo", or "satellite".' },
+        lines: { type: "boolean", description: "Show or hide mapped fault and contact lines." },
+      },
+      async run(args) {
+        let base: "light" | "dark" | "topo" | "satellite" | undefined;
+        if (args.basemap !== undefined) {
+          if (args.basemap !== "light" && args.basemap !== "dark" && args.basemap !== "topo" && args.basemap !== "satellite") {
+            return fail('Argument "basemap" must be "light", "dark", "topo", or "satellite".');
+          }
+          base = args.basemap;
+        }
+        let lines: boolean | undefined;
+        if (args.lines !== undefined) {
+          if (typeof args.lines !== "boolean") return fail('Argument "lines" must be a boolean.');
+          lines = args.lines;
+        }
+        if (base === undefined && lines === undefined) {
+          return fail('Provide at least one of "basemap" or "lines".');
+        }
+        if (ctx.setBasemap) ctx.setBasemap(base, lines);
+        const st = ctx.getState();
+        return ok({ basemap: st.basemap, lines: st.lines });
+      },
+    },
+
     "units.search": {
       kind: "read",
       title: "Search deterministic 8-region Indonesian geological formations by symbol, name, lithology, or age",
@@ -223,6 +254,44 @@ export function createGeoAtlasCommands(ctx: GeoAtlasCommandContext) {
             bbox: u.bbox,
             description: u.description ?? "",
           })),
+        });
+      },
+    },
+
+    "units.select": {
+      kind: "act",
+      title: "Select a geological unit by unit_id or symbol, fly the map to its bounding box, and inspect its details",
+      params: {
+        unit_id: { type: "string", description: "Unit ID or map symbol (e.g. 'TRJKG', 'PUK', 'Tmme').", required: true },
+      },
+      async run(args) {
+        const needle = typeof args.unit_id === "string" ? args.unit_id.trim().toLowerCase() : "";
+        if (!needle) return fail('Argument "unit_id" is required.');
+        const all = await loadUnits();
+        const exact = all.find(
+          (u) => u.unit_id.toLowerCase() === needle || u.symbol.toLowerCase() === needle,
+        );
+        const unit = exact ?? searchNationalIndex(all, needle, 1)[0];
+        if (!unit) return fail(`Geological unit "${args.unit_id}" not found in national index.`);
+        if (ctx.selectUnit) ctx.selectUnit(unit);
+        return ok({
+          selected: true,
+          unit: {
+            unit_id: unit.unit_id,
+            symbol: unit.symbol,
+            formation: unit.formation,
+            region: unit.region,
+            lith_class: unit.lith_class,
+            lith_detail: unit.lith_detail,
+            age_top_ma: unit.age_top_ma,
+            age_base_ma: unit.age_base_ma,
+            interval_top: unit.interval_top,
+            interval_base: unit.interval_base,
+            confidence: unit.confidence,
+            area_km2: unit.area_km2,
+            bbox: unit.bbox,
+            description: unit.description ?? "",
+          },
         });
       },
     },

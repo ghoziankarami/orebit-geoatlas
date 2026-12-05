@@ -1069,6 +1069,120 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertEqual(cerr, [], f"Unexpected console.errors with corrupt storage: {cerr}")
             browser.close()
 
+    def test_ai_chat_drawer_zero_overlap_and_tool_loop(self) -> None:
+        """AI Chat opsional: mati bawaan, bebas tabrakan di desktop 1366x768, wajib consent, dan tool-calling OrebitCommands."""
+        received: list[dict] = []
+
+        class MockOpenAIHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                return
+
+            def _cors(self):
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+                self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+
+            def do_OPTIONS(self):
+                self.send_response(204)
+                self._cors()
+                self.end_headers()
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                received.append(body)
+                if len(received) == 1:
+                    resp = {
+                        "choices": [{
+                            "message": {
+                                "role": "assistant",
+                                "content": None,
+                                "tool_calls": [{
+                                    "id": "call_1",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "units_search",
+                                        "arguments": json.dumps({"query": "Klabat", "limit": 3}),
+                                    },
+                                }],
+                            }
+                        }]
+                    }
+                else:
+                    resp = {
+                        "choices": [{
+                            "message": {
+                                "role": "assistant",
+                                "content": "**Granit Klabat** (`TRJkg`) berumur Trias Akhir–Jura Awal di wilayah `babel`.",
+                            }
+                        }]
+                    }
+                raw = json.dumps(resp).encode("utf-8")
+                self.send_response(200)
+                self._cors()
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        mock_srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), MockOpenAIHandler)
+        mock_port = mock_srv.server_address[1]
+        mock_thread = threading.Thread(target=mock_srv.serve_forever, daemon=True)
+        mock_thread.start()
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID")
+                route_external_hermetic(context, self.base_url)
+                # Izinkan loopback mock server menembus route hermetic
+                context.route(f"http://127.0.0.1:{mock_port}/**", lambda route: route.continue_())
+                page = context.new_page()
+                perr, cerr = attach_error_guards(page)
+
+                page.goto(self.app_url, wait_until="domcontentloaded")
+                page.wait_for_selector("#aiChatBtn")
+                self.assertEqual(len(received), 0, "Zero network calls before user opens & consents to AI chat")
+
+                page.locator("#aiChatBtn").click()
+                page.locator("#aiChatPanel").wait_for(state="visible")
+
+                # Verifikasi Zero Overlap di desktop 1366x768
+                chat_box = page.locator("#aiChatPanel").bounding_box()
+                ctrls_box = page.locator("#mapControls").bounding_box()
+                panel_box = page.locator("#panel").bounding_box()
+                foot_box = page.locator(".map-foot").bounding_box()
+                assert chat_box and ctrls_box and panel_box and foot_box
+                self.assertFalse(boxes_overlap(chat_box, ctrls_box), f"AI chat overlaps mapControls: {chat_box} vs {ctrls_box}")
+                self.assertFalse(boxes_overlap(chat_box, panel_box), f"AI chat overlaps left panel: {chat_box} vs {panel_box}")
+                self.assertFalse(boxes_overlap(chat_box, foot_box), f"AI chat overlaps map-foot: {chat_box} vs {foot_box}")
+
+                # Tombol kirim nonaktif sebelum endpoint + consent
+                self.assertTrue(page.locator("#aiChatSend").is_disabled())
+
+                # Isi endpoint mock loopback dan centang consent
+                page.locator("#aiChatEndpoint").fill(f"http://127.0.0.1:{mock_port}/v1/chat/completions")
+                page.locator("#aiChatModel").fill("mock-geo-model")
+                self.assertTrue(page.locator("#aiChatSend").is_disabled(), "Send must stay disabled before consent")
+                page.locator("#aiChatConsent").check()
+                self.assertFalse(page.locator("#aiChatSend").is_disabled())
+
+                # Kirim pertanyaan & verifikasi 2-turn tool loop
+                page.locator("#aiChatPrompt").fill("Cari Granit Klabat")
+                page.locator("#aiChatSend").click()
+                page.wait_for_selector('.ai-chat-msg[data-chat-role="tool-result"]')
+                page.wait_for_selector('.ai-chat-msg[data-chat-role="model"] strong')
+
+                self.assertEqual(len(received), 2, "Expected 2 turns: tool call + final model response")
+                self.assertIn("Granit Klabat", page.locator("#aiChatMessages").inner_text())
+                self.assertIn("units.search", page.locator('.ai-chat-msg[data-chat-role="tool-result"]').inner_text())
+
+                self.assertEqual(perr, [], f"Unexpected pageerrors: {perr}")
+                self.assertEqual(cerr, [], f"Unexpected console.errors: {cerr}")
+                browser.close()
+        finally:
+            mock_srv.shutdown()
+            mock_srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

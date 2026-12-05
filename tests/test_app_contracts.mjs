@@ -31,7 +31,7 @@ if (!globalThis.history) globalThis.history = { replaceState: () => {} };
 const keepDir = Boolean(process.env.GEOATLAS_COMPILE_DIR);
 const tempDir = keepDir ? resolve(ROOT, process.env.GEOATLAS_COMPILE_DIR) : mkdtempSync(join(tmpdir(), "geoatlas-contracts-"));
 if (keepDir) mkdirSync(tempDir, { recursive: true });
-const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands"];
+const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel"];
 
 for (const name of modulesToCompile) {
   let src = readFileSync(resolve(ROOT, `app/src/${name}.ts`), "utf-8");
@@ -1362,6 +1362,7 @@ try {
         time: "2026-12-05T00:00:00Z",
       },
     ];
+    let selectedUnitId = null;
     const api = cmdsMod.createGeoAtlasCommands({
       getViewport: () => ({ center: { lng: 106.1, lat: -2.1 }, zoom: 9.5, pitch: 0, bearing: 0, bounds: [105.5, -3.0, 107.0, -1.5] }),
       getState: () => ({ ...curState, region: curRegion }),
@@ -1371,12 +1372,19 @@ try {
         return true;
       },
       updateFilters: (p) => { Object.assign(curState, p); },
+      selectUnit: (u) => { selectedUnitId = u.unit_id; },
+      setBasemap: (b, l) => {
+        if (b) curState.basemap = b;
+        if (l !== undefined) curState.lines = l;
+      },
       getActiveUnit: () => sampleUnits[0],
       getUnits: async () => sampleUnits,
       getWaypoints: () => sampleWps,
     });
     const descriptors = api.list();
     assert.ok(descriptors.some((d) => d.name === "map.viewport"));
+    assert.ok(descriptors.some((d) => d.name === "units.select"));
+    assert.ok(descriptors.some((d) => d.name === "map.setBasemap"));
     assert.ok(descriptors.some((d) => d.name === "handoff.bboxPackage"));
     const vpRes = await api.run("map.viewport");
     assert.equal(vpRes.ok, true);
@@ -1384,15 +1392,37 @@ try {
     const srch = await api.run("units.search", { query: "Klabat" });
     assert.equal(srch.ok, true);
     assert.equal(srch.data.units[0].unit_id, "TRJKG");
+    const sel = await api.run("units.select", { unit_id: "TRJKG" });
+    assert.equal(sel.ok, true);
+    assert.equal(selectedUnitId, "TRJKG");
+    const bm = await api.run("map.setBasemap", { basemap: "satellite", lines: false });
+    assert.equal(bm.ok, true);
+    assert.equal(bm.data.basemap, "satellite");
+    assert.equal(bm.data.lines, false);
     const pkg = await api.run("handoff.bboxPackage", {});
     assert.equal(pkg.ok, true);
     assert.equal(pkg.data.units_total_matching, 1);
     assert.equal(pkg.data.waypoints_count, 1);
     const bad = await api.run("unknown.cmd", {});
     assert.equal(bad.ok, false);
+
+    // 19. Optional AI Chat module security & contract checks
+    const chatSrc = readFileSync(join(ROOT, "app", "src", "chat_panel.ts"), "utf8");
+    for (const sink of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"]) {
+      assert.ok(!chatSrc.includes(sink), `chat_panel.ts must not contain DOM sink ${sink}`);
+    }
+    const chatMod = await import(join(tempDir, "chat_panel.mjs"));
+    assert.equal(chatMod.validateEndpointUrl("https://openrouter.ai/api/v1/chat/completions").ok, true);
+    assert.equal(chatMod.validateEndpointUrl("http://127.0.0.1:11434/v1").href, "http://127.0.0.1:11434/v1/chat/completions");
+    assert.equal(chatMod.validateEndpointUrl("http://example.com/v1/chat/completions").ok, false);
+    assert.equal(chatMod.validateEndpointUrl("https://user:pass@api.openai.com/v1").ok, false);
+    assert.equal(chatMod.toWireName("units.search"), "units_search");
+    const built = chatMod.buildToolsPayload(api);
+    assert.ok(built.tools.some((tool) => tool.function.name === "units_search"));
+    assert.equal(built.wireToCmd.get("handoff_bboxPackage"), "handoff.bboxPackage");
   }
 
-  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands)");
+  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat)");
 } finally {
   if (!keepDir) rmSync(tempDir, { recursive: true, force: true });
 }

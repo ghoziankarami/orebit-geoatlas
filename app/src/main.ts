@@ -32,6 +32,7 @@ import { createFieldPackage } from "./field_package";
 import { loadSession, restoreHashIfEmpty, saveSession } from "./session";
 import { createShpImportController } from "./shp_import";
 import { initGeoAtlasCommands } from "./commands";
+import { initGeoAtlasChat, type GeoAtlasChatApi } from "./chat_panel";
 
 const sessionRestored = restoreHashIfEmpty();
 const state = readState();
@@ -942,6 +943,13 @@ function applyText() {
   gps.refresh();
   wp.refresh();
   fieldPkg.refresh();
+  const aiBtn = document.getElementById("aiChatBtn");
+  if (aiBtn) {
+    aiBtn.textContent = t("aiChatBtn");
+    aiBtn.title = t("aiChatBtnTitle");
+    aiBtn.setAttribute("aria-label", t("aiChatBtnTitle"));
+  }
+  aiChat?.refreshI18n();
 }
 
 function updateSheetHint() {
@@ -1145,6 +1153,7 @@ function selectFeature(f: maplibregl.MapGeoJSONFeature, nearbyLines?: maplibregl
 function selectIndexUnit(u: NationalUnit) {
   transect.hide();
   wp.close();
+  aiChat?.close(false);
   activeFeature = null;
   activeNearbyLines = undefined;
   activeIndexUnit = u;
@@ -1464,6 +1473,7 @@ initSearch(map, {
 });
 
 // ---------- PWA: pasang ke layar utama + offline ----------
+let aiChat: GeoAtlasChatApi | null = null;
 initInstall({ isMobile, toast });
 initOffline({ map, toast });
 
@@ -1517,6 +1527,27 @@ initGeoAtlasCommands({
     syncActiveFilterBar();
     writeState(state);
   },
+  selectUnit: (unit) => {
+    const [w, s, e, n] = unit.bbox;
+    pushViewHistory();
+    map.fitBounds([[w, s], [e, n]], { maxZoom: 11, padding: isMobile() ? 24 : 60, duration: 0 });
+    selectIndexUnit(unit);
+  },
+  setBasemap: (basemap, lines) => {
+    if (basemap && basemap !== state.basemap) {
+      state.basemap = basemap;
+      if (basemap === "topo") state.topo = true;
+      syncBasemapButtons();
+      map.once("style.load", setupGeologyOnMap);
+      map.setStyle(BASEMAPS[basemap]);
+    }
+    if (lines !== undefined) {
+      state.lines = lines;
+      $<HTMLInputElement>("linesToggle").checked = lines;
+      setLinesVisible(map, lines);
+    }
+    writeState(state);
+  },
   getActiveUnit: () => {
     if (activeIndexUnit) return { source: "index", ...activeIndexUnit };
     if (activeFeature) {
@@ -1527,4 +1558,16 @@ initGeoAtlasCommands({
     }
     return null;
   },
+});
+
+aiChat = initGeoAtlasChat({
+  onBeforeOpen: () => {
+    hideDetail();
+    wp.close();
+    transect.hide();
+    if (isMobile()) setSnap("peek");
+  },
+});
+$("aiChatBtn").addEventListener("click", (e) => {
+  aiChat?.toggle(e.currentTarget as HTMLElement);
 });
