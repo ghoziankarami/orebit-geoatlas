@@ -42,23 +42,42 @@
 .ob-brand img{width:30px;height:30px;object-fit:contain;flex:none}
 .ob-wordmark{font-weight:700;font-size:21px;letter-spacing:-.01em;text-transform:none}
 .ob-product{font-weight:500;font-size:15px;color:var(--ob-muted);padding-left:10px;border-left:1px solid var(--ob-line)}
-.ob-top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--ob-bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ob-line)}
-.ob-bar{max-width:1240px;margin-inline:auto;height:60px;padding:0 clamp(12px,3vw,24px);display:flex;align-items:center;gap:clamp(8px,2vw,22px)}
+.ob-top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--ob-bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ob-line);box-shadow:0 1px 0 color-mix(in srgb,var(--ob-ink) 4%,transparent),0 6px 20px -14px rgba(15,23,34,.18)}
+.ob-bar{max-width:1240px;margin-inline:auto;min-height:64px;padding:0 clamp(12px,3vw,24px);display:flex;align-items:center;gap:clamp(8px,2vw,22px)}
 .ob-top .ob-brand{white-space:nowrap;color:var(--ob-ink)}
 .ob-top a,.ob-top button{min-width:0;min-height:0;box-sizing:border-box}
 .ob-nav{display:flex;align-self:stretch;align-items:center;gap:clamp(14px,2vw,24px);margin-left:clamp(4px,2vw,20px);margin-right:auto}
 .ob-nav a,.ob-cta{text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
-.ob-nav a{flex:none}
-.ob-nav a{display:inline-flex;align-items:center;min-height:40px;color:var(--ob-ink);border-bottom:2px solid transparent}
+.ob-nav a{flex:none;display:inline-flex;align-items:center;min-height:40px;color:var(--ob-ink);border-bottom:2px solid transparent;transition:color .15s,background-color .15s,border-color .15s}
 .ob-nav a:hover,.ob-nav a[aria-current]{color:var(--ob-accent);border-bottom-color:currentColor}
-.ob-controls{display:flex;align-items:center;gap:8px}
-.ob-controls button,.ob-controls>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:36px;padding:0 10px;background:none;border:1px solid var(--ob-line);border-radius:0;color:var(--ob-ink);font:600 12px/1 Barlow,var(--font-body,system-ui),sans-serif;letter-spacing:.04em;text-decoration:none;cursor:pointer}
-.ob-controls button:hover,.ob-controls>a:hover{border-color:var(--ob-accent);color:var(--ob-accent)}
-.ob-cta{display:inline-flex;align-items:center;height:36px;padding:0 16px;background:var(--color-accent,#5980a6);color:#fff!important;font-weight:600}
-.ob-cta:hover{filter:brightness(1.1)}
+.ob-controls{display:flex;align-items:center;gap:6px}
+.ob-controls button,.ob-controls>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:36px;padding:0 10px;background:color-mix(in srgb,var(--ob-ink) 4%,transparent);border:1px solid var(--ob-line);border-radius:6px;color:var(--ob-ink);font:600 12.5px/1 Barlow,var(--font-body,system-ui),sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background-color .15s}
+.ob-controls button:hover,.ob-controls>a:hover{border-color:var(--ob-accent);color:var(--ob-accent);background:color-mix(in srgb,var(--ob-accent) 10%,transparent)}
+.ob-cta{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:6px;background:var(--color-accent,#416180);color:#fff!important;font-weight:600;box-shadow:0 1px 2px rgba(15,23,34,.14);transition:filter .15s,transform .15s}
+.ob-cta:hover{filter:brightness(1.08)}
 .ob-top a:hover{text-decoration:none}
 .ob-top a:focus-visible,.ob-top button:focus-visible{outline:3px solid var(--ob-accent);outline-offset:2px}
-@media(max-width:1080px){.ob-bar{height:auto;flex-wrap:wrap;column-gap:8px;row-gap:0}.ob-bar::before{content:"";order:8;flex-basis:100%;border-top:1px solid var(--ob-line)}.ob-bar>.ob-brand,.ob-bar>.ob-controls{height:56px}.ob-bar>.ob-brand{margin-right:auto}.ob-nav{order:9;flex:1;height:40px;margin:0;overflow-x:auto}.ob-cta{order:10;height:30px;padding:0 12px;font-size:13px}}
+@media(max-width:1080px){
+  .ob-bar{min-height:0;flex-wrap:wrap;column-gap:8px;row-gap:0;padding:0 clamp(12px,3vw,20px)}
+  .ob-bar>.ob-brand{order:1;height:54px;margin-right:auto}
+  .ob-bar>.ob-controls{order:2;height:54px}
+  .ob-bar>.ob-cta{order:3;display:inline-flex;height:34px;padding:0 13px;font-size:13.5px;border-radius:6px;flex:none}
+  .ob-bar::before{content:"";order:4;flex-basis:100%;border-top:1px solid color-mix(in srgb,var(--ob-line) 78%,transparent)}
+  .ob-nav{order:5;flex:1 0 100%;width:100%;flex-wrap:nowrap;height:46px;margin:0;padding:5px 0;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .ob-nav::-webkit-scrollbar{display:none}
+  .ob-nav a{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:14px;font-weight:500;border-radius:999px;border:1px solid transparent;background:color-mix(in srgb,var(--ob-ink) 5%,transparent)}
+  .ob-nav a:hover,.ob-nav a[aria-current]{background:color-mix(in srgb,var(--ob-accent) 14%,transparent);border-color:color-mix(in srgb,var(--ob-accent) 34%,transparent);color:var(--ob-accent);font-weight:600}
+}
+@media(max-width:480px){
+  .ob-bar{column-gap:6px}
+  .ob-brand{gap:7px}
+  .ob-brand img{width:26px;height:26px}
+  .ob-wordmark{font-size:19px}
+  .ob-product{font-size:13.5px;padding-left:7px}
+  .ob-controls button,.ob-controls>a{height:34px;min-width:34px;padding:0 8px;font-size:12px}
+  .ob-bar>.ob-cta{height:34px;padding:0 11px;font-size:13px}
+}
+@media(max-width:370px){.ob-product{display:none}}
 [data-ob-l]{display:none}
 html:not([lang|=id]) [data-ob-l=en],html[lang|=id] [data-ob-l=id]{display:inline}
 .ob-footer{border-top:1px solid var(--ob-line);padding:56px 0 28px;font-size:14px;background:var(--ob-bg)}
@@ -78,8 +97,6 @@ html:not([lang|=id]) [data-ob-l=en],html[lang|=id] [data-ob-l=id]{display:inline
 .ob-social svg{width:17px;height:17px}
 .ob-footer a:focus-visible{outline:3px solid var(--ob-accent);outline-offset:3px}
 @media(max-width:820px){.ob-footer-grid{grid-template-columns:1fr 1fr}.ob-footer-brand{grid-column:1/-1}}
-@media(max-width:600px){.ob-top .ob-cta{display:none}.ob-nav{flex-wrap:wrap;justify-content:space-between;gap:0 10px;height:auto;overflow:visible}.ob-nav a{font-size:13.5px}}
-@media(max-width:420px){.ob-product{display:none}}
 /* One type scale for landing and learning pages: add class="ob-type" to <body>. */
 body.ob-type{font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.6}
 body.ob-type :is(h1,h2,h3){font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:600;line-height:1.12;letter-spacing:.005em;text-transform:none}
@@ -121,9 +138,9 @@ body.ob-type .ob-lead{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
           </p>
           <div class="cta-row">
             <a class="btn primary" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
-            <a class="btn" href="#video" data-en="Watch how it works">Lihat cara pakainya</a>
+            <a class="btn" href="https://orebit.id/mcp.html" data-en="Connect via MCP →">Sambungkan MCP →</a>
           </div>
-          <p class="fine" data-en="No account, no app store. Not an official geological map.">Tanpa akun, tanpa app store. Bukan peta geologi resmi.</p>
+          <p class="fine" data-en="2,130 P3G/PSG units · Offline PWA · Field photos &amp; ZIP · Not an official geological map.">2.130 unit P3G/PSG · PWA offline · Foto &amp; paket ZIP lapangan · Bukan peta geologi resmi.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <img class="art-desk" src="/landing/d-section.webp" alt="" width="1600" height="1000" />
@@ -134,177 +151,88 @@ body.ob-type .ob-lead{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
 
     <section class="band" id="video">
       <div class="wrap narrow">
-        <h2 data-en="How to use it in the field (72 s)">Cara pakai di lapangan (72 detik)</h2>
-        <video controls preload="none" playsinline poster="/landing/video-poster.webp" width="1920" height="1080">
+        <h2 data-en="From regional IUP check to field section (20 s)">Dari cek formasi IUP ke penampang lapangan (20 detik)</h2>
+        <video controls autoplay muted loop playsinline preload="metadata" poster="/landing/video-poster.webp" width="1280" height="720">
           <source src="/media/geoatlas-howto.mp4" type="video/mp4" />
         </video>
-        <p class="fine" data-en="Narration in English. The phone shows real screen recordings of GeoAtlas.">Narasi bahasa Inggris. Layar HP adalah rekaman asli GeoAtlas.</p>
+        <p class="fine" data-en="Real GeoAtlas desktop and mobile screens: 2,130 units, live GPS, strike/dip waypoints, cross-section, and Local MCP.">Rekaman layar asli GeoAtlas desktop &amp; HP: 2.130 unit, GPS langsung, waypoint strike/dip, penampang, dan Local MCP.</p>
       </div>
     </section>
 
-    <section class="wrap features">
-      <h2 data-en="What it does">Yang bisa dilakukan</h2>
-      <div class="feat">
-        <div class="phone"><img src="/landing/m-gps.webp" alt="GPS aktif: titik biru dan kartu unit geologi di bawah posisi" loading="lazy" width="780" height="1688" /></div>
-        <div>
-          <h3 data-en="Locate">Posisi</h3>
-          <p data-en="Tap the location button. GeoAtlas follows your GPS position, shows the accuracy circle, and names the mapped unit under you. Tap the name to open the unit details.">Ketuk tombol lokasi. GeoAtlas mengikuti posisi GPS, menampilkan lingkar akurasi, dan menyebut unit geologi di bawah Anda. Ketuk namanya untuk membuka detail unit.</p>
+    <section class="wrap" id="ai-mcp">
+      <h2 data-en="Built-in AI Chat &amp; Local MCP (orebit-geoatlas-mcp)">AI Chat bawaan &amp; Local MCP (orebit-geoatlas-mcp)</h2>
+      <div class="install">
+        <div class="box">
+          <h3 data-en="Free AI Chat in the map">AI Chat gratis di peta</h3>
+          <p data-en="Connect 1-click OpenRouter Free or local Ollama right inside /app/. Ask about intersected formations or filter by ICS age while your waypoints stay on your device.">Sambungkan OpenRouter gratis 1-klik atau Ollama lokal langsung di /app/. Tanya formasi yang terpotong IUP atau filter umur ICS; waypoint tetap di perangkat Anda.</p>
         </div>
-      </div>
-      <div class="feat flip">
-        <div class="phone"><img src="/landing/m-waypoint-editor.webp" alt="Editor waypoint: jenis Struktur, perlapisan 020/35" loading="lazy" width="780" height="1688" /></div>
-        <div>
-          <h3 data-en="Mark">Waypoint</h3>
-          <p data-en="Drop a waypoint at your GPS position or by tapping the map. Choose outcrop, sample, structure, photo or other. &quot;Photo&quot; is only a type label for now; attaching photos is coming soon. Structures take strike and dip (right-hand rule) and are drawn as strike/dip symbols on the map.">Tandai titik dari posisi GPS atau dengan mengetuk peta. Pilih jenis: singkapan, sampel, struktur, foto, atau lainnya. “Foto” hanya label jenis; lampiran foto segera hadir. Struktur diisi strike dan dip (kaidah tangan kanan) dan digambar sebagai simbol strike/dip di peta.</p>
+        <div class="box">
+          <h3 data-en="Query from Claude, Cursor or Codex">Tanya lewat Claude, Cursor, atau Codex</h3>
+          <p data-en="Install orebit-geoatlas-mcp from PyPI with bundled Indonesia reference data. Ask any lat/lon or UTM coordinate and hand off geology straight to GeoSuite and PitOpt.">Pasang orebit-geoatlas-mcp dari PyPI dengan data referensi Indonesia terbawa. Tanya koordinat lat/lon atau UTM mana pun lalu teruskan ke GeoSuite dan PitOpt.</p>
         </div>
-      </div>
-      <div class="feat">
-        <div class="phone"><img src="/landing/m-section.webp" alt="Penampang geologi dengan waypoint terproyeksi" loading="lazy" width="780" height="1688" /></div>
-        <div>
-          <h3 data-en="Section">Penampang</h3>
-          <p data-en="Draw a line, starting from your own position if you like, and open the section. Topography comes from a DEM, contacts from the map, and waypoints near the line are projected onto it. Measured dips replace assumed ones.">Gambar lintasan, bisa dimulai dari posisi Anda sendiri, lalu buka penampang. Topografi dari DEM, kontak dari peta, dan waypoint di dekat lintasan diproyeksikan ke penampang. Dip hasil ukur menggantikan dip asumsi.</p>
-        </div>
-      </div>
-      <div class="feat flip">
-        <img class="shot" src="/landing/export-map.webp" alt="Ekspor PNG peta dengan legenda dan tabel waypoint" loading="lazy" width="1600" height="1007" />
-        <div>
-          <h3 data-en="Export">Ekspor</h3>
-          <p data-en="Save the map as PNG or PDF with legend and waypoint table, the section as PNG or SVG, and waypoints as GPX or CSV for QGIS, Avenza or a GPS unit.">Simpan peta sebagai PNG atau PDF lengkap dengan legenda dan tabel waypoint, penampang sebagai PNG atau SVG, dan waypoint sebagai GPX atau CSV untuk QGIS, Avenza, atau GPS.</p>
+        <div class="box">
+          <h3 data-en="1-click ecosystem setup">Setup ekosistem 1-klik</h3>
+          <p data-en="One MCP config connects GeoAtlas, GeoSuite and PitOpt together.">Satu config MCP menghubungkan GeoAtlas, GeoSuite, dan PitOpt sekaligus.</p>
+          <p style="margin-top:10px"><a href="https://orebit.id/mcp.html" target="_blank" rel="noopener" data-en="Copy MCP setup at orebit.id/mcp →">Salin setup MCP di orebit.id/mcp →</a></p>
         </div>
       </div>
     </section>
 
-
-    <section id="fitur">
-      <div class="wrap">
-        <h2 data-en="Every feature">Semua fitur</h2>
-        <div class="fgrid"><div class="fgroup"><h3 data-en="In the field (phone)">Di lapangan (HP)</h3><ul><li data-en="Live GPS with accuracy circle; follow mode">GPS langsung dengan lingkar akurasi; mode ikuti</li><li data-en="The mapped unit under your position, tap for details">Nama unit geologi di bawah posisi Anda, ketuk untuk detail</li><li data-en="Waypoints: outcrop, sample, structure, photo (label only; attaching photos coming soon), other">Waypoint: singkapan, sampel, struktur, foto (hanya label; lampiran foto segera hadir), lainnya</li><li data-en="Strike/dip (right-hand rule) drawn as map symbols">Strike/dip (kaidah tangan kanan) digambar sebagai simbol peta</li><li data-en="Cross-sections that start from your position">Penampang dimulai dari posisi Anda</li><li data-en="Tiles you have viewed still load with weak signal">Tile yang pernah dibuka tetap tampil saat sinyal lemah</li><li data-en="Install to the home screen, no app store">Pasang ke layar utama, tanpa app store</li><li data-en="Session saved automatically: view, filters, line">Sesi tersimpan otomatis: tampilan, filter, lintasan</li></ul></div><div class="fgroup"><h3 data-en="Map and data">Peta dan data</h3><ul><li data-en="Color by age (ICS time scale) or lithology">Warna menurut umur (skala waktu ICS) atau litologi</li><li data-en="Age-range filter, era presets, clickable legend">Filter rentang umur, preset era, legenda yang bisa diklik</li><li data-en="Search formations, map symbols or places; jump to 8 regions">Cari formasi, simbol peta, atau lokasi; lompat ke 8 wilayah</li><li data-en="Unit details: age, lithology, symbol, area, Badan Geologi catalogue link">Detail unit: umur, litologi, simbol, luas, tautan katalog Badan Geologi</li><li data-en="Faults and contacts; geology opacity 0–100%">Sesar dan kontak; opasitas geologi 0–100%</li><li data-en="Light, dark, topographic and satellite basemaps">Peta dasar terang, gelap, topografi, satelit</li><li data-en="Hillshade and 3D terrain (tilt, rotate, north up)">Relief bayangan dan medan 3D (miring, putar, utara)</li><li data-en="Sections: DEM topography, contacts, apparent dip, VE 1–10×">Penampang: topografi DEM, kontak, dip semu, VE 1–10×</li></ul></div><div class="fgroup"><h3 data-en="Export and integration">Ekspor dan integrasi</h3><ul><li data-en="Map PNG/PDF with legend, scale, north arrow, waypoint table">Peta PNG/PDF dengan legenda, skala, utara, tabel waypoint</li><li data-en="Section PNG/SVG with waypoints and contact legend">Penampang PNG/SVG dengan waypoint dan legenda kontak</li><li data-en="Waypoints GPX/CSV for QGIS, Avenza or a GPS unit">Waypoint GPX/CSV untuk QGIS, Avenza, atau GPS</li><li data-en="Units as GeoJSON; copy a link to the view">Unit sebagai GeoJSON; salin tautan tampilan</li><li data-en="Import SHP, GeoJSON, KML to check formations in your area">Impor SHP, GeoJSON, KML untuk cek formasi di area kerja</li><li data-en="Lat/lon and UTM coordinates, copied in one tap">Koordinat lat/lon dan UTM, salin sekali ketuk</li><li data-en="Indonesian and English">Bahasa Indonesia dan Inggris</li><li data-en="Open source GPL-3.0, no backend server">Open source GPL-3.0, jalan tanpa server</li></ul></div></div>
-      </div>
-    </section>
-
-        <section class="band" id="cara-pakai">
-      <div class="wrap">
-        <h2 data-en="Using it on a phone in the field">Cara pakai di HP saat di lapangan</h2>
-        <ol class="steps">
-          <li>
-            <strong data-en="Open your work area while you still have signal">Buka area kerja selagi ada sinyal</strong>
-            <span data-en="Pan and zoom over the area you will visit. Map tiles you have viewed are kept on the phone, so they still load where the signal drops.">Geser dan perbesar ke area yang akan didatangi. Tile peta yang sudah dibuka disimpan di HP, jadi tetap tampil saat sinyal hilang.</span>
-          </li>
-          <li>
-            <strong data-en="Install it to the home screen">Pasang ke layar utama</strong>
-            <span data-en="See the install steps below. It then opens full screen like an app.">Lihat langkah pemasangan di bawah. Setelah itu terbuka layar penuh seperti aplikasi.</span>
-          </li>
-          <li>
-            <strong data-en="Tap the location button and allow GPS">Ketuk tombol lokasi dan izinkan GPS</strong>
-            <span data-en="The blue dot shows where you are; the card names the unit under you. Pan the map and following pauses; tap the button again to recentre.">Titik biru menunjukkan posisi Anda; kartu menyebut unit di bawah Anda. Peta digeser, mode ikuti berhenti; ketuk tombol lagi untuk kembali ke posisi.</span>
-          </li>
-          <li>
-            <strong data-en="Record each stop with the pin button">Catat tiap titik amatan dengan tombol pin</strong>
-            <span data-en="Pick the type, add strike and dip for structures, write a note. Waypoints are saved on the phone.">Pilih jenis, isi strike/dip untuk struktur, tulis catatan. Waypoint tersimpan di HP.</span>
-          </li>
-          <li>
-            <strong data-en="Draw a section">Buat penampang</strong>
-            <span data-en="Tap the line button, use “My position” or tap the map for each point, then “View section”. Download it as PNG.">Ketuk tombol lintasan, pakai “Posisi saya” atau ketuk peta untuk tiap titik, lalu “Lihat penampang”. Unduh sebagai PNG.</span>
-          </li>
-          <li>
-            <strong data-en="Export at the end of the day">Ekspor di akhir hari</strong>
-            <span data-en="Download the waypoints as GPX or CSV. Clearing the browser data also clears waypoints stored on the phone.">Unduh waypoint sebagai GPX atau CSV. Menghapus data browser juga menghapus waypoint yang tersimpan di HP.</span>
-          </li>
-        </ol>
-        <div class="phone-row" aria-hidden="true">
-          <div class="phone"><img src="/landing/m-gps.webp" alt="" loading="lazy" width="780" height="1688" /></div>
-          <div class="phone"><img src="/landing/m-waypoint-editor.webp" alt="" loading="lazy" width="780" height="1688" /></div>
-          <div class="phone"><img src="/landing/m-section.webp" alt="" loading="lazy" width="780" height="1688" /></div>
+    <section class="band" id="cara-pakai">
+      <div class="wrap features" style="padding:0">
+        <h2 data-en="Four core field workflows">Empat alur lapangan inti</h2>
+        <div class="feat">
+          <div class="phone"><img src="/landing/m-gps.webp" alt="GPS aktif: titik biru dan kartu unit geologi di bawah posisi" loading="lazy" width="780" height="1688" /></div>
+          <div>
+            <h3 data-en="Live GPS &amp; mapped unit">GPS langsung &amp; unit geologi</h3>
+            <p data-en="Follow your GPS track across 8 Indonesian archipelago regions (2,130 P3G/PSG units). Viewed tiles stay cached offline when field signal drops.">Ikuti posisi GPS di 8 wilayah Indonesia (2.130 unit P3G/PSG). Tile yang pernah dibuka tersimpan offline saat sinyal lapangan hilang.</p>
+          </div>
+        </div>
+        <div class="feat flip">
+          <div class="phone"><img src="/landing/m-waypoint-editor.webp" alt="Editor waypoint: jenis Struktur, perlapisan 020/35" loading="lazy" width="780" height="1688" /></div>
+          <div>
+            <h3 data-en="Waypoints, strike/dip &amp; field photos">Waypoint, strike/dip &amp; foto lapangan</h3>
+            <p data-en="Record outcrops, samples, structures (right-hand strike/dip plotted on the map), and compressed field photos with bearing. Export or re-import as a Field Package (.zip / KMZ) or GPX/CSV.">Catat singkapan, sampel, struktur (strike/dip kaidah tangan kanan tergambar di peta), serta foto lapangan dengan arah bidik. Ekspor dan impor ulang sebagai Paket Lapangan (.zip / KMZ) atau GPX/CSV.</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="phone"><img src="/landing/m-section.webp" alt="Penampang geologi dengan waypoint terproyeksi" loading="lazy" width="780" height="1688" /></div>
+          <div>
+            <h3 data-en="On-site geological cross-section">Penampang geologi langsung di lokasi</h3>
+            <p data-en="Draw a line from your GPS position: DEM elevation, mapped contacts, and projected outcrop dips update instantly. Export PNG or SVG.">Gambar lintasan dari posisi GPS: elevasi DEM, kontak peta, dan dip singkapan terproyeksi langsung. Ekspor PNG atau SVG.</p>
+          </div>
+        </div>
+        <div class="feat flip">
+          <img class="shot" src="/landing/export-map.webp" alt="Ekspor PNG peta dengan legenda dan tabel waypoint" loading="lazy" width="1600" height="1007" />
+          <div>
+            <h3 data-en="IUP shapefile check &amp; PDF/PNG export">Cek shapefile IUP &amp; ekspor PDF/PNG</h3>
+            <p data-en="Drop UTM 46N–54S SHP, GeoJSON, or KML on desktop to check intersected formations, then export print-ready PNG/PDF maps with legend and waypoint tables.">Tarik SHP UTM 46N–54S, GeoJSON, atau KML di desktop untuk cek formasi terpotong, lalu ekspor peta PNG/PDF siap cetak lengkap dengan legenda dan tabel waypoint.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="wrap" id="pasang">
-      <h2 data-en="Install GeoAtlas">Pasang GeoAtlas</h2>
-      <p data-en="No app store and no code needed. GeoAtlas is a web app: install it from the browser in three ways.">Tanpa app store dan tanpa kode. GeoAtlas adalah aplikasi web; pasang lewat browser dengan salah satu dari tiga jalur berikut.</p>
-      <div class="install">
-        <div class="box">
-          <h3 data-en="Desktop · Chrome or Edge">Desktop · Chrome atau Edge</h3>
-          <ol>
-            <li data-en="Open atlas.orebit.id/app">Buka atlas.orebit.id/app</li>
-            <li data-en="Click the install icon at the right end of the address bar, or the ⋮ menu → install this site as an app">Klik ikon Instal di ujung kanan address bar, atau menu ⋮ → instal halaman ini sebagai aplikasi</li>
-            <li data-en="Open GeoAtlas from your desktop or Start menu">Buka GeoAtlas dari desktop atau menu Start</li>
-          </ol>
-        </div>
-        <div class="box">
-          <h3 data-en="Android · Chrome">Android · Chrome</h3>
-          <ol>
-            <li data-en="Open atlas.orebit.id/app in Chrome, not inside another app">Buka atlas.orebit.id/app di Chrome, bukan dari dalam aplikasi lain</li>
-            <li data-en="Menu ⋮ → Install app (or Add to Home screen)">Menu ⋮ → Instal aplikasi (atau Tambahkan ke layar utama)</li>
-            <li data-en="Open GeoAtlas from the home screen">Buka GeoAtlas dari layar utama</li>
-          </ol>
-        </div>
-        <div class="box">
-          <h3 data-en="iPhone · Safari">iPhone · Safari</h3>
-          <ol>
-            <li data-en="Open atlas.orebit.id/app in Safari (install is not available in other iPhone browsers)">Buka atlas.orebit.id/app di Safari (pemasangan tidak tersedia di browser iPhone lain)</li>
-            <li data-en="Tap Share → Add to Home Screen">Ketuk Bagikan → Tambahkan ke Layar Utama</li>
-            <li data-en="Open GeoAtlas from the home screen">Buka GeoAtlas dari layar utama</li>
-          </ol>
-        </div>
-        <div class="box">
-          <h3 data-en="Opened from LinkedIn or WhatsApp?">Dibuka dari LinkedIn atau WhatsApp?</h3>
-          <p data-en="Links open inside the app’s own browser, which cannot install GeoAtlas and often blocks GPS. Tap ⋯ (or ⋮) → Open in browser first, then use one of the paths above. The same applies to Instagram and Facebook.">Tautan membuka browser bawaan aplikasi, yang tidak bisa memasang GeoAtlas dan sering memblokir GPS. Ketuk ⋯ (atau ⋮) → Buka di browser dulu, lalu pakai salah satu jalur di atas. Hal yang sama berlaku untuk Instagram dan Facebook.</p>
-        </div>
-      </div>
-      <p class="fine" data-en="GPS needs location permission for atlas.orebit.id. If it was refused, allow it again in the browser’s site settings. Desktop adds SHP/GeoJSON/KML import, 3D terrain and PDF export.">GPS butuh izin lokasi untuk atlas.orebit.id. Bila pernah ditolak, izinkan lagi di pengaturan situs browser. Di desktop tersedia juga impor SHP/GeoJSON/KML, medan 3D, dan ekspor PDF.</p>
-      <p class="fine" style="margin-top:10px"><span data-en="Step-by-step MCP tutorial: ask your AI agent about the geology map.">Tutorial MCP langkah demi langkah: tanya peta geologi lewat AI agent.</span> <a href="https://orebit.id/mcp" target="_blank" rel="noopener">orebit.id/mcp ↗</a></p>
-    </section>
-
-    <section class="wrap" id="data-anda">
-      <h2 data-en="Your data">Data Anda</h2>
-      <div class="install">
-        <div class="box">
-          <h3 data-en="Where it is kept">Disimpan di mana</h3>
-          <p data-en="Waypoints and sections are stored only in this device’s browser. They are not sent to a GeoAtlas server; GeoAtlas has no account and no backend. Photos cannot be attached to waypoints yet: coming soon.">Waypoint dan penampang hanya tersimpan di browser perangkat ini. Tidak dikirim ke server GeoAtlas; GeoAtlas tidak punya akun dan tidak punya backend. Foto waypoint belum bisa dilampirkan: segera hadir.</p>
-          <p data-en="Clearing this site’s data in the browser also deletes its waypoints and sections.">Menghapus data situs ini di browser juga menghapus waypoint dan penampang Anda.</p>
-          <p data-en="On iPhone, Safari may delete the data of a site that is not installed to the home screen and has not been opened for 7 days.">Di iPhone, Safari dapat menghapus data situs yang tidak dipasang ke layar utama dan tidak dibuka selama 7 hari.</p>
-        </div>
-        <div class="box">
-          <h3 data-en="Backup and moving phones">Cadangan dan pindah HP</h3>
-          <p data-en="Today, export waypoints as GPX or CSV at the end of the day. This is an export only; you cannot import it back yet.">Hari ini, ekspor waypoint sebagai GPX atau CSV di akhir hari. Ini hanya ekspor; belum bisa diimpor kembali.</p>
-          <p data-en="Coming soon: a Field package (.zip) with waypoints, photos and sections that you can import again, including on a new phone.">Segera hadir: Paket Lapangan (.zip) berisi waypoint, foto, dan penampang yang bisa diimpor kembali, termasuk di HP baru.</p>
-          <p data-en="Coming soon: photos attached to each waypoint.">Segera hadir: foto yang melekat pada tiap waypoint.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="wrap two">
+      <div class="two">
         <div>
-          <h2 data-en="Data and limits">Data dan batasan</h2>
-          <p data-en="Detailed geology covers all of Indonesia, eight archipelago regions, from the Peta Geologi Bersistem Indonesia compilation (P3G/PSG, Badan Geologi) at 1:250,000 and 1:1,000,000: 2,130 units, each harmonised to ICS ages and eight lithology classes. Macrostrat (CC BY 4.0) is shown at overview zooms; elevation comes from Mapterhorn.">Data geologi rinci mencakup seluruh Indonesia, 8 wilayah kepulauan, dari kompilasi Peta Geologi Bersistem Indonesia (P3G/PSG, Badan Geologi) skala 1:250.000 dan 1:1.000.000: 2.130 unit, masing-masing diselaraskan ke umur ICS dan 8 kelas litologi. Macrostrat (CC BY 4.0) tampil pada zoom tinjauan; elevasi dari Mapterhorn.</p>
-          <p data-en="Most units were matched to ages and lithology automatically and have not been reviewed by a geologist. This is not an official geological map: check the original sheets before technical decisions. Sections are interpretive; assumed dips are marked with *.">Sebagian besar unit dipadankan ke umur dan litologi secara otomatis dan belum ditelaah geolog. Ini bukan peta geologi resmi: periksa lembar asli sebelum keputusan teknis. Penampang bersifat interpretatif; dip asumsi ditandai *.</p>
+          <h2 data-en="Install offline &amp; your data">Pasang offline &amp; data Anda</h2>
+          <p data-en="No app store needed. Open atlas.orebit.id/app in Chrome/Edge (Android/Desktop) or Safari (iPhone) and choose Install app / Add to Home Screen. Avoid in-app browsers from WhatsApp or LinkedIn.">Tanpa app store. Buka atlas.orebit.id/app di Chrome/Edge (Android/Desktop) atau Safari (iPhone) lalu pilih Instal aplikasi / Tambahkan ke Layar Utama. Hindari browser bawaan WhatsApp atau LinkedIn.</p>
+          <p data-en="Waypoints, photos, and sections stay on your device (localStorage &amp; IndexedDB, zero backend server). Back up anytime with Field Package (.zip) or GPX/CSV.">Waypoint, foto, dan penampang tersimpan di perangkat Anda (localStorage &amp; IndexedDB, tanpa server). Cadangkan kapan saja lewat Paket Lapangan (.zip) atau GPX/CSV.</p>
         </div>
         <div>
-          <h2 data-en="Open source">Open source</h2>
-          <p data-en="The code is GPL-3.0. Run it yourself:">Kode berlisensi GPL-3.0. Jalankan sendiri:</p>
-          <pre><code>git clone https://github.com/ghoziankarami/orebit-geoatlas.git
-cd orebit-geoatlas/app
-npm ci
-npm run dev</code></pre>
-          <p><a href="https://github.com/ghoziankarami/orebit-geoatlas" target="_blank" rel="noopener" data-en="Source code and issues on GitHub ↗">Kode sumber dan laporan masalah di GitHub ↗</a></p>
+          <h2 data-en="Data sources &amp; GPL-3.0 code">Sumber data &amp; kode GPL-3.0</h2>
+          <p data-en="Compiled from P3G/PSG Badan Geologi (1:250,000 &amp; 1:1,000,000), Macrostrat (CC BY 4.0), and Mapterhorn DEM. Not an official geological map; check original sheets before technical decisions.">Kompilasi P3G/PSG Badan Geologi (1:250.000 &amp; 1:1.000.000), Macrostrat (CC BY 4.0), dan DEM Mapterhorn. Bukan peta geologi resmi; periksa lembar asli sebelum keputusan teknis.</p>
+          <p><a href="https://github.com/ghoziankarami/orebit-geoatlas#readme" target="_blank" rel="noopener" data-en="Full feature list, local setup &amp; issues on GitHub →">Daftar fitur lengkap, instalasi lokal &amp; laporan masalah di GitHub →</a></p>
         </div>
       </div>
     </section>
 
-    <section class="wrap end">
+    <section class="wrap end" style="padding-top:24px">
       <h2 data-en="Take it to your next field day.">Bawa ke hari lapangan berikutnya.</h2>
       <a class="btn primary" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
     </section>
   </main>
 
-  <div class="foot">
-    <div class="wrap foot-row">
-      <span>© 2026 <a href="https://orebit.id" target="_blank" rel="noopener">Orebit</a> · GPL-3.0</span>
-      <span>Badan Geologi (PSG, ESDM) · Macrostrat · © OpenStreetMap · OpenFreeMap · Mapterhorn</span>
-    </div>
-  </div>
   <!-- ob:footer -->
 <footer class="ob-footer">
   <div class="ob-wrap">

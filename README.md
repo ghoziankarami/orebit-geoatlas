@@ -7,7 +7,7 @@ Peta geologi Indonesia untuk lapangan dan kantor: unit geologi di bawah posisi G
 
 ![Orebit GeoAtlas di lapangan](app/public/og-geoatlas-2026-11.png)
 
-**[Halaman pengantar](https://atlas.orebit.id) · [Buka peta](https://atlas.orebit.id/app/) · [Video cara pakai (72 dtk)](https://atlas.orebit.id/#video) · [Laporkan masalah](https://github.com/ghoziankarami/orebit-geoatlas/issues)**
+**[Halaman pengantar](https://atlas.orebit.id) · [Buka peta](https://atlas.orebit.id/app/) · [Video ringkasan (20 dtk)](https://atlas.orebit.id/#video) · [Setup AI & MCP](https://orebit.id/mcp.html) · [Laporkan masalah](https://github.com/ghoziankarami/orebit-geoatlas/issues)**
 
 <p>
   <img src="app/public/landing/m-gps.webp" alt="GPS: titik biru dan unit geologi di bawah posisi" width="180" />
