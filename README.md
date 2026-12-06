@@ -28,7 +28,7 @@ GeoAtlas adalah aplikasi web. Tidak perlu app store atau terminal; buka [atlas.o
 
 ## Pakai dari asisten AI (MCP)
 
-Cukup salin satu perintah, tanpa clone. Lihat [docs/MCP.md](docs/MCP.md).
+Cukup salin satu perintah, tanpa clone. Ikuti [tutorial MCP langkah demi langkah](https://orebit.id/mcp.html); ringkasan perintah ada di [docs/MCP.md](docs/MCP.md).
 
 ## Data Anda
 
