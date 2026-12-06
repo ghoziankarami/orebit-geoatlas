@@ -36,48 +36,62 @@
 /* Orebit shared chrome: brand lockup, header, footer.
    Source of truth: sites/_shared/chrome/. sync.py inlines this file into every page;
    never edit an inlined copy. Colours follow whichever token set the page defines. */
-.ob-header,.ob-footer{--ob-bg:var(--color-bg,var(--bg,#f2f2f3));--ob-ink:var(--color-text,var(--text,var(--ink,#1d1f20)));--ob-line:var(--color-divider,var(--line,#cfd0d1));--ob-accent:var(--color-accent-ink,var(--accent,var(--color-accent,#5980a6)));--ob-muted:color-mix(in srgb,var(--ob-ink) 64%,transparent);font-family:Barlow,var(--font-body,system-ui),sans-serif;color:var(--ob-ink)}
+.ob-header,.ob-footer{--ob-bg:var(--color-bg,var(--bg,#f2f2f3));--ob-ink:var(--color-text,var(--text,var(--ink,#1d1f20)));--ob-line:var(--color-divider,var(--line,#cfd0d1));--ob-accent:var(--color-accent-ink,var(--accent,var(--color-accent,#416180)));--ob-cta-bg:#416180;--ob-muted:color-mix(in srgb,var(--ob-ink) 62%,transparent);font-family:Barlow,var(--font-body,system-ui),-apple-system,sans-serif;color:var(--ob-ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html[data-theme="dark"] .ob-header,[data-theme="dark"] .ob-header{--ob-cta-bg:#4f7396}
 .ob-wrap{width:min(1180px,100% - 40px);margin-inline:auto}
-.ob-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;line-height:1}
-.ob-brand img{width:30px;height:30px;object-fit:contain;flex:none}
-.ob-wordmark{font-weight:700;font-size:21px;letter-spacing:-.01em;text-transform:none}
-.ob-product{font-weight:500;font-size:15px;color:var(--ob-muted);padding-left:10px;border-left:1px solid var(--ob-line)}
-.ob-top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--ob-bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ob-line);box-shadow:0 1px 0 color-mix(in srgb,var(--ob-ink) 4%,transparent),0 6px 20px -14px rgba(15,23,34,.18)}
-.ob-bar{max-width:1240px;margin-inline:auto;min-height:64px;padding:0 clamp(12px,3vw,24px);display:flex;align-items:center;gap:clamp(8px,2vw,22px)}
-.ob-top .ob-brand{white-space:nowrap;color:var(--ob-ink)}
-.ob-top a,.ob-top button{min-width:0;min-height:0;box-sizing:border-box}
-.ob-nav{display:flex;align-self:stretch;align-items:center;gap:clamp(14px,2vw,24px);margin-left:clamp(4px,2vw,20px);margin-right:auto}
-.ob-nav a,.ob-cta{text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
-.ob-nav a{flex:none;display:inline-flex;align-items:center;min-height:40px;color:var(--ob-ink);border-bottom:2px solid transparent;transition:color .15s,background-color .15s,border-color .15s}
+.ob-brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ob-ink)!important;line-height:1;white-space:nowrap;flex:none}
+.ob-brand img{width:28px;height:28px;object-fit:contain;flex:none;display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ob-wordmark{font:700 20px/1 Barlow,system-ui,-apple-system,sans-serif;letter-spacing:-.015em;text-transform:none;color:var(--ob-ink)}
+.ob-product{font:500 14.5px/1 Barlow,system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;color:var(--ob-muted);padding-left:9px;border-left:1px solid var(--ob-line)}
+.ob-top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--ob-bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ob-line);box-shadow:0 1px 0 color-mix(in srgb,var(--ob-ink) 4%,transparent),0 6px 20px -14px rgba(15,23,34,.16)}
+.ob-bar{position:relative;max-width:1240px;margin-inline:auto;height:64px;padding:0 clamp(14px,3vw,24px);display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(10px,1.8vw,20px)}
+.ob-top a,.ob-top button,.ob-top label{min-width:0;min-height:0;box-sizing:border-box}
+.ob-toggle{position:absolute;opacity:0;pointer-events:none;width:0;height:0;margin:0}
+.ob-burger{display:none}
+.ob-drawer{display:contents}
+.ob-nav{display:flex;align-self:stretch;align-items:center;gap:clamp(14px,2vw,24px);margin-left:clamp(4px,1.5vw,18px);margin-right:auto}
+.ob-nav a{flex:none;display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font:500 15px/1 Barlow,system-ui,-apple-system,sans-serif;white-space:nowrap;color:var(--ob-ink);border-bottom:2px solid transparent;transition:color .15s,background-color .15s,border-color .15s}
 .ob-nav a:hover,.ob-nav a[aria-current]{color:var(--ob-accent);border-bottom-color:currentColor}
-.ob-controls{display:flex;align-items:center;gap:6px}
-.ob-controls button,.ob-controls>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:36px;padding:0 10px;background:color-mix(in srgb,var(--ob-ink) 4%,transparent);border:1px solid var(--ob-line);border-radius:6px;color:var(--ob-ink);font:600 12.5px/1 Barlow,var(--font-body,system-ui),sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background-color .15s}
+.ob-controls{display:flex;align-items:center;gap:6px;flex:none}
+.ob-controls:empty{display:none}
+.ob-controls button,.ob-controls>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:36px;padding:0 10px;background:color-mix(in srgb,var(--ob-ink) 4%,transparent);border:1px solid var(--ob-line);border-radius:6px;color:var(--ob-ink);font:700 12.5px/1 Barlow,system-ui,-apple-system,sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background-color .15s}
 .ob-controls button:hover,.ob-controls>a:hover{border-color:var(--ob-accent);color:var(--ob-accent);background:color-mix(in srgb,var(--ob-accent) 10%,transparent)}
-.ob-cta{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:6px;background:var(--color-accent,#416180);color:#fff!important;font-weight:600;box-shadow:0 1px 2px rgba(15,23,34,.14);transition:filter .15s,transform .15s}
-.ob-cta:hover{filter:brightness(1.08)}
+.ob-cta{display:inline-flex;align-items:center;justify-content:center;flex:none;height:38px;padding:0 16px;border-radius:6px;background:var(--ob-cta-bg);color:#fff!important;font:700 14px/1 Barlow,system-ui,-apple-system,sans-serif;letter-spacing:.01em;text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(15,23,34,.14);transition:filter .15s}
+.ob-cta:hover{filter:brightness(1.09)}
 .ob-top a:hover{text-decoration:none}
 .ob-top a:focus-visible,.ob-top button:focus-visible{outline:3px solid var(--ob-accent);outline-offset:2px}
 @media(max-width:1080px){
-  .ob-bar{min-height:0;flex-wrap:wrap;column-gap:8px;row-gap:0;padding:0 clamp(12px,3vw,20px)}
-  .ob-bar>.ob-brand{order:1;height:54px;margin-right:auto}
-  .ob-bar>.ob-controls{order:2;height:54px}
-  .ob-bar>.ob-cta{order:3;display:inline-flex;height:34px;padding:0 13px;font-size:13.5px;border-radius:6px;flex:none}
-  .ob-bar::before{content:"";order:4;flex-basis:100%;border-top:1px solid color-mix(in srgb,var(--ob-line) 78%,transparent)}
-  .ob-nav{order:5;flex:1 0 100%;width:100%;flex-wrap:nowrap;height:46px;margin:0;padding:5px 0;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .ob-nav::-webkit-scrollbar{display:none}
-  .ob-nav a{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:14px;font-weight:500;border-radius:999px;border:1px solid transparent;background:color-mix(in srgb,var(--ob-ink) 5%,transparent)}
-  .ob-nav a:hover,.ob-nav a[aria-current]{background:color-mix(in srgb,var(--ob-accent) 14%,transparent);border-color:color-mix(in srgb,var(--ob-accent) 34%,transparent);color:var(--ob-accent);font-weight:600}
-}
-@media(max-width:480px){
-  .ob-bar{column-gap:6px}
+  .ob-bar{height:56px;padding:0 14px;gap:8px}
+  .ob-bar>.ob-brand{margin-right:auto}
   .ob-brand{gap:7px}
-  .ob-brand img{width:26px;height:26px}
-  .ob-wordmark{font-size:19px}
+  .ob-brand img{width:25px;height:25px}
+  .ob-wordmark{font-size:18.5px}
   .ob-product{font-size:13.5px;padding-left:7px}
-  .ob-controls button,.ob-controls>a{height:34px;min-width:34px;padding:0 8px;font-size:12px}
-  .ob-bar>.ob-cta{height:34px;padding:0 11px;font-size:13px}
+  .ob-cta{height:34px;padding:0 12px;font-size:13px}
+  .ob-burger{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:6px;border:1px solid var(--ob-line);background:color-mix(in srgb,var(--ob-ink) 4%,transparent);color:var(--ob-ink);cursor:pointer;user-select:none;transition:border-color .15s,color .15s,background-color .15s}
+  .ob-burger:hover{border-color:var(--ob-accent);color:var(--ob-accent)}
+  .ob-burger .ob-ico-close{display:none}
+  .ob-toggle:checked~.ob-burger{border-color:var(--ob-accent);color:var(--ob-accent);background:color-mix(in srgb,var(--ob-accent) 12%,transparent)}
+  .ob-toggle:checked~.ob-burger .ob-ico-open{display:none}
+  .ob-toggle:checked~.ob-burger .ob-ico-close{display:block}
+  .ob-toggle:focus-visible~.ob-burger{outline:3px solid var(--ob-accent);outline-offset:2px}
+  .ob-drawer{display:none;position:absolute;top:100%;left:0;right:0;z-index:59;background:var(--ob-bg);border-bottom:1px solid var(--ob-line);box-shadow:0 16px 36px -12px rgba(15,23,34,.25);padding:12px 14px 16px;flex-direction:column;gap:12px}
+  .ob-toggle:checked~.ob-drawer{display:flex}
+  .ob-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;align-self:auto}
+  .ob-nav a{min-height:42px;padding:0 12px;font-size:15px;font-weight:500;border-radius:8px;border:1px solid color-mix(in srgb,var(--ob-line) 75%,transparent);background:color-mix(in srgb,var(--ob-ink) 3%,transparent)}
+  .ob-nav a:hover,.ob-nav a[aria-current]{background:color-mix(in srgb,var(--ob-accent) 13%,transparent);border-color:color-mix(in srgb,var(--ob-accent) 36%,transparent);color:var(--ob-accent);font-weight:600}
+  .ob-controls{padding-top:10px;border-top:1px solid var(--ob-line);justify-content:flex-start;flex-wrap:wrap;gap:8px}
+  .ob-controls button,.ob-controls>a{height:38px;min-width:42px;padding:0 12px;font-size:13px}
 }
-@media(max-width:370px){.ob-product{display:none}}
+@media(max-width:360px){
+  .ob-bar{padding:0 10px;gap:6px}
+  .ob-brand{gap:6px}
+  .ob-brand img{width:23px;height:23px}
+  .ob-wordmark{font-size:17.5px}
+  .ob-product{font-size:12.5px;padding-left:6px}
+  .ob-cta{height:32px;padding:0 10px;font-size:12.5px}
+  .ob-burger{width:34px;height:34px}
+}
 [data-ob-l]{display:none}
 html:not([lang|=id]) [data-ob-l=en],html[lang|=id] [data-ob-l=id]{display:inline}
 .ob-footer{border-top:1px solid var(--ob-line);padding:56px 0 28px;font-size:14px;background:var(--ob-bg)}
@@ -111,8 +125,10 @@ body.ob-type .ob-lead{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
 <body class="ob-type">
   <!-- ob:header -->
 <header class="ob-header ob-top"><div class="ob-bar">
+<input type="checkbox" id="ob-nav-toggle" class="ob-toggle" aria-label="Toggle navigation menu">
 <!-- ob:slot-lead --><!-- /ob:slot-lead -->
-<a class="ob-brand" href="/" aria-label="Orebit GeoAtlas"><img src="/orebit-logo.png" width="30" height="30" alt=""><span class="ob-wordmark">Orebit</span><span class="ob-product">GeoAtlas</span></a>
+<a class="ob-brand" href="/" aria-label="Orebit GeoAtlas"><img src="/orebit-logo.png" width="28" height="28" alt=""><span class="ob-wordmark">Orebit</span><span class="ob-product">GeoAtlas</span></a>
+<div class="ob-drawer">
 <nav class="ob-nav" aria-label="Orebit">
 <a href="https://atlas.orebit.id/" aria-current="page">GeoAtlas</a>
 <a href="https://geosuite.orebit.id/">GeoSuite</a>
@@ -123,7 +139,9 @@ body.ob-type .ob-lead{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
 <a href="https://blog.orebit.id/">Blog</a>
 </nav>
 <div class="ob-controls"><!-- ob:slot-controls --><button type="button" id="langBtn">EN</button><!-- /ob:slot-controls --></div>
+</div>
 <a class="ob-cta" href="/app/"><span data-ob-l="en">Open map</span><span data-ob-l="id">Buka peta</span></a>
+<label for="ob-nav-toggle" class="ob-burger" aria-label="Menu" title="Menu"><svg class="ob-ico-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><svg class="ob-ico-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></label>
 </div></header>
 <!-- /ob:header -->
 
