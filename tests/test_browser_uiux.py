@@ -129,12 +129,17 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class AssetHTTPServer(http.server.ThreadingHTTPServer):
+    # The default backlog of 5 drops asset requests when a page loads many at once.
+    request_queue_size = 128
+
+
 class TestBrowserUIUX(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         assert DIST.is_dir(), f"Missing {DIST}; run npm run build first"
         handler = functools.partial(QuietHandler, directory=str(DIST))
-        cls.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.httpd = AssetHTTPServer(("127.0.0.1", 0), handler)
         cls.port = cls.httpd.server_address[1]
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.thread.start()
@@ -859,7 +864,7 @@ class TestBrowserUIUX(unittest.TestCase):
                     page_errors, console_errors = attach_error_guards(page)
 
                     page.goto(self.base_url, wait_until="domcontentloaded")
-                    cta = page.locator("header a.btn.primary[href='/app/']")
+                    cta = page.locator("header a.ob-cta[href='/app/']")
                     self.assertIn(cta_text, cta.inner_text())
                     cta.click()
 
