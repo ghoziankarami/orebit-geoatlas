@@ -79,6 +79,7 @@ html[data-theme="dark"] .ob-header,[data-theme="dark"] .ob-header{--ob-cta-bg:#4
   .ob-toggle:checked~.ob-drawer{display:flex}
   .ob-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;align-self:auto}
   .ob-nav a{min-height:42px;padding:0 12px;font-size:15px;font-weight:500;border-radius:8px;border:1px solid color-mix(in srgb,var(--ob-line) 75%,transparent);background:color-mix(in srgb,var(--ob-ink) 3%,transparent)}
+  .ob-nav a:last-child:nth-child(odd){grid-column:1/-1}
   .ob-nav a:hover,.ob-nav a[aria-current]{background:color-mix(in srgb,var(--ob-accent) 13%,transparent);border-color:color-mix(in srgb,var(--ob-accent) 36%,transparent);color:var(--ob-accent);font-weight:600}
   .ob-controls{padding-top:10px;border-top:1px solid var(--ob-line);justify-content:flex-start;flex-wrap:wrap;gap:8px}
   .ob-controls button,.ob-controls>a{height:38px;min-width:42px;padding:0 12px;font-size:13px}
@@ -134,9 +135,7 @@ body.ob-type .ob-lead{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
 <a href="https://geosuite.orebit.id/">GeoSuite</a>
 <a href="https://pitopt.orebit.id/">PitOpt</a>
 <a href="https://orebit.id/mcp">MCP</a>
-<a href="/#cara-pakai">Tutorial</a>
-<a href="https://github.com/ghoziankarami/orebit-geoatlas#readme">Docs</a>
-<a href="https://blog.orebit.id/">Blog</a>
+<a href="https://orebit.id/docs.html#geoatlas">Docs</a>
 </nav>
 <div class="ob-controls"><!-- ob:slot-controls --><button type="button" id="langBtn">EN</button><!-- /ob:slot-controls --></div>
 </div>
@@ -271,10 +270,9 @@ body.ob-type .ob-lead{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
       </nav>
       <nav class="ob-col" aria-label="Learn">
         <p><span data-ob-l="en">Learn</span><span data-ob-l="id">Belajar</span></p>
-        <a href="https://geosuite.orebit.id/tutorials/en/00-quickstart.html"><span data-ob-l="en">Tutorial</span><span data-ob-l="id">Tutorial</span></a>
+        <a href="https://orebit.id/docs.html"><span data-ob-l="en">Guides &amp; tutorials</span><span data-ob-l="id">Panduan &amp; tutorial</span></a>
+        <a href="https://geosuite.orebit.id/tutorials/"><span data-ob-l="en">GeoSuite tutorials</span><span data-ob-l="id">Tutorial GeoSuite</span></a>
         <a href="https://geosuite.orebit.id/docs/"><span data-ob-l="en">GeoSuite manual</span><span data-ob-l="id">Manual GeoSuite</span></a>
-        <a href="https://orebit.id/docs.html"><span data-ob-l="en">Guides</span><span data-ob-l="id">Panduan</span></a>
-        <a href="https://orebit.id/training.html"><span data-ob-l="en">Training</span><span data-ob-l="id">Pelatihan</span></a>
         <a href="https://blog.orebit.id/">Blog</a>
       </nav>
       <nav class="ob-col" aria-label="Orebit">
