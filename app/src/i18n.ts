@@ -644,11 +644,48 @@ export const dict = {
 } as const;
 
 export type Key = keyof (typeof dict)["id"];
-let current: Lang = (navigator.language || "id").startsWith("id") ? "id" : "en";
+
+function detectInitialLang(): Lang {
+  try {
+    const qp = new URLSearchParams(location.search).get("lang");
+    if (qp === "id" || qp === "en") {
+      localStorage.setItem("geoatlas.lang", qp);
+      localStorage.setItem("orebit-lang", qp);
+      return qp;
+    }
+    const saved =
+      localStorage.getItem("orebit-language-choice") ||
+      localStorage.getItem("orebit-lang") ||
+      localStorage.getItem("geoatlas.lang");
+    if (saved === "id" || saved === "en") return saved;
+    const ref = document.referrer ? new URL(document.referrer).hostname : "";
+    const utm = new URLSearchParams(location.search).get("utm_source") || "";
+    if (/(^|\.)instagram\.com$/i.test(ref) || /Instagram/i.test(navigator.userAgent || "") || /^(instagram|ig)$/i.test(utm)) {
+      return "id";
+    }
+    if (/^id(-|$)/i.test(navigator.language || "")) return "id";
+    if (/(^|\.)orebit\.id$/i.test(location.hostname || "")) {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)) return "id";
+    }
+  } catch {
+    /* ignore */
+  }
+  return (navigator.language || "id").startsWith("id") ? "id" : "en";
+}
+
+let current: Lang = detectInitialLang();
 
 export const getLang = () => current;
 export const setLang = (l: Lang) => {
   current = l;
   document.documentElement.lang = l;
+  try {
+    localStorage.setItem("geoatlas.lang", l);
+    localStorage.setItem("orebit-lang", l);
+    localStorage.setItem("orebit-language-choice", l);
+  } catch {
+    /* ignore */
+  }
 };
 export const t = (k: Key) => dict[current][k];

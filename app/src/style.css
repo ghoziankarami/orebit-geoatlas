@@ -1,15 +1,15 @@
 :root {
-  --ink: #1F2B33;
-  --ink-soft: #56656E;
+  --ink: #102f37;
+  --ink-soft: #425e60;
   --paper: #FFFFFF;
-  --field: #F7F9FA;
-  --line: #D6DDE1;
-  --tin: #2E6A86;
-  --tin-dark: #1F4C61;
-  --tin-soft: #E4EEF3;
-  --select: #E3B505;
+  --field: #f9faf6;
+  --line: #d2dfda;
+  --tin: #08665a;
+  --tin-dark: #07574d;
+  --tin-soft: #e1f0e9;
+  --select: #ffcf69;
   --radius: 10px;
-  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   font-size: 15px;
   line-height: 1.45;
