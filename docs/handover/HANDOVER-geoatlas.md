@@ -21,6 +21,8 @@ Dokumen ini mencatat `ACTIVE CHECKPOINT` tunggal untuk kelanjutan sesi manusia m
 
 ## ACTIVE CHECKPOINT
 
+**16 Desember 2026 WIB** — PR #4, commit `6140b93bfe20b53807e6ce80092612fb89338580`, 12 cek lokal lulus (receipt `998ab10cf97bc9d9`), CI main 49583960230 dan 49583960180 lulus. Persetujuan pemilik untuk SHA-256 index `086ece3135b5d5bc1499375c0a721d3d5c3ac5fdfa8cb1bfe6e9cf4f04e9addf`. Build awal tanpa URL PMTiles gagal 6/7 dan dipulihkan. Build produksi dengan `VITE_TILES_URL=https://atlas.orebit.id/tiles/all.pmtiles` mempertahankan bundle peta `app-Dndv_ujd.js`. Rilis `20261215T212413Z-6140b93` aktif, smoke 7/7 termasuk Range 206 dan CORS. Rollback `20261214T160312Z-8a3df9e`. Berikutnya periksa URL PMTiles sebelum setiap pergantian rilis.
+
 - **Tanggal:** 22 November 2026
 - **Status Gelombang F & G (`WP-21` s/d `WP-27`) — SELESAI & LIVE di `https://atlas.orebit.id/` (commit `0bb9349`, `all-v3.pmtiles`):**
   - `WP-21`: sheet provenance P3G per poligon (`NM_LEMBAR`/`NO_LEMBAR` → `sheet_name`).

@@ -15,6 +15,8 @@ Peta geologi Indonesia untuk lapangan dan kantor: unit geologi di bawah posisi G
   <img src="app/public/landing/m-section.webp" alt="Penampang geologi dengan waypoint terproyeksi" width="180" />
 </p>
 
+[Panduan peta dan offline](https://atlas.orebit.id/docs/) · [Latihan Orebit Explain](https://orebit.id/explain/) · [Pustaka Wiki](https://blog.orebit.id/id/) · [FAQ](https://orebit.id/docs.html#faq) · [Dataset latihan](https://github.com/ghoziankarami/orebit-datasets)
+
 ## Pasang dan pakai (tanpa kode)
 
 GeoAtlas adalah aplikasi web. Tidak perlu app store atau terminal; buka [atlas.orebit.id/app](https://atlas.orebit.id/app/) lalu pasang lewat browser:
