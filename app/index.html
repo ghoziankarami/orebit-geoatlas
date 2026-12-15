@@ -156,14 +156,45 @@ body.ob-type .ob-lead{font-size:clamp(17px,1.55vw,21px);line-height:1.5}
             Lihat unit geologi tempat Anda berdiri, catat singkapan lengkap dengan strike/dip, dan buat penampang langsung di lapangan. Jalan di HP dan desktop tanpa instalasi.
           </p>
           <div class="hero-actions">
-            <a class="btn-solid" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
-            <a class="text-link" href="https://orebit.id/mcp.html" data-en="Connect via MCP →">Sambungkan MCP →</a>
+            <a class="btn-solid btn primary" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
+            <a class="text-link" href="https://orebit.id/mcp" data-en="Connect via MCP →">Sambungkan MCP →</a>
           </div>
         </div>
         <figure class="model">
-          <img src="/landing/geoatlas-relief.webp" alt="Ilustrasi blok geologi Indonesia dengan sabuk formasi, garis sesar, dan titik GPS lapangan" width="976" height="819" />
-          <figcaption data-en="Conceptual geological map · Not to scale">Ilustrasi peta geologi · Tidak berskala</figcaption>
+          <div class="map-key">
+            <span data-en="Geological age">Umur batuan</span>
+            <button class="map-play" type="button" aria-label="Animasi peta / Animate map" aria-pressed="false"></button>
+            <span data-en="Lithology">Litologi</span>
+          </div>
+          <div class="sulawesi">
+            <img src="/landing/sulawesi-lith.webp" alt="" width="1800" height="1500" />
+            <img class="age" src="/landing/sulawesi-age.webp" alt="" width="1800" height="1500" />
+            <span class="north" aria-hidden="true">N</span>
+            <span class="equator" aria-hidden="true">0°</span>
+            <span class="marker" style="left:23.85%;top:39%">Palu</span>
+            <span class="marker" style="left:20.25%;top:81.4%">Makassar</span>
+            <span class="marker" style="left:65.4%;top:15.1%">Manado</span>
+            <span class="marker" style="left:46.1%;top:69.9%">Kendari</span>
+            <div class="curtain"></div>
+            <input type="range" min="0" max="100" value="44" aria-label="Umur batuan dan litologi / Age and lithology" />
+          </div>
+          <figcaption>
+            <strong>Sulawesi · P3G/PSG, Badan Geologi</strong>
+            <span data-en="Slide to compare · Includes automatic classifications">Geser untuk membandingkan · Termasuk klasifikasi otomatis</span>
+          </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="atlas-tour">
+      <div class="wrap">
+        <div>
+          <p class="kicker" data-en="Inside GeoAtlas">Di dalam GeoAtlas</p>
+          <h2 data-en="One island, two ways to read the map.">Satu pulau, dua cara membaca peta.</h2>
+          <p data-en="Switch from age to lithology to see where rocks of similar age differ in composition.">Ubah pewarnaan dari umur ke litologi untuk melihat perbedaan jenis batuan yang terbentuk pada waktu yang sama.</p>
+          <a class="text-link" href="/app/" data-en="Explore the map →">Jelajahi peta →</a>
+        </div>
+        <video controls muted playsinline preload="none" poster="/landing/geoatlas-map.webp" src="/landing/geoatlas-map.mp4" aria-label="GeoAtlas · Sulawesi"></video>
       </div>
     </section>
 
@@ -215,7 +246,7 @@ body.ob-type .ob-lead{font-size:clamp(17px,1.55vw,21px);line-height:1.5}
             <p data-en="No app store needed. Open atlas.orebit.id/app in Chrome/Edge (Android/Desktop) or Safari (iPhone) and pick Install app / Add to Home Screen. Waypoints, photos, and sections stay on your device with zero server.">Tanpa app store. Buka atlas.orebit.id/app di Chrome/Edge (Android/Desktop) atau Safari (iPhone) lalu pilih Instal aplikasi / Tambahkan ke Layar Utama. Waypoint, foto, dan penampang tersimpan di perangkat Anda tanpa server.</p>
           </div>
           <div class="learn-actions">
-            <a class="btn-solid" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
+            <a class="btn-solid btn primary" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
             <a class="text-link" href="/docs/" data-en="Install &amp; offline guide →">Panduan instalasi offline →</a>
           </div>
         </div>
@@ -229,10 +260,10 @@ body.ob-type .ob-lead{font-size:clamp(17px,1.55vw,21px);line-height:1.5}
           <h2 data-en="AI Chat on the map &amp; Local MCP.">AI Chat di peta &amp; Local MCP.</h2>
           <p data-en="Connect 1-click OpenRouter Free or local Ollama right inside /app/, or install orebit-geoatlas-mcp from PyPI so Claude, Cursor, or Codex can query any lat/lon or UTM coordinate and hand off geology to GeoSuite and PitOpt.">Sambungkan OpenRouter gratis atau Ollama lokal langsung di /app/, atau pasang orebit-geoatlas-mcp dari PyPI agar Claude, Cursor, atau Codex bisa menanya koordinat lat/lon dan UTM lalu meneruskannya ke GeoSuite dan PitOpt.</p>
           <blockquote class="ai-quote" data-en="“Which geological formations intersect this IUP boundary, and what is their stratigraphic age?”">“Formasi geologi apa saja yang terpotong batas IUP ini, dan berapa umur stratigrafinya?”</blockquote>
-          <a class="text-link" href="https://orebit.id/mcp.html" data-en="Copy MCP setup at orebit.id/mcp →">Salin setup MCP di orebit.id/mcp →</a>
+          <a class="text-link" href="https://orebit.id/mcp" data-en="Copy MCP setup at orebit.id/mcp →">Salin setup MCP di orebit.id/mcp →</a>
         </div>
         <figure class="demo-box" id="video">
-          <video controls autoplay muted loop playsinline preload="metadata" poster="/landing/video-poster.webp" width="1280" height="720">
+          <video controls muted playsinline preload="none" poster="/landing/video-poster.webp" width="1280" height="720">
             <source src="/media/geoatlas-howto.mp4" type="video/mp4" />
           </video>
           <figcaption data-en="Real GeoAtlas desktop and mobile capture: 2,130 units, live GPS, strike/dip waypoints, cross-section, and Local MCP.">Rekaman layar asli GeoAtlas desktop &amp; HP: 2.130 unit, GPS langsung, waypoint strike/dip, penampang, dan Local MCP.</figcaption>
