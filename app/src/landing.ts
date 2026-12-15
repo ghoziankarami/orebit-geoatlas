@@ -96,3 +96,49 @@ themeBtn?.addEventListener("click", () => {
   const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
   applyTheme(cur === "dark" ? "light" : "dark", true);
 });
+
+// Both layers use the same Sulawesi unit polygons, coloured by color_hex or LITH_CLASSES.
+const compare = document.querySelector<HTMLElement>(".sulawesi")!;
+const slider = compare.querySelector("input")!;
+const play = document.querySelector<HTMLButtonElement>(".map-play")!;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let visible = false;
+let playing = !reduced.matches;
+let frame = 0, phase = Math.asin((Number(slider.value) - 50) / 50), last = 0;
+function sweep(now: number) {
+  phase += Math.min(now - last, 64) * .00056;
+  last = now;
+  const split = 50 + 50 * Math.sin(phase);
+  compare.style.setProperty("--split", split + "%");
+  slider.value = String(Math.round(split));
+  frame = requestAnimationFrame(sweep);
+}
+function animate(on: boolean) {
+  playing = on;
+  play.setAttribute("aria-pressed", String(on));
+  cancelAnimationFrame(frame);
+  if (on && visible) frame = requestAnimationFrame(sweep);
+}
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  animate(playing);
+}).observe(compare);
+play.addEventListener("click", () => animate(!playing));
+reduced.addEventListener("change", () => animate(!reduced.matches));
+slider.addEventListener("pointerdown", () => animate(false));
+slider.addEventListener("input", () => {
+  animate(false);
+  phase = Math.asin((Number(slider.value) - 50) / 50);
+  compare.style.setProperty("--split", slider.value + "%");
+});
+
+if (!reduced.matches && !(navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData) {
+  const tour = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const video = entry.target as HTMLVideoElement;
+      if (!entry.isIntersecting) video.pause();
+      else if (!video.played.length) void video.play().catch(() => {});
+    }
+  }, { threshold: .35 });
+  document.querySelectorAll("video").forEach(v => tour.observe(v));
+}
