@@ -396,3 +396,9 @@ html[data-theme="dark"] .learn-strip .text-link { color: #8ae3c3; }
   html { scroll-behavior: auto; }
   .card { transition: none; }
 }
+
+.contribution{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;padding-block:26px;border-bottom:1px solid var(--line);font-size:20px}
+.contribution a{display:inline-block;border-radius:8px;background:#ffda85;color:#213339;font-size:16px;font-weight:700;text-decoration:none;padding:12px 18px}
+.contribution a:hover{text-decoration:underline}
+.demo-box video:first-child{aspect-ratio:1.6}
+.demo-box summary{padding-block:12px;cursor:pointer;color:var(--accent-ink);font-weight:700}
