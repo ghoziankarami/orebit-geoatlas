@@ -15,7 +15,7 @@
   line-height: 1.45;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #D6E2E8; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #e1ece7; }
 #map { position: absolute; inset: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 button, input { font: inherit; color: inherit; }
@@ -125,7 +125,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 
 .active-filter-bar {
   display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 10px; border-radius: 8px; background: var(--tin-soft); border: 1px solid #b8d2df;
+  padding: 6px 10px; border-radius: 8px; background: var(--tin-soft); border: 1px solid #a7dfd0;
   font-size: 11px; font-weight: 600; color: var(--tin-dark);
 }
 .active-filter-bar[hidden] { display: none; }
@@ -232,9 +232,9 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .detail-badges { margin: 4px 0 4px 28px; display: flex; flex-wrap: wrap; gap: 6px; }
 .conf-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .conf-badge.is-curated { background: #e3f4ea; color: #19643a; }
-.conf-badge.is-auto { background: #edf2f5; color: #3d525d; }
+.conf-badge.is-auto { background: #edf4ef; color: var(--ink-soft); }
 .conf-badge.is-flagged { background: #fff3d6; color: #7a5200; }
-.strat-bar { position: relative; height: 6px; border-radius: 999px; background: #e7edf0; margin-top: 6px; overflow: hidden; }
+.strat-bar { position: relative; height: 6px; border-radius: 999px; background: #e1ece7; margin-top: 6px; overflow: hidden; }
 .strat-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; min-width: 6px; }
 .detail-quality { display: block; margin: 8px 0 0 28px; padding: 8px 10px; border-left: 3px solid #bd8500; border-radius: 5px; background: #fff6df; color: #684900; font-size: 12px; line-height: 1.4; font-weight: 550; }
 .detail dl { margin: 14px 0 0; display: grid; gap: 12px; }
@@ -252,18 +252,18 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .detail-structure li span { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 11px; }
 .detail-caveat { margin: 8px 0 0; color: var(--ink-soft); font-size: 11px; line-height: 1.45; }
 .detail-more { margin-top: 12px; border-top: 1px solid var(--line); }
-.detail-more summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: var(--accent, #286b84); font-size: 13px; font-weight: 650; list-style: none; }
+.detail-more summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: var(--tin); font-size: 13px; font-weight: 650; list-style: none; }
 .detail-more summary::-webkit-details-marker { display: none; }
 .detail-more summary::after { content: "+"; font-size: 18px; font-weight: 400; }
 .detail-more[open] summary::after { content: "−"; }
 .detail-more > p { margin: 0 0 9px; color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
 .reference-links { display: grid; gap: 6px; padding-bottom: 4px; }
 .reference-links a { display: flex; justify-content: space-between; align-items: center; min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); text-decoration: none; font-size: 12px; }
-.reference-links a:hover, .reference-links a:focus-visible { background: var(--field); border-color: #8daebb; }
+.reference-links a:hover, .reference-links a:focus-visible { background: var(--field); border-color: #7ea9a0; }
 .reference-caveat, .reference-source, .reference-meta { color: var(--ink-soft); font-size: 11px; line-height: 1.4; }
 .reference-results ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .reference-results li { display: grid; gap: 2px; padding: 8px 9px; background: var(--field); border-radius: 7px; }
-.reference-results li a { color: var(--ink); font-size: 12px; line-height: 1.4; text-decoration: underline; text-decoration-color: #93aab2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.reference-results li a { color: var(--ink); font-size: 12px; line-height: 1.4; text-decoration: underline; text-decoration-color: #7ea9a0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .reference-results li a:hover { color: var(--tin-dark); }
 .reference-meta { padding-left: 1px; }
 .reference-source { margin-bottom: 0; }
@@ -409,9 +409,9 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .view-group { display: flex; gap: 3px; padding: 3px; background: rgba(255,255,255,.94); border: 1px solid rgba(214,221,225,.9); border-radius: 13px; overflow: hidden; box-shadow: 0 5px 18px rgba(21,39,48,.15); backdrop-filter: blur(10px); }
 .view-group button { flex: 1; height: 34px; min-width: 40px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--ink-soft); transition: background-color .2s ease, color .2s ease; }
 .view-group button:hover { background: var(--tin-soft); color: var(--tin-dark); }
-.view-group button[aria-pressed="true"] { background: linear-gradient(145deg, #347e9a, #205a74); color: white; box-shadow: 0 2px 5px rgba(20,64,83,.24); }
+.view-group button[aria-pressed="true"] { background: linear-gradient(145deg, var(--tin), var(--tin-dark)); color: white; box-shadow: 0 2px 5px rgba(8,102,90,.24); }
 .topo-toggle { width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid rgba(214,221,225,.9); border-radius: 8px; background: rgba(255,255,255,.94); font-size: 12px; font-weight: 650; }
-.topo-toggle[aria-pressed="true"] { background: #1f4c61; color: white; border-color: #1f4c61; }
+.topo-toggle[aria-pressed="true"] { background: var(--tin-dark); color: white; border-color: var(--tin-dark); }
 .popover-label { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
 .basemap-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
 .basemap-group button { border: 1px solid var(--line); background: var(--field); border-radius: 7px; padding: 6px 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -419,7 +419,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .export-group { display: flex; overflow: hidden; border: 1px solid rgba(214,221,225,.9); border-radius: 10px; background: rgba(255,255,255,.94); }
 .export-btn { border: 0; padding: 0 12px; min-height: 36px; background: transparent; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; }
 .export-btn + .export-btn { border-left: 1px solid var(--line); }
-.export-btn:hover { color: #fff; background: #205a74; }
+.export-btn:hover { color: #fff; background: var(--tin-dark); }
 .export-btn:disabled { opacity: .55; cursor: progress; }
 .tools-menu { grid-area: tools; position: relative; }
 .tools-menu > summary { display: flex; width: 48px; height: 40px; align-items: center; justify-content: center; list-style: none; border: 1px solid rgba(214,221,225,.9); border-radius: 10px; background: rgba(255,255,255,.94); box-shadow: 0 5px 18px rgba(21,39,48,.15); backdrop-filter: blur(10px); color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -823,7 +823,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line);
   background: var(--paper); font-size: 13px; line-height: 1.45;
 }
-.ai-chat-msg[data-chat-role="user"] { background: #F1F6F9; border-color: #D2E1EA; }
+.ai-chat-msg[data-chat-role="user"] { background: #eef7f3; border-color: #b7dfd6; }
 .ai-chat-msg[data-chat-role="tool-result"] { background: #F6FBF9; border-color: #C7E3DA; font-size: 12px; }
 .ai-chat-msg-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11px; color: var(--ink-soft); }
 .ai-chat-role-badge { font-weight: 700; color: var(--ink); }
