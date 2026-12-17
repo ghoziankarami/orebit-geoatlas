@@ -164,9 +164,30 @@ class TestPipelineContracts(unittest.TestCase):
                 "get_unit_detail",
                 "classify_crosswalk_term",
                 "query_units_in_bbox",
-                "point_geology_lookup",
+                "point_geology_lookup", "plot_custom", "plot_capture", "report_sharePdf",
             },
         )
+
+        import base64
+        for name in ("plot_capture", "report_sharePdf"):
+            msg = {"jsonrpc": "2.0", "id": 22, "method": "tools/call",
+                   "params": {"name": name, "arguments": {"lat": -3.9910417, "lon": 122.0352402}}}
+            result = mcp_server.handle_jsonrpc_message(msg)["result"]
+            data = result["structuredContent"]
+            self.assertEqual(sum(data["lithology_counts"].values()), data["candidate_units_total"])
+            item = result["content"][1]
+            if name == "plot_capture":
+                self.assertTrue(base64.b64decode(item["data"]).startswith(b"\x89PNG"))
+            else:
+                self.assertTrue(base64.b64decode(item["resource"]["blob"]).startswith(b"%PDF"))
+            msg["params"]["arguments"]["lat"] = 100
+            self.assertTrue(mcp_server.handle_jsonrpc_message(msg)["result"]["isError"])
+
+        for kind in ("line", "bar", "scatter"):
+            args = dict(title="Lamonto", type=kind, x=["A", "B"], y=[1, 3], y2=[9, 8])
+            self.assertEqual(mcp_server.custom_plot(args)[1]["mimeType"], "image/png")
+            with self.assertRaises(ValueError):
+                mcp_server.custom_plot({**args, "y2": [1]})
 
         # Verify point_geology_lookup returns Bangka UTM 48S EPSG:32748 for GeoSuite/PitOpt handoff
         pt = mcp_server.point_geology_lookup(-2.1, 106.1, limit=5)
