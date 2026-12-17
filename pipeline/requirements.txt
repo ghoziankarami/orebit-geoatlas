@@ -3,3 +3,4 @@ pyogrio>=0.9
 shapely>=2.0
 pyarrow>=15
 pandas>=2.2
+matplotlib>=3.8

@@ -8,14 +8,16 @@ stratigraphic/lithology crosswalk classification, confidence-honest unit lookup
 (`curated` / `auto` / `flagged`), and bounding-box exploration handoffs for
 Orebit GeoSuite and Orebit PitOpt.
 
-Works with `mcp.server.fastmcp.FastMCP` when installed, and falls back cleanly
-to a zero-dependency JSON-RPC 2.0 stdio server using Python's standard library.
+The JSON-RPC transport and queries use the standard library. PNG and PDF use Matplotlib.
 """
 from __future__ import annotations
 
+import base64
+from collections import Counter
 import csv
 import io
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -28,7 +30,7 @@ from common import EQUAL_AREA_CRS, REF, REGION_BBOX, REGION_ORDER, ROOT  # noqa:
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
 SERVER_NAME = "orebit-geoatlas"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.1.0"
 
 # Installed wheel ships both data files in ./data; a checkout reads them from the repo.
 _PACKAGED = PIPE_DIR / "data"
@@ -177,6 +179,11 @@ def _utm_info_for_lonlat(lon: float, lat: float) -> dict:
     return {"utm_zone": f"{zone}{hemi}", "epsg": f"EPSG:{epsg}"}
 
 
+def _contains_point(unit, lat, lon):
+    b = unit.get("bbox")
+    return isinstance(b, list) and len(b) == 4 and b[0] <= lon <= b[2] and b[1] <= lat <= b[3]
+
+
 def point_geology_lookup(lat: float, lon: float, limit: int = 15) -> dict:
     """Lookup candidate geological formations, archipelago region, and recommended UTM CRS (for GeoSuite/PitOpt) at a WGS84 (lat, lon) coordinate."""
     la, lo = float(lat), float(lon)
@@ -189,8 +196,7 @@ def point_geology_lookup(lat: float, lon: float, limit: int = 15) -> dict:
     ]
     hits = []
     for u in _load_national_index():
-        b = u.get("bbox")
-        if isinstance(b, list) and len(b) == 4 and b[0] <= lo <= b[2] and b[1] <= la <= b[3]:
+        if _contains_point(u, la, lo):
             hits.append(u)
     hits.sort(key=lambda u: float(u.get("area_km2") or 1e12))
     return {
@@ -201,6 +207,7 @@ def point_geology_lookup(lat: float, lon: float, limit: int = 15) -> dict:
         "equal_area_crs": EQUAL_AREA_CRS,
         "regions": matched_regions,
         "candidate_units_total": len(hits),
+        "lithology_counts": dict(Counter(u.get("lith_class") or "unknown" for u in hits)),
         "candidate_units": hits[:lim],
     }
 
@@ -236,7 +243,112 @@ def query_units_in_bbox(
     }
 
 
+def point_figure(args: dict, pdf: bool) -> tuple[dict, dict]:
+    """Summarize all candidate bounding boxes, including those beyond the lookup page."""
+    from matplotlib.figure import Figure
+
+    if set(args) != {"lat", "lon"}:
+        raise ValueError("Specify only lat and lon")
+    if not INDEX_JSON.is_file():
+        raise FileNotFoundError("GeoAtlas national index is unavailable")
+    for key in ("lat", "lon"):
+        if type(args.get(key)) not in (int, float):
+            raise ValueError(f"{key} must be a WGS84 number")
+    point = point_geology_lookup(args["lat"], args["lon"])
+    lat, lon = args["lat"], args["lon"]
+    counts = Counter(point["lithology_counts"])
+    total = point["candidate_units_total"]
+    rows = counts.most_common(6)
+    if len(counts) > 6:
+        rows.append(("Other", total - sum(n for _, n in rows)))
+    fig = Figure(figsize=(11, 6.2), facecolor="#f9faf6")
+    ax = fig.add_axes([.23, .22, .68, .56])
+    fig.text(.05, .9, "Orebit GeoAtlas   /   Regional screening", fontsize=20, color="#102f37")
+    fig.text(.05, .83, f"WGS84   {lat:.6f}, {lon:.6f}    |    {point['recommended_metric_crs']['epsg']}    |    {total} candidate units", fontsize=13)
+    if rows:
+        bars = ax.barh([n for n, _ in rows], [v for _, v in rows], color="#08665a")
+        ax.bar_label(bars, padding=5)
+        ax.invert_yaxis()
+        ax.set_xticks([])
+        ax.spines[:].set_visible(False)
+    else:
+        ax.axis("off")
+        ax.text(.1, .5, "No matching unit bounding boxes in the index.")
+    fig.text(.05, .11, "Counts by lithology class use bounding boxes. Verify the actual polygon on the map.", fontsize=12)
+    fig.text(.05, .05, "Source: GeoAtlas national unit index  /  Geological Agency of Indonesia, GeoMap")
+    return {**point, "scope": "bounding-box candidates only"}, _attachment(fig, pdf)
+
+
+def _attachment(fig, pdf=False):
+    buf = io.BytesIO()
+    fig.savefig(buf, format="pdf" if pdf else "png", dpi=100)
+    data = base64.b64encode(buf.getvalue()).decode("ascii")
+    attachment = ({"type": "resource", "resource": {"uri": "orebit://geoatlas/point.pdf",
+                   "mimeType": "application/pdf", "blob": data}} if pdf else
+                  {"type": "image", "mimeType": "image/png", "data": data})
+    return attachment
+
+
+def custom_plot(args):
+    """Render an Orebit line, bar or scatter plot from supplied values, optionally with a second Y axis."""
+    from matplotlib.figure import Figure
+
+    kind, x = args["type"], args["x"]
+    if not isinstance(args.get("title"), str) or not args["title"].strip():
+        raise ValueError("Missing chart title")
+    if kind not in ("line", "bar", "scatter") or not isinstance(x, list) or not 1 <= len(x) <= 500:
+        raise ValueError("Choose line, bar or scatter and provide 1–500 x values")
+    for label in ("title", "xLabel", "yLabel", "y2Label"):
+        value = args.get(label, "")
+        if not isinstance(value, str) or len(value) > 120:
+            raise ValueError(f"Invalid {label}")
+    def finite(v):
+        return type(v) in (int, float) and math.isfinite(v)
+    for key in (["y", "y2"] if "y2" in args else ["y"]):
+        series = args[key]
+        if not isinstance(series, list) or len(series) != len(x) or not all(map(finite, series)):
+            raise ValueError(f"{key} must contain one finite number per x")
+    fig = Figure(figsize=(8.2, 4.6), layout="constrained")
+    ax = fig.subplots()
+    if not all(map(finite, x)):
+        if not all(isinstance(v, str) and len(v) <= 60 for v in x):
+            raise ValueError("Use all numeric x values or all short labels")
+        step = max(1, math.ceil(len(x) / 10))
+        ax.set_xticks(range(0, len(x), step), x[::step], rotation=25, parse_math=False)
+        x = range(len(x))
+    ax.set_title(args["title"], parse_math=False)
+    ax.set_xlabel(args.get("xLabel", ""), parse_math=False)
+    ax.set_ylabel(args.get("yLabel", ""), color="#08665a", parse_math=False)
+    if kind == "line":
+        ax.plot(x, args["y"], marker=".", color="#08665a")
+    else:
+        (ax.bar if kind == "bar" else ax.scatter)(x, args["y"], color="#08665a")
+    if "y2" in args:
+        right = ax.twinx()
+        right.plot(x, args["y2"], color="#985322", marker=".")
+        right.set_ylabel(args.get("y2Label", ""), color="#985322", parse_math=False)
+    return {"title": args["title"], "type": kind, "points": len(x)}, _attachment(fig)
+
+
 TOOL_SPECS = [
+    {
+        "name": "plot_custom",
+        "description": custom_plot.__doc__,
+        "inputSchema": {"type": "object", "properties": {
+            "type": {"type": "string", "enum": ["line", "bar", "scatter"]},
+            "x": {"type": "array", "maxItems": 500, "items": {"type": ["string", "number"]}},
+            **{k: {"type": "array", "items": {"type": "number"}} for k in ("y", "y2")},
+            **{k: {"type": "string", "maxLength": 120} for k in ("title", "xLabel", "yLabel", "y2Label")},
+        }, "required": ["title", "type", "x", "y"]},
+        "fn": custom_plot,
+    },
+    *[{
+        "name": name,
+        "description": f"Return a {fmt} lithology count chart for WGS84 bounding-box candidates, not confirmed intersections.",
+        "inputSchema": {"type": "object", "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}},
+                        "required": ["lat", "lon"], "additionalProperties": False},
+        "fn": lambda a, pdf=fmt == "PDF": point_figure(a, pdf),
+    } for name, fmt in (("plot_capture", "PNG"), ("report_sharePdf", "PDF"))],
     {
         "name": "list_regions",
         "description": list_regions.__doc__,
@@ -378,11 +490,15 @@ def handle_jsonrpc_message(payload: dict) -> dict | None:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": f"Unknown tool: {tname}"}}
         try:
             res = spec["fn"](targs)
+            attachments = []
+            if isinstance(res, tuple):
+                res, attachment = res
+                attachments.append(attachment)
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}],
+                    "content": [{"type": "text", "text": json.dumps(res, ensure_ascii=False)}, *attachments],
                     "structuredContent": res,
                     "isError": False,
                 },
