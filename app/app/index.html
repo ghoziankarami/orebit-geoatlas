@@ -37,7 +37,7 @@
 
   <aside class="panel" id="panel" data-snap="peek" aria-label="Kontrol peta">
     <div class="sheet-top-bar">
-      <button class="sheet-handle" id="sheetHandle" type="button" aria-expanded="false"><span></span></button>
+      <button class="sheet-handle" id="sheetHandle" type="button" aria-expanded="false"><span></span><img src="/favicon.svg" alt="" width="23" height="23"><b>GeoAtlas</b></button>
       <div class="sheet-snap-btns" id="sheetSnapBtns" role="group" aria-label="Ukuran panel">
         <button type="button" data-snap="peek" id="snapPeek" aria-pressed="true"></button>
         <button type="button" data-snap="half" id="snapHalf" aria-pressed="false"></button>
@@ -59,7 +59,6 @@
         <button id="panelToggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="panelControls" title="Minimize control panel">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 L5 9 L11 15 M5 9 H16" /></svg>
         </button>
-        <button class="lang ai-chat-trigger" id="aiChatBtn" type="button" aria-expanded="false" aria-controls="aiChatPanel">AI</button>
         <button class="lang install-btn" id="installBtn" type="button" hidden></button>
         <button class="lang" id="langBtn" type="button"></button>
       </div>
@@ -291,6 +290,7 @@
   </div>
 
   <div class="map-ctrls" id="mapControls" aria-label="Navigasi peta">
+    <button class="lang ai-chat-trigger" id="aiChatBtn" type="button" aria-expanded="false" aria-controls="aiChatPanel">AI</button>
     <div class="ctrl-group">
       <button type="button" id="zoomIn" class="ctrl">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 V14 M2 8 H14" /></svg>

@@ -28,6 +28,12 @@ GeoAtlas adalah aplikasi web. Tidak perlu app store atau terminal; buka [atlas.o
 
 **Install and use (no code):** open [atlas.orebit.id/app](https://atlas.orebit.id/app/) and install it from your browser. Desktop Chrome/Edge: click the install icon in the address bar. Android Chrome: menu ⋮ → Install app. iPhone Safari: Share → Add to Home Screen (Safari only). Opened from LinkedIn or WhatsApp? Tap ⋯ → Open in browser first, because in-app browsers cannot install the app and often block GPS.
 
+## Chat AI di peta
+
+1. Buka [peta](https://atlas.orebit.id/app/?lang=id). Tekan **Chat AI** di kanan atas desktop atau di atas pencarian ponsel.
+2. Tekan **Hubungkan OpenRouter** atau buka **Pilih penyedia** untuk Ollama, LM Studio, OpenAI atau alamat sendiri. Browser menyimpan kunci untuk alamat penyedia tersebut. Setelah pembaruan ini, hubungkan ulang sekali karena kunci lama tidak memuat alamat penyedia.
+3. Ketuk contoh, misalnya “Buka stratigrafi Granit Klabat (TRJKG)”. Periksa teks lalu tekan **Kirim**. Browser mengirim pertanyaan dan konteks peta langsung ke penyedia pilihan. Tekan ▾ untuk melihat peta tanpa menutup percakapan.
+
 ## Pakai dari asisten AI (MCP)
 
 Cukup salin satu perintah, tanpa clone. Ikuti [tutorial MCP langkah demi langkah](https://orebit.id/mcp.html); ringkasan perintah ada di [docs/MCP.md](docs/MCP.md).
