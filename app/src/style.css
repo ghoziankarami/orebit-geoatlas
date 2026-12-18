@@ -384,8 +384,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 /* ---------- Kontrol peta ---------- */
 .map-ctrls {
   position: absolute; top: 14px; right: 14px; z-index: 2;
-  display: grid; grid-template-columns: 74px 40px 40px 40px 40px 40px 104px 48px;
-  grid-template-areas: "zoom back north locate wp transect view tools" ". . . . . . orient tools";
+  display: grid; grid-template-columns: 74px 40px 40px 40px 40px 40px 104px 48px 88px;
+  grid-template-areas: "zoom back north locate wp transect view tools chat" ". . . . . . orient tools .";
   gap: 6px; align-items: start;
 }
 .ctrl-group { display: flex; flex-direction: row; background: rgba(255,255,255,.94); border: 1px solid rgba(214,221,225,.9); border-radius: 10px; overflow: hidden; box-shadow: 0 5px 18px rgba(21,39,48,.15); backdrop-filter: blur(10px); }
@@ -487,8 +487,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto;
     border-radius: 14px 14px 0 0; border-bottom: 0;
-    padding: 4px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-    gap: 10px;
+    padding: 12px 14px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
     transition: height .24s ease, max-height .24s ease;
   }
   .panel[data-snap="peek"] {
@@ -513,7 +513,11 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
     display: flex; align-items: center; justify-content: center; flex: 1; height: 36px;
     border: 0; background: none; padding: 0; cursor: grab; touch-action: none;
   }
-  .sheet-handle span { display: block; width: 42px; height: 4px; border-radius: 3px; background: #C3CDD2; }
+  .sheet-handle { justify-content: flex-start; gap: 6px; font: inherit; color: var(--ink); min-width: 0; overflow: hidden; }
+  .sheet-handle span { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 34px; height: 4px; border-radius: 3px; background: #B9CAC6; }
+  .sheet-handle b { font-size: 17px; }
+  .panel:not([data-snap="peek"]) .sheet-handle b, .panel:not([data-snap="peek"]) .sheet-handle img,
+  .sheet-top-bar:has(.install-chip:not([hidden])) b { display: none; }
   .sheet-snap-btns { display: none; }
   .sheet-snap-btns button {
     min-height: 28px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
@@ -533,7 +537,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   /* Pola app peta: kontrol sekunder bertumpuk di kanan atas, zoom via pinch, lokasi & lintasan sebagai FAB di atas sheet. */
   .map-ctrls {
     top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: auto;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    display: flex; flex-direction: row-reverse; align-items: center; gap: 8px;
     transition: opacity .16s ease, visibility .16s ease;
   }
   .panel[data-snap="full"] ~ .map-ctrls { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -544,7 +548,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .view-group { order: 2; }
   .ctrl.solo.compass-north { order: 3; }
   .tools-menu > summary { width: 48px; height: 48px; border-radius: 14px; }
-  .view-group { flex-direction: column; width: 48px; padding: 3px; border-radius: 14px; gap: 2px; }
+  .view-group { flex-direction: row; width: 104px; padding: 3px; border-radius: 14px; gap: 2px; }
   .view-group button { min-width: 0; height: 40px; padding: 0; }
   .ctrl.solo { width: 48px; height: 48px; border-radius: 14px; }
   .map-ctrls.is-3d .rotation-group, .rotation-group { display: none; }
@@ -559,7 +563,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .transect-panel:not([hidden]):not(.is-minimized) ~ .map-ctrls .fab,
   .ai-chat-panel:not([hidden]):not(.is-minimized) ~ .map-ctrls .fab,
   .panel:not([data-snap="peek"]) ~ .map-ctrls .fab { display: none; }
-  .tools-popover { top: 0; right: 56px; width: 200px; }
+  .tools-popover { top: 56px; right: 0; width: 200px; max-height: calc(100dvh - var(--sheet-h, 112px) - 84px); overflow-y: auto; }
+  .map-ctrls:has(.tools-menu[open]) .fab { visibility: hidden; }
   .map-foot { right: 76px; left: 10px; bottom: calc(var(--sheet-h, 112px) + 8px); align-items: flex-start; }
   .foot-top { justify-content: flex-start; }
   .map-foot .attrib { display: none; }
@@ -612,7 +617,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .ai-chat-panel:not([hidden]) ~ .map-foot { display: none; }
   .detail.is-minimized, .transect-panel.is-minimized { right: 72px; }
   .foot-top { max-width: 100%; flex-wrap: nowrap; }
-  .coord-bar { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coord-bar { min-width: 0; white-space: normal; text-align: left; text-wrap: balance; }
   .gps-main { font-size: 13px; padding: 6px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .panel { transition: none; } .gps-pulse, .me-dot { animation: none; } }
@@ -710,6 +715,29 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 @media (max-width: 760px) { .wp-photo-fields input { font-size: 16px; } }
 
 /* ---------- Optional AI Chat Drawer (Zero-Overlap right dock & clean mobile sheet) ---------- */
+#aiChatBtn, #aiChatMobileBtn {
+  grid-area: chat; color: white; background: var(--tin); border: 1px solid var(--tin-dark);
+  height: 40px; border-radius: 12px; font-size: 14px; font-weight: 650; gap: 7px;
+  align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(9,66,60,.16);
+}
+#aiChatBtn { display: flex; padding: 0 6px; }
+#aiChatBtn:hover, #aiChatMobileBtn:hover { background: var(--tin-dark); }
+#aiChatBtn::before, #aiChatMobileBtn::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  clip-path: polygon(50% 0, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 35%);
+}
+#aiChatBtn.is-active::before, #aiChatMobileBtn.is-active::before { background: #9ff2cc; }
+@media (max-width: 350px) {
+  .sheet-handle b, #aiChatMobileBtn::before { display: none; }
+  .sheet-top-bar:has(.install-chip:not([hidden])) { gap: 4px; }
+}
+@media (min-width: 761px) and (max-width: 905px) {
+  .map-ctrls {
+    grid-template-columns: 74px 40px 40px 104px 48px 80px;
+    grid-template-areas: "zoom back north view tools chat" "locate wp transect orient tools .";
+  }
+  .detail, .ai-chat-panel { --detail-top: 110px; }
+}
 .ai-chat-chip { display: none; }
 .ai-chat-trigger.is-active, .ai-chat-chip.is-active { background: var(--tin-soft); border-color: var(--tin); color: var(--tin-dark); font-weight: 700; }
 .ai-chat-panel {
@@ -782,6 +810,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .ai-chat-free-btn { width: 100%; min-height: 36px; font-size: 12.5px; }
 .ai-chat-free-status { margin: 0; font-size: 11.5px; font-weight: 600; color: #0F524C; }
 
+.ai-chat-advanced > summary { cursor: pointer; padding: 9px 0; font-size: 14px; font-weight: 600; }
+.ai-chat-advanced[open] .ai-chat-field { margin-top: 9px; }
 .ai-chat-presets { display: grid; gap: 5px; }
 .ai-chat-label { font-size: 11.5px; font-weight: 650; color: var(--ink-soft); }
 .ai-chat-preset-row { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -864,12 +894,17 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .ai-chat-send { min-height: 38px; padding: 0 13px; font-size: 13px; }
 
 @media (max-width: 760px) {
+  #aiChatBtn { display: none; }
   .ai-chat-chip {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 32px; min-height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px;
+    height: 40px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
     background: var(--field); color: var(--ink); font: inherit; font-size: 12px; font-weight: 650;
     white-space: nowrap; cursor: pointer; flex: none;
   }
+  .ai-chat-chip.mode-chip { font-size: 14px; border-radius: 12px; }
+  .ai-chat-chip-btn { min-height: 42px; font-size: 14px; }
+  .ai-chat-free-desc, .ai-chat-empty, .ai-chat-label { font-size: 13px; }
+  .ai-chat-free-btn { min-height: 42px; font-size: 14px; }
   .ai-chat-panel {
     position: fixed; left: 8px; right: 8px; top: auto;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto;
@@ -890,4 +925,18 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .ai-chat-attach-btn, .ai-chat-send { min-height: 42px; height: 42px; }
   .ai-chat-close { width: 42px; height: 42px; font-size: 22px; }
   .ai-chat-mini-btn { min-height: 34px; padding: 0 9px; font-size: 12px; }
+}
+
+/* Keep the composer reachable in landscape, including when the keyboard reduces the viewport. */
+@media (max-height: 560px) {
+  .ai-chat-panel:not(.is-minimized) {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    height: auto; max-height: none;
+  }
+  .ai-chat-panel:not([hidden]):not(.is-minimized) ~ .map-ctrls,
+  .ai-chat-panel:not([hidden]):not(.is-minimized) ~ .map-foot { display: none; }
+  .ai-chat-config-body { max-height: 24dvh; }
+  .ai-chat-head { padding-block: 4px; }
+  .ai-chat-form { padding-block: 5px; max-height: 34dvh; overflow: auto; }
 }

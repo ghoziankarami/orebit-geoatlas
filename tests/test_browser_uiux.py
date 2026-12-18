@@ -1175,6 +1175,9 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertFalse(boxes_overlap(chat_box, panel_box), f"AI chat overlaps left panel: {chat_box} vs {panel_box}")
                 self.assertFalse(boxes_overlap(chat_box, foot_box), f"AI chat overlaps map-foot: {chat_box} vs {foot_box}")
 
+                self.assertGreater(page.locator("#aiChatBtn").bounding_box()["x"], 1366 / 2)
+                self.assertFalse(page.locator("#aiChatEndpoint").is_visible())
+                page.locator(".ai-chat-advanced summary").click()
                 # OpenRouter tanpa API key TIDAK boleh dianggap Terhubung
                 page.locator('.ai-chat-preset-btn[data-preset="openrouter"]').click()
                 self.assertTrue(page.locator("#aiChatSend").is_disabled(), "OpenRouter without API key must stay disabled")
@@ -1183,11 +1186,14 @@ class TestBrowserUIUX(unittest.TestCase):
                 page.locator("#aiChatApiKey").fill("sk-or-v1-persisted-key")
                 self.assertFalse(page.locator("#aiChatSend").is_disabled())
                 page.locator('.ai-chat-preset-btn[data-preset="ollama"]').click()
+                self.assertEqual(page.locator("#aiChatApiKey").input_value(), "")
                 page.locator('.ai-chat-preset-btn[data-preset="openrouter"]').click()
                 self.assertEqual(page.locator("#aiChatApiKey").input_value(), "sk-or-v1-persisted-key")
 
                 # Arahkan ke mock server + kunci tersimpan, reload halaman, pastikan tetap Terhubung & pengaturan otomatis tertutup
                 page.locator("#aiChatEndpoint").fill(f"http://127.0.0.1:{mock_port}/v1/chat/completions")
+                self.assertEqual(page.locator("#aiChatApiKey").input_value(), "")
+                page.locator("#aiChatApiKey").fill("sk-or-v1-persisted-key")
                 page.locator("#aiChatModel").fill("mock-geo-model")
                 page.reload(wait_until="domcontentloaded")
                 page.wait_for_selector("#aiChatBtn.is-active")
@@ -1197,6 +1203,9 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertFalse(page.locator("#aiChatSend").is_disabled())
 
                 # Kirim pertanyaan langsung tanpa centang apa pun & verifikasi 2-turn tool loop + Bearer header
+                page.locator(".ai-chat-chip-btn").first.click()
+                self.assertTrue(page.locator("#aiChatPrompt").input_value())
+                self.assertEqual(received, [])
                 page.locator("#aiChatPrompt").fill("Cari Granit Klabat")
                 page.locator("#aiChatSend").click()
                 page.wait_for_selector('.ai-chat-msg[data-chat-role="tool-result"]')
@@ -1236,6 +1245,15 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertFalse(m_page.locator("#mapControls").is_visible(), "mapControls must hide behind mobile AI Chat")
                 self.assertFalse(m_page.locator(".map-foot").is_visible(), "map-foot must hide behind mobile AI Chat")
                 self.assertLessEqual(m_page.evaluate("document.documentElement.scrollWidth"), 375)
+
+                for width, height in [(320, 568), (740, 360), (844, 390), (375, 812)]:
+                    m_page.set_viewport_size({"width": width, "height": height})
+                    send = m_page.locator("#aiChatSend").bounding_box()
+                    messages = m_page.locator("#aiChatMessages").bounding_box()
+                    assert send and messages
+                    self.assertLessEqual(send["y"] + send["height"], height)
+                    self.assertLessEqual(send["x"] + send["width"], width)
+                    self.assertGreater(messages["height"], 40)
 
                 # Minimize AI Chat di mobile -> bar mengecil (<60px), kontrol peta & FAB kembali terlihat tanpa overlap!
                 m_page.locator("#aiChatMin").click()

@@ -15,8 +15,8 @@ import { t, type Key } from "./i18n";
 const KEY_ENABLED = "geoatlas.aiChat.enabled.v1";
 const KEY_ENDPOINT = "geoatlas.aiChat.endpoint.v1";
 const KEY_MODEL = "geoatlas.aiChat.model.v1";
-const KEY_APIKEY = "geoatlas.aiChat.apiKey.v1";
-const KEY_OPENROUTER_KEY = "geoatlas.aiChat.openrouterKey.v1";
+const KEY_APIKEY = "geoatlas.aiChat.apiKey.v2";
+const KEY_OPENROUTER_KEY = "geoatlas.aiChat.openrouterKey.v2";
 const KEY_REOPEN = "geoatlas.aiChat.reopenOnce.v1";
 const KEY_PKCE_VERIFIER = "geoatlas.aiChat.pkceVerifier.v1";
 
@@ -363,13 +363,20 @@ export function renderMarkdown(text: string): HTMLDivElement {
 }
 
 export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
-  // Restore saved key automatically (prefer active key, falling back to saved OpenRouter key when endpoint is OpenRouter)
+  // Legacy keys were not origin-bound. Never infer a provider from the last URL.
+  lsRemove("geoatlas.aiChat.apiKey.v1");
+  lsRemove("geoatlas.aiChat.openrouterKey.v1");
   const initialEndpoint = lsGet(KEY_ENDPOINT) || "";
-  let savedApiKey = lsGet(KEY_APIKEY) || "";
-  if (!savedApiKey && initialEndpoint.startsWith(OPENROUTER_ORIGIN)) {
-    savedApiKey = lsGet(KEY_OPENROUTER_KEY) || "";
-    if (savedApiKey) lsSet(KEY_APIKEY, savedApiKey);
+  let keyOrigin = validateEndpointUrl(initialEndpoint).origin;
+  function readKey(origin?: string): string {
+    if (!origin) return "";
+    if (origin === OPENROUTER_ORIGIN) return lsGet(KEY_OPENROUTER_KEY) || "";
+    try {
+      const entry = JSON.parse(lsGet(KEY_APIKEY) || "null");
+      return entry?.origin === origin && typeof entry.key === "string" ? entry.key : "";
+    } catch { return ""; }
   }
+  let savedApiKey = readKey(keyOrigin);
 
   let customMode = false;
   let isOpen = false;
@@ -439,15 +446,12 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
   }
 
   function persistKey(keyVal: string, endpointVal: string): void {
-    savedApiKey = keyVal.trim();
-    if (savedApiKey) {
-      lsSet(KEY_APIKEY, savedApiKey);
-      if (endpointVal.startsWith(OPENROUTER_ORIGIN)) {
-        lsSet(KEY_OPENROUTER_KEY, savedApiKey);
-      }
-    } else {
-      lsRemove(KEY_APIKEY);
-    }
+    keyOrigin = validateEndpointUrl(endpointVal).origin;
+    savedApiKey = keyOrigin ? keyVal.trim() : "";
+    const router = keyOrigin === OPENROUTER_ORIGIN;
+    const slot = router ? KEY_OPENROUTER_KEY : KEY_APIKEY;
+    if (!savedApiKey) lsRemove(slot);
+    else lsSet(slot, router ? savedApiKey : JSON.stringify({ origin: keyOrigin, key: savedApiKey }));
   }
 
   function renderAttachments(): void {
@@ -505,8 +509,9 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
         btn.addEventListener("click", () => {
           if (!ui) return;
           ui.promptInput.value = t(key);
+          ui.promptInput.dispatchEvent(new Event("input"));
           if (isChatActive()) {
-            void sendMessage();
+            ui.promptInput.focus();
           } else {
             ui.configDetails.open = true;
             ui.freeBtn.focus();
@@ -620,12 +625,13 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     ui.sendBtn.textContent = isSending ? t("aiChatSending") : t("aiChatSend");
 
     const check = validateEndpointUrl(ui.endpointInput.value);
+    ui.apiKeyInput.disabled = !check.ok;
     const displayOrigin = check.ok && check.origin ? check.origin : "—";
     ui.configErr.textContent = (!check.ok && !check.empty && check.reason) ? check.reason : "";
     ui.configErr.hidden = !ui.configErr.textContent;
 
     if (check.empty) {
-      ui.banner.hidden = false;
+      ui.banner.hidden = true;
       ui.banner.className = "ai-chat-banner";
       ui.bannerText.textContent = t("aiChatBannerEmpty");
     } else if (check.ok && requiresApiKey(check) && !savedApiKey) {
@@ -751,6 +757,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       throw new Error(t("aiChatInvalidUrl"));
     }
     const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (recheck.origin !== keyOrigin) throw new Error(t("aiChatInvalidUrl"));
     if (savedApiKey) headers.Authorization = "Bearer " + savedApiKey;
     const res = await fetch(recheck.href, {
       method: "POST",
@@ -998,7 +1005,10 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     const customBtn = el("button", { type: "button", className: "ai-chat-preset-btn", "data-preset": "custom" });
     presetRow.appendChild(customBtn);
     const customHint = el("p", { className: "ai-chat-hint", hidden: true });
-    presetsWrap.append(presetsLabel, presetRow, customHint);
+    const advanced = el("details", { className: "ai-chat-advanced", open: !!initialEndpoint });
+    const advancedTitle = el("summary");
+    advancedTitle.append(presetsLabel);
+    presetsWrap.append(presetRow, customHint);
 
     const epWrap = el("label", { className: "ai-chat-field" });
     const endpointLabel = el("span", { className: "ai-chat-label" });
@@ -1038,7 +1048,8 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     banner.appendChild(bannerText);
     const privacyNote = el("p", { className: "ai-chat-hint" });
 
-    configBody.append(freeCard, presetsWrap, epWrap, modWrap, keyWrap, configErr, banner, privacyNote);
+    advanced.append(advancedTitle, presetsWrap, epWrap, modWrap, keyWrap);
+    configBody.append(freeCard, advanced, configErr, banner, privacyNote);
     configDetails.append(configSummary, configBody);
 
     const messagesBox = el("div", { id: "aiChatMessages", className: "ai-chat-messages", "aria-live": "polite" });
@@ -1094,6 +1105,13 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
     });
     freeBtn.addEventListener("click", () => { void startOpenRouterPkce(); });
 
+    function switchKey(origin?: string): void {
+      if (origin === keyOrigin) return;
+      keyOrigin = origin;
+      savedApiKey = readKey(origin);
+      apiKeyInput.value = savedApiKey;
+    }
+
     for (const item of presetBtns) {
       item.btn.addEventListener("click", () => {
         customMode = false;
@@ -1102,14 +1120,7 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
         lsSet(KEY_ENABLED, "1");
         lsSet(KEY_ENDPOINT, item.spec.endpoint);
         lsSet(KEY_MODEL, item.spec.model);
-        if (item.spec.id === "openrouter" && !savedApiKey) {
-          const rememberedOr = lsGet(KEY_OPENROUTER_KEY) || "";
-          if (rememberedOr) {
-            savedApiKey = rememberedOr;
-            lsSet(KEY_APIKEY, rememberedOr);
-            apiKeyInput.value = rememberedOr;
-          }
-        }
+        switchKey(validateEndpointUrl(item.spec.endpoint).origin);
         syncUiState();
       });
     }
@@ -1124,15 +1135,8 @@ export function initGeoAtlasChat(opts: ChatPanelOptions = {}): GeoAtlasChatApi {
       if (check.ok && check.href) {
         lsSet(KEY_ENABLED, "1");
         lsSet(KEY_ENDPOINT, check.href);
-        if (check.origin === OPENROUTER_ORIGIN && !savedApiKey) {
-          const rememberedOr = lsGet(KEY_OPENROUTER_KEY) || "";
-          if (rememberedOr) {
-            savedApiKey = rememberedOr;
-            lsSet(KEY_APIKEY, rememberedOr);
-            apiKeyInput.value = rememberedOr;
-          }
-        }
       }
+      switchKey(check.origin);
       syncUiState();
     });
     modelInput.addEventListener("input", () => {
