@@ -940,3 +940,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .ai-chat-head { padding-block: 4px; }
   .ai-chat-form { padding-block: 5px; max-height: 34dvh; overflow: auto; }
 }
+
+.explain-site { color:#123b41; font:14px/1.35 system-ui,sans-serif; padding:4px 6px 2px; }
+.explain-site p { margin:6px 0; }
+.explain-site a { display:block; background:#08695d; color:white; border-radius:8px; padding:9px; text-decoration:none; }
+.explain-site a:hover { text-decoration:underline; }
