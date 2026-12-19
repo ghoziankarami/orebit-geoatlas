@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
+import { showExplainSite } from "./explain";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Protocol } from "pmtiles";
@@ -1432,6 +1433,7 @@ const queryLayers = () => {
     return [];
   }
 };
+showExplainSite(map,queryLayers);
 map.on("click", (e) => {
   if (wp.isPlacing()) {
     wp.place(e.lngLat.lng, e.lngLat.lat);
