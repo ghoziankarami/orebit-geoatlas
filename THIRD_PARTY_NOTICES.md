@@ -1,6 +1,6 @@
 # Third-party notices
 
-GeoAtlas is GPL-3.0-only code (see LICENSE). The components and data below keep their own licences.
+GeoAtlas is AGPL-3.0-only code (see LICENSE). The components and data below keep their own licences.
 
 ## Code dependencies (bundled in the web app)
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 // Foto lapangan per waypoint: dikompres ke JPEG (sisi terpanjang <= 1600 px) dan disimpan di IndexedDB,
 // bukan localStorage (kuota ~5 MB). Galat IndexedDB ditangkap dan dilaporkan lewat notifier, tidak pernah melempar ke UI.

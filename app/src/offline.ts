@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 // WP-31: simpan area peta (tile geologi PMTiles) agar poligon tetap tampil tanpa sinyal. Tile diunduh lewat PMTiles.getZxy;
 // service worker (public/sw.js) menyimpan tiap respons Range di cache "geoatlas-pmtiles-v1".

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 // Paket Lapangan: satu zip (project.json sebagai sumber impor, GeoJSON, GPX, CSV, foto, README) dan KMZ untuk Google Earth.
 // Impor: paket dengan skema orebit-geoatlas-field-v1 (gabung per id, konfirmasi bila menimpa), atau GPX/CSV/GeoJSON pihak ketiga
@@ -115,7 +115,7 @@ function readme(exportedAt: string): string {
     "",
     "Sumber data geologi: Peta Geologi, Pusat Survei Geologi (PSG), Badan Geologi, Kementerian ESDM.",
     "Data mengikuti Lisensi Terbuka PSG: wajib mencantumkan atribusi dan dilarang dijual.",
-    "Pengolahan: Orebit GeoAtlas (GPL-3.0-only).",
+    "Pengolahan: Orebit GeoAtlas (AGPL-3.0-only).",
     "",
   ].join("\n");
 }

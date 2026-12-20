@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 """Ekspor GeoJSONSeq ramping untuk tippecanoe dan perbarui indeks pencarian nasional."""
 import geopandas as gpd

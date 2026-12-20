@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 // Penulis ZIP metode store (tanpa kompresi) + CRC32, tanpa dependensi. Nama berkas UTF-8 (flag bit 11).
 // Pembaca memakai unzipEntries di shp_import.ts.
