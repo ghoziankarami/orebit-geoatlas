@@ -15,6 +15,7 @@ Kelas dokumen yang diizinkan:
 | Path | Kelas | Keterangan |
 |---|---|---|
 | `docs/README.md` | operasional | Indeks dan registry dokumen `docs/` yang divalidasi oleh `check-docs.py` |
+| `docs/EXPLAIN.md` | operasional | Uji tautan peta dan interpretasi dalam Explain |
 | `docs/PRD.md` | rencana | Product Requirements Document Orebit GeoAtlas Full Satu Indonesia v2.0 |
 | `docs/SPEC.md` | rencana | Spesifikasi Teknis, Kontrak Skema 8 Wilayah, Kontrak UI/UX, dan Rubrik Kualitas 45 Cek |
 | `docs/PLAN-geoatlas.md` | rencana | Satu-satunya antrean tugas terbuka (`TASKS`) menuju Full Satu Indonesia & UI/UX 100/100 |

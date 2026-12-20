@@ -52,3 +52,5 @@ Diperbarui 21 November 2026. Baca [PIPELINE.md](PIPELINE.md), [PRD](docs/PRD.md)
 - Ikuti [standar work package](docs/runbooks/agent-work-packages.md) dan [fast local orchestration](docs/runbooks/fast-local-orchestration.md).
 - Gunakan `python3 ops/scripts/agents/wp.py brief WP-NN` untuk menghasilkan micro-brief hemat token (~4 KB) dan `python3 ops/scripts/agents/wp.py workflow <WP...>` untuk membangkitkan skrip `run_workflow` paralel di Antigravity.
 - Setiap dokumen di bawah `docs/` wajib terdaftar di [docs/README.md](docs/README.md) dan lulus `python3 ops/scripts/guards/check-docs.py`.
+
+[Verifikasi peta untuk Explain](docs/EXPLAIN.md).
