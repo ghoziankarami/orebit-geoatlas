@@ -1,7 +1,7 @@
 # Orebit GeoAtlas
 
 [![Buka atlas.orebit.id](https://img.shields.io/badge/Live-atlas.orebit.id-167f77?style=for-the-badge)](https://atlas.orebit.id)
-[![Lisensi kode: GPL-3.0](https://img.shields.io/badge/Code-GPL--3.0-52616b?style=flat-square)](LICENSE)
+[![Lisensi kode: AGPL-3.0](https://img.shields.io/badge/Code-AGPL--3.0-52616b?style=flat-square)](LICENSE)
 
 Peta geologi Indonesia untuk lapangan dan kantor: unit geologi di bawah posisi GPS, waypoint dengan strike/dip, penampang geologi, dan ekspor PNG/GPX, langsung di browser HP maupun desktop.
 
@@ -85,7 +85,7 @@ Katalog unit nasional (`app/public/data/indonesia-units-index.json`) berisi 2.13
 
 Bagian ini hanya untuk developer. Pengguna biasa cukup membuka [atlas.orebit.id/app](https://atlas.orebit.id/app/).
 
-**For developers:** requires Node.js 22+ and npm. Clone the repository, install the app dependencies once with `cd app && npm ci`, then run `make dev` from the repository root (dev server at http://localhost:5173) or `make app` for a production build in `app/dist`. Code is GPL-3.0; geology data follows the PSG Open License (attribution required, no sale).
+**For developers:** requires Node.js 22+ and npm. Clone the repository, install the app dependencies once with `cd app && npm ci`, then run `make dev` from the repository root (dev server at http://localhost:5173) or `make app` for a production build in `app/dist`. Code is AGPL-3.0-only; geology data follows the PSG Open License (attribution required, no sale).
 
 Persyaratan: Node.js 22+ dan npm.
 
@@ -129,7 +129,7 @@ tandai sambungan bermasalah) → `05_export` (GeoJSONSeq) → `06_tile.sh` (PMTi
 
 Peta ini bukan peta resmi dan tidak dimaksudkan untuk keputusan teknis tanpa pemeriksaan lembar asli. Data rinci berasal dari kompilasi Peta Geologi Bersistem Indonesia (P3G/PSG, Badan Geologi) skala 1:250.000 dan 1:1.000.000 untuk 8 wilayah; skala dan tingkat verifikasi mengikuti tiap lembar sumber. Penampang geologi bersifat interpretatif: kontak diproyeksikan ke kedalaman dan dip asumsi ditandai `*`. Atribusi lengkap dan catatan pemrosesan tersedia di **Tentang & sumber** pada aplikasi. Data mentah GeoMap tidak disimpan di repo ini.
 
-Tile Macrostrat berlisensi CC-BY 4.0 dan dapat mengandung sumber asli dengan ketentuan atribusinya sendiri. Basemap menggunakan OpenStreetMap/OpenFreeMap/OpenMapTiles; terrain mengikuti atribusi Mapterhorn. Kode repo ini berlisensi GNU GPL v3.0 (GPL-3.0-only): boleh dipakai, dipelajari, diubah, dan dibagikan; bila Anda mendistribusikan versi yang diubah, termasuk menyajikannya ke browser pengguna, kode sumber lengkapnya wajib ditawarkan dengan lisensi yang sama. Lisensi ini hanya berlaku untuk kode, bukan data pihak ketiga. Salinan dan turunan wajib menyertakan `LICENSE` dan [NOTICE](NOTICE). Rilis lama berlisensi MIT tetap tersedia dengan lisensi itu. Nama "Orebit" dan "GeoAtlas" serta logonya tidak dilisensikan untuk fork atau produk pesaing ([TRADEMARKS.md](TRADEMARKS.md)). Rincian lisensi komponen dan data: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Untuk sitasi, gunakan [CITATION.cff](CITATION.cff).
+Tile Macrostrat berlisensi CC-BY 4.0 dan dapat mengandung sumber asli dengan ketentuan atribusinya sendiri. Basemap menggunakan OpenStreetMap/OpenFreeMap/OpenMapTiles; terrain mengikuti atribusi Mapterhorn. Kode repo ini berlisensi GNU AGPL v3.0 (AGPL-3.0-only): boleh dipakai, dipelajari, diubah, dan dibagikan; bila Anda mendistribusikan versi yang diubah atau menjalankannya sebagai layanan jaringan/web, kode sumber lengkapnya wajib ditawarkan dengan lisensi yang sama. Lisensi ini hanya berlaku untuk kode, bukan data pihak ketiga. Salinan dan turunan wajib menyertakan `LICENSE` dan [NOTICE](NOTICE). Rilis lama berlisensi MIT dan GPL-3.0-only tetap tersedia dengan lisensi asalnya. Nama "Orebit" dan "GeoAtlas" serta logonya tidak dilisensikan untuk fork atau produk pesaing ([TRADEMARKS.md](TRADEMARKS.md)). Rincian lisensi komponen dan data: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Untuk sitasi, gunakan [CITATION.cff](CITATION.cff).
 
 ## Kontribusi
 

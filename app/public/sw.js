@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 // Service worker GeoAtlas: app shell offline + cache tile peta yang pernah dibuka (untuk sinyal lemah di lapangan).
 const VERSION = "v4"; // v3 -> v4 (WP-31): Range PMTiles + precache /assets/. Naikkan setiap mengubah sw.js agar pengguna lama menerima versi baru.

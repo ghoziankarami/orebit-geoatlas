@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 // Pelacakan GPS lapangan: titik + lingkar akurasi, mode ikuti, dan unit geologi di bawah posisi.
 import maplibregl from "maplibre-gl";

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 /**
  * Unified Orebit Commands Registry (`window.GeoAtlasCommands` & `window.OrebitCommands`)
