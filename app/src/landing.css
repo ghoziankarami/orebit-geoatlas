@@ -106,26 +106,12 @@ h1, h2, h3, p { margin: 0; }
 .terrain {
   position: relative;
   overflow: hidden;
-  padding: clamp(32px, 4vw, 76px) 0;
   background: radial-gradient(ellipse 45% 74% at 73% 52%, #13454e, transparent), #061b21;
   --muted: #c8dfde;
   --accent: #8ce7c3;
   --accent-ink: #8ce7c3;
   --on-accent: #082f33;
   color: #f8faf1;
-}
-.terrain-grid {
-  display: grid;
-  width: min(1320px, 100% - 80px);
-  grid-template-columns: 42% minmax(0,1fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 56px);
-}
-body.ob-type .terrain-copy h1 { margin-bottom: 20px; font-size: clamp(40px,4.65vw,69px); }
-.terrain-copy h1 em {
-  display: block;
-  font-style: normal;
-  color: var(--accent);
 }
 .terrain-copy .ob-lead {
   color: var(--muted);
@@ -403,15 +389,13 @@ html[data-theme="dark"] .learn-strip .text-link { color: #8ae3c3; }
 
 /* ── Responsive ── */
 @media (max-width: 980px) {
-  .terrain-grid, .ai-grid, .atlas-tour .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .ai-grid, .atlas-tour .wrap { grid-template-columns: 1fr; gap: 28px; }
   .cards, .proof-grid { grid-template-columns: 1fr; }
   .learn-strip { grid-template-columns: 1fr; }
   .model { width: min(600px,100%); margin-inline: auto; }
 }
 @media (max-width: 740px) {
   .wrap { width: min(1180px, 100% - 28px); }
-  .terrain { padding: 28px 0 32px; }
-  body.ob-type .terrain-copy h1 { font-size: clamp(32px,9.2vw,50px); }
   .band-section { padding: 52px 0; }
   .learn-wrap { padding: 4px 0 52px; }
 }

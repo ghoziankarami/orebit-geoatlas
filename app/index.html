@@ -48,6 +48,7 @@ html[data-theme="dark"] .ob-header,[data-theme="dark"] .ob-header{--ob-cta-bg:#1
 .ob-top a,.ob-top button,.ob-top label{min-width:0;min-height:0;box-sizing:border-box}
 .ob-toggle{position:absolute;opacity:0;pointer-events:none;width:0;height:0;margin:0}
 .ob-burger{display:none}
+.ob-home{display:none}
 .ob-drawer{display:contents}
 .ob-nav{display:flex;align-self:stretch;align-items:center;gap:clamp(12px,1.8vw,22px);margin-left:clamp(4px,1.5vw,18px);margin-right:auto}
 .ob-nav a{flex:none;display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font:600 15px/1 Barlow,system-ui,-apple-system,sans-serif;white-space:nowrap;color:var(--ob-ink);border-bottom:2px solid transparent;transition:color .15s,background-color .15s,border-color .15s}
@@ -77,6 +78,8 @@ html[data-theme="dark"] .ob-header,[data-theme="dark"] .ob-header{--ob-cta-bg:#1
   .ob-toggle:focus-visible~.ob-burger{outline:3px solid var(--ob-accent);outline-offset:2px}
   .ob-drawer{display:none;position:absolute;top:100%;left:0;right:0;z-index:59;background:var(--ob-bg);border-bottom:1px solid var(--ob-line);box-shadow:0 16px 36px -12px rgba(11,34,41,.25);padding:12px 14px 16px;flex-direction:column;gap:12px}
   .ob-toggle:checked~.ob-drawer{display:flex}
+  .ob-top .ob-home{display:inline-flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 12px;font:700 15px/1 Barlow,system-ui,-apple-system,sans-serif;text-decoration:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ob-accent) 34%,transparent);background:color-mix(in srgb,var(--ob-accent) 9%,transparent);color:var(--ob-accent)}
+  .ob-top .ob-home:hover,.ob-top .ob-home[aria-current]{background:color-mix(in srgb,var(--ob-accent) 16%,transparent);border-color:var(--ob-accent)}
   .ob-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;align-self:auto}
   .ob-nav a{min-height:42px;padding:0 12px;font-size:15px;font-weight:600;border-radius:8px;border:1px solid color-mix(in srgb,var(--ob-line) 75%,transparent);background:color-mix(in srgb,var(--ob-ink) 3%,transparent)}
   .ob-nav a:last-child:nth-child(odd){grid-column:1/-1}
@@ -121,6 +124,41 @@ body.ob-type h2{font-size:clamp(30px,3.2vw,44px)}
 body.ob-type h3{font-size:clamp(23px,2.1vw,29px);line-height:1.12;letter-spacing:-.03em;text-transform:none}
 body.ob-type .ob-lead{font-size:clamp(17px,1.55vw,21px);line-height:1.5}
 @media(max-width:740px){body.ob-type h1{font-size:clamp(30px,9vw,50px)}}
+
+.field-opening{width:min(1320px,100% - 80px);margin-inline:auto;display:grid;grid-template-columns:40% minmax(0,1fr);gap:5%;align-items:start;padding-block:clamp(32px,4vw,68px)}
+.field-opening :is(.eyebrow,.blog-kicker,.kicker){display:flex;align-items:center;gap:12px;font:700 13px/1.4 Barlow,system-ui,sans-serif;letter-spacing:.1em;margin:0 0 16px}
+body.ob-type .field-opening h1{font-size:clamp(42px,4.8vw,72px);color:#f8faf1;margin:0 0 20px}
+.field-opening h1 em{display:block;color:var(--accent,var(--color-accent));font-style:normal}
+body.ob-type .field-opening h1+p{font-size:clamp(17px,1.4vw,20px);line-height:1.55;color:#cfe2de;max-width:46ch;margin-top:0}
+@media(max-width:930px){
+ .field-opening{padding-top:22px;width:calc(100% - 40px);grid-template-columns:minmax(0,1fr);gap:22px}
+ .field-opening :is(.eyebrow,.blog-kicker,.kicker){font-size:clamp(11px,3vw,13px);margin-bottom:10px}
+ body.ob-type .field-opening h1{font-size:clamp(30px,9vw,50px);margin-bottom:10px}
+ body.ob-type .field-opening h1+p{font-size:16px;line-height:1.45}
+}
+@media(max-width:930px) and (max-height:740px){
+ .field-opening{padding-top:12px}
+ body.ob-type .field-opening h1{margin-bottom:6px}
+ body.ob-type .field-opening h1+p{font-size:15px;line-height:1.32}
+}
+@media(max-width:360px){
+ .field-opening{width:calc(100% - 32px)}
+}
+.ob-bar{box-sizing:border-box}
+.ob-bar .ob-nav a{font-weight:700}
+.ob-bar .ob-cta{height:44px;min-width:132px;font-size:14px;padding-inline:10px}
+@media(min-width:1081px){
+ .ob-bar>.ob-brand{min-width:172px}
+ .ob-bar .ob-controls>*{width:40px;padding-inline:0}
+}
+@media(max-width:1080px){
+ .ob-bar .ob-burger{height:44px;width:44px}
+ .ob-bar .ob-cta{min-width:112px;font-size:13px;padding-inline:7px}
+}
+@media(max-width:380px){
+ .ob-bar .ob-cta{min-width:104px;font-size:12px}
+ .ob-header .ob-bar{padding-inline:8px;gap:5px}
+}
 </style>
 <!-- /ob:chrome-css -->
 </head>
@@ -131,6 +169,7 @@ body.ob-type .ob-lead{font-size:clamp(17px,1.55vw,21px);line-height:1.5}
 <!-- ob:slot-lead --><!-- /ob:slot-lead -->
 <a class="ob-brand" href="/" aria-label="Orebit GeoAtlas"><img src="/orebit-logo.png" width="28" height="28" alt=""><span class="ob-wordmark">Orebit</span><span class="ob-product">GeoAtlas</span></a>
 <div class="ob-drawer">
+<a class="ob-home" href="https://orebit.id/"><span data-ob-l="en">Orebit Home</span><span data-ob-l="id">Beranda Orebit</span><span aria-hidden="true">→</span></a>
 <nav class="ob-nav" aria-label="Orebit">
 <a href="https://atlas.orebit.id/" aria-current="page">GeoAtlas</a>
 <a href="https://geosuite.orebit.id/">GeoSuite</a>
@@ -149,7 +188,7 @@ body.ob-type .ob-lead{font-size:clamp(17px,1.55vw,21px);line-height:1.5}
 
   <main>
     <section class="terrain">
-      <div class="wrap terrain-grid">
+      <div class="field-opening">
         <div class="terrain-copy">
           <p class="kicker" data-en="GeoAtlas · Desktop GIS &amp; Field · AGPL-3.0">GeoAtlas · GIS Desktop &amp; Lapangan · AGPL-3.0</p>
           <h1><span data-en="Indonesia’s geology map,">Peta geologi Indonesia,</span> <em data-en="from desktop GIS to the field.">dari meja kerja ke lapangan.</em></h1>
