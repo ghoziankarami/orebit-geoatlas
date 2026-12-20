@@ -162,9 +162,19 @@ class TestBrowserUIUX(unittest.TestCase):
             page.goto(self.app_url, wait_until="domcontentloaded")
             page.wait_for_selector("#regionBar .region-chip")
 
-            # 1. Verify 9 region chips (Nasional + 8 regions)
+            # 1. Verify 9 region chips (Nasional + 8 regions) are all visible & unclipped inside #panel on desktop
             chips = page.locator("#regionBar .region-chip")
             self.assertEqual(chips.count(), 9)
+            panel_box_init = page.locator("#panel").bounding_box()
+            assert panel_box_init
+            for i in range(9):
+                cb = chips.nth(i).bounding_box()
+                assert cb
+                self.assertLessEqual(
+                    cb["x"] + cb["width"],
+                    panel_box_init["x"] + panel_box_init["width"] + 1,
+                    f"Region chip {i} clipped on desktop: {cb} vs {panel_box_init}",
+                )
             chips.filter(has_text="Papua").click()
             self.assertEqual(chips.filter(has_text="Papua").get_attribute("aria-pressed"), "true")
 
@@ -261,6 +271,17 @@ class TestBrowserUIUX(unittest.TestCase):
             )
             page.keyboard.press("Escape")
             page.locator("#planView").click()
+
+            # 6b. Verify ESDM overlays (WIUP) toggle cleanly via Layers popover and update badge/attribution
+            page.locator("#toolsSummary").click()
+            wiup_cb = page.locator('#esdmPopoverList input[data-esdm="wiup"]')
+            wiup_cb.wait_for(state="visible")
+            wiup_cb.check()
+            self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "1")
+            self.assertTrue(page.locator("#esdmAttribution").is_visible())
+            page.locator("#esdmPopoverClear").click()
+            self.assertTrue(page.locator("#overlayBadge").is_hidden())
+            page.keyboard.press("Escape")
 
             # 7. Verify Live UTM Coordinate bar & Language toggle ID <-> EN
             self.assertIn("mE", page.locator("#coordBar").inner_text())
@@ -755,7 +776,7 @@ class TestBrowserUIUX(unittest.TestCase):
                 if not page.locator("#langBtn").is_visible():
                     page.locator(".ob-burger").click()
                 page.locator("#langBtn").click()
-                self.assertIn("in your pocket", page.locator("h1").inner_text())
+                self.assertIn("from desktop GIS to the field", page.locator("h1").inner_text())
                 self.assertEqual(errors, [], f"landing pageerrors: {errors}")
                 page.context.close()
             # Old shared links and the installed app icon land on the map, keeping the view

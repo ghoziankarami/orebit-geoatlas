@@ -122,6 +122,23 @@
         <p class="opacity-hint" id="opacityHint"></p>
       </section>
 
+      <section class="block esdm-block" id="esdmBlock">
+        <div class="control-heading">
+          <h2 id="t-esdmTitle"></h2>
+          <button type="button" class="link-btn" id="esdmClearBtn" hidden></button>
+        </div>
+        <p class="opacity-hint" id="t-esdmHint"></p>
+        <div class="esdm-list" id="esdmSidebarList"></div>
+        <div class="esdm-op-row">
+          <label for="esdmOpacity" id="t-esdmOpacity"></label>
+          <output id="esdmOpacityValue" for="esdmOpacity">78%</output>
+        </div>
+        <input type="range" id="esdmOpacity" min="15" max="100" step="5" value="78" aria-labelledby="t-esdmOpacity" />
+        <p class="esdm-disclaimer">
+          <span id="t-esdmDisclaimer"></span> · <a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">MODI ↗</a>
+        </p>
+      </section>
+
       <section class="block shp-block" id="shpBlock">
         <h2 id="t-shpTitle"></h2>
         <p class="opacity-hint" id="t-shpHint"></p>
@@ -300,7 +317,7 @@
       </button>
     </div>
     <button type="button" id="navBack" class="ctrl solo nav-back" disabled>
-      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4 L5 9 L11 14 M5 9 H15" /></svg>
+      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 5 L3 9 L7 13 M4 9 H11.5 A3.5 3.5 0 0 1 11.5 16 H9" /></svg>
     </button>
     <button type="button" id="compassNorthBtn" class="ctrl solo compass-north" title="Northing Up">
       <span class="compass-arrow" id="compassArrow" aria-hidden="true">▲</span><span class="compass-n">N</span>
@@ -308,11 +325,13 @@
     <button type="button" id="locateBtn" class="ctrl solo fab">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="5" /><path d="M9 1 V4 M9 14 V17 M1 9 H4 M14 9 H17" /></svg>
     </button>
-    <button type="button" id="wpBtn" class="ctrl solo fab wp-toggle" aria-pressed="false">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16.5 C9 16.5 3.5 11 3.5 7.2 A5.5 5.5 0 0 1 14.5 7.2 C14.5 11 9 16.5 9 16.5 Z" /><path d="M9 4.6 V9.6 M6.5 7.1 H11.5" /></svg>
+    <button type="button" id="wpBtn" class="ctrl solo fab wp-toggle tool-pill" aria-pressed="false">
+      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16.5 C9 16.5 3.5 11 3.5 7.2 A5.5 5.5 0 0 1 14.5 7.2 C14.5 11 9 16.5 9 16.5 Z" /><path d="M9 4.6 V9.6 M6.5 7.1 H11.5" /></svg>
+      <span class="tool-lbl" id="toolPinLabel">Pin</span>
     </button>
-    <button type="button" id="transectBtn" class="ctrl solo fab transect-toggle" aria-pressed="false">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 14 L7 6 L12 11 L16 4" /><circle cx="2" cy="14" r="1.5" /><circle cx="16" cy="4" r="1.5" /></svg>
+    <button type="button" id="transectBtn" class="ctrl solo fab transect-toggle tool-pill" aria-pressed="false">
+      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 14 L7 6 L12 11 L16 4" /><circle cx="2" cy="14" r="1.5" /><circle cx="16" cy="4" r="1.5" /></svg>
+      <span class="tool-lbl" id="toolSectionLabel">Penampang</span>
     </button>
     <div class="view-group" role="group" aria-label="Tampilan peta">
       <button type="button" id="planView" aria-pressed="true">2D</button>
@@ -327,7 +346,9 @@
     </div>
     <details class="tools-menu" id="toolsMenu">
       <summary id="toolsSummary" aria-label="Map layers and export">
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 L18 6.8 L10 11.1 L2 6.8 Z" /><path d="M2 10.4 L10 14.7 L18 10.4" /><path d="M2 13.9 L10 18.2 L18 13.9" /></svg>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 L18 6.8 L10 11.1 L2 6.8 Z" /><path d="M2 10.4 L10 14.7 L18 10.4" /><path d="M2 13.9 L10 18.2 L18 13.9" /></svg>
+        <span class="tool-lbl" id="toolLayersLabel">Peta &amp; Overlay</span>
+        <span class="overlay-badge" id="overlayBadge" hidden>0</span>
       </summary>
       <div class="tools-popover">
         <p class="popover-label" id="t-basemapTitle"></p>
@@ -338,6 +359,13 @@
           <button type="button" data-base="satellite" id="t-baseSat" aria-pressed="false"></button>
         </div>
         <button type="button" id="topographyToggle" class="ctrl topo-toggle" aria-pressed="false"></button>
+        <div class="popover-sep"></div>
+        <div class="popover-row">
+          <p class="popover-label" id="t-esdmPopoverTitle"></p>
+          <button type="button" class="link-btn" id="esdmPopoverClear" hidden></button>
+        </div>
+        <div class="esdm-list esdm-list-compact" id="esdmPopoverList"></div>
+        <div class="popover-sep"></div>
         <div class="export-group" role="group" aria-label="Export peta">
           <button type="button" id="exportPNG" class="export-btn">PNG</button>
           <button type="button" id="exportPDF" class="export-btn">PDF</button>
@@ -364,6 +392,7 @@
       · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>
       <span id="satAttribution" hidden> · Imagery © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics</span>
       <span id="terrainAttribution" hidden> · <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Terrain © Mapterhorn</a></span>
+      <span id="esdmAttribution" hidden> · <a href="https://geoportal.esdm.go.id/" target="_blank" rel="noopener">Overlay © Geoportal ESDM</a></span>
     </p>
   </div>
 
