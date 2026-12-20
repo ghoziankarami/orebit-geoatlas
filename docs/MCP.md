@@ -22,7 +22,7 @@ Check that it works: run `claude mcp list` and look for `orebit-geoatlas` as con
 
 A good answer says UTM 48S (EPSG:32748), Bangka Belitung region, with candidate units such as Formasi Ranggam and granite. Candidates are a screening list; confirm the unit on the map sheet.
 
-Code is AAGPL-3.0-only. The bundled geological tables derive from third-party sources and keep their own terms: attribute the source, do not sell the data. See `THIRD_PARTY_NOTICES.md`. This is not an official geological map and not a Mineral Resource or Reserve statement.
+Code is AGPL-3.0-only. The bundled geological tables derive from third-party sources and keep their own terms: attribute the source, do not sell the data. See `THIRD_PARTY_NOTICES.md`. This is not an official geological map and not a Mineral Resource or Reserve statement.
 
 ## Try the Lamonto example
 
