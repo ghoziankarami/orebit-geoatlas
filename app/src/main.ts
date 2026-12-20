@@ -32,6 +32,7 @@ import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, KIND_COLOR, kin
 import { createFieldPackage } from "./field_package";
 import { loadSession, restoreHashIfEmpty, saveSession } from "./session";
 import { createShpImportController } from "./shp_import";
+import { createEsdmOverlays, queryWiupAtPoint, renderWiupCardsHtml } from "./esdm_overlays";
 import { initGeoAtlasCommands } from "./commands";
 import { initGeoAtlasChat, type GeoAtlasChatApi } from "./chat_panel";
 
@@ -336,6 +337,7 @@ function setupGeologyOnMap() {
   setLinesVisible(map, state.lines);
   transect.refresh();
   shpImport.refresh();
+  esdmOverlays.refresh();
   syncOrientationControls();
   $("opacityValue").textContent = state.geologyOpacity + "%";
   // Label tempat satelit tetap di atas geologi agar terbaca di lapangan.
@@ -930,6 +932,17 @@ function applyText() {
   updatePanelToggleLabel();
   $("opacityLabel").textContent = t("opacity");
   $("opacityHint").textContent = t("opacityHint");
+  $("toolPinLabel").textContent = t("toolPin");
+  $("toolSectionLabel").textContent = t("toolSection");
+  $("toolLayersLabel").textContent = t("toolLayers");
+  $("t-esdmTitle").textContent = t("esdmTitle");
+  $("t-esdmHint").textContent = t("esdmHint");
+  $("t-esdmPopoverTitle").textContent = t("esdmPopoverTitle");
+  $("t-esdmOpacity").textContent = t("esdmOpacity");
+  $("t-esdmDisclaimer").textContent = t("esdmDisclaimer");
+  $("esdmClearBtn").textContent = t("esdmClear");
+  $("esdmPopoverClear").textContent = t("esdmClear");
+  syncEsdmUi();
   renderRegionBar();
   renderEraBar();
   syncLegend();
@@ -1370,6 +1383,69 @@ const fieldPkg = createFieldPackage({
 // ---------- Impor SHP / GeoJSON (Cek Lokasi) ----------
 const shpImport = createShpImportController(map, pushViewHistory, toast, getLoadedNationalUnits);
 
+// ---------- Overlay Live Geoportal ESDM (WIUP, Hutan, Mineral, Bahaya) ----------
+let wiupAbort: AbortController | null = null;
+function syncEsdmUi() {
+  const sidebarList = document.getElementById("esdmSidebarList");
+  const popList = document.getElementById("esdmPopoverList");
+  const targets = [sidebarList, popList].filter((el): el is HTMLElement => Boolean(el));
+  esdmOverlays.renderCheckboxes(targets);
+  const count = esdmOverlays.count();
+  const badge = document.getElementById("overlayBadge");
+  if (badge) {
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+  const attr = document.getElementById("esdmAttribution");
+  if (attr) attr.hidden = count === 0;
+  const clear1 = document.getElementById("esdmClearBtn");
+  const clear2 = document.getElementById("esdmPopoverClear");
+  if (clear1) clear1.hidden = count === 0;
+  if (clear2) clear2.hidden = count === 0;
+}
+
+const esdmOverlays = createEsdmOverlays(map, syncEsdmUi);
+$("esdmClearBtn").addEventListener("click", () => esdmOverlays.clearAll());
+$("esdmPopoverClear").addEventListener("click", () => esdmOverlays.clearAll());
+$<HTMLInputElement>("esdmOpacity").addEventListener("input", (ev) => {
+  const pct = Number((ev.target as HTMLInputElement).value);
+  $("esdmOpacityValue").textContent = `${pct}%`;
+  esdmOverlays.setOpacity(pct);
+});
+
+async function appendWiupSectionToDetail(lng: number, lat: number) {
+  if (wiupAbort) wiupAbort.abort();
+  const ctrl = new AbortController();
+  wiupAbort = ctrl;
+  const timer = window.setTimeout(() => ctrl.abort(), 7000);
+  const body = $("detailBody");
+  let box = body.querySelector<HTMLElement>(".wiup-card");
+  if (!box) {
+    box = document.createElement("section");
+    box.className = "wiup-card";
+    body.appendChild(box);
+  }
+  box.innerHTML =
+    `<h3>${t("esdmWiupSection")}</h3>` +
+    `<p class="muted">${t("esdmWiupLoading")}</p>`;
+  try {
+    const hits = await queryWiupAtPoint(lng, lat, ctrl.signal);
+    if (ctrl.signal.aborted) return;
+    box.innerHTML =
+      `<h3>${t("esdmWiupSection")}</h3>` +
+      renderWiupCardsHtml(hits) +
+      `<p class="wiup-foot"><a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">${t("esdmModiLink")}</a></p>`;
+  } catch {
+    if (ctrl.signal.aborted) return;
+    box.innerHTML =
+      `<h3>${t("esdmWiupSection")}</h3>` +
+      `<p class="muted">${t("esdmWiupErr")}</p>` +
+      `<p class="wiup-foot"><a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">${t("esdmModiLink")}</a></p>`;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 // ---------- Tentang & sumber ----------
 const about = $<HTMLDialogElement>("aboutDialog");
 $("aboutBtn").addEventListener("click", () => about.showModal());
@@ -1453,7 +1529,8 @@ map.on("click", (e) => {
   }
   const ql = queryLayers();
   const f = ql.length ? map.queryRenderedFeatures(e.point, { layers: ql })[0] : undefined;
-  if (!f) {
+  const wiupOn = esdmOverlays.isWiupActive();
+  if (!f && !wiupOn) {
     hideDetail();
     highlight(map, null);
     activeFeature = null;
@@ -1461,11 +1538,26 @@ map.on("click", (e) => {
     activeNearbyLines = undefined;
     return;
   }
-  const lineLayers = styleReady(map) ? ["ob-lines", "ms-lines"].filter((id) => map.getLayer(id)) : [];
-  const nearbyLines = lineLayers.length
-    ? map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: lineLayers })
-    : [];
-  selectFeature(f, nearbyLines);
+  if (f) {
+    $("detailActions").hidden = false;
+    const lineLayers = styleReady(map) ? ["ob-lines", "ms-lines"].filter((id) => map.getLayer(id)) : [];
+    const nearbyLines = lineLayers.length
+      ? map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: lineLayers })
+      : [];
+    selectFeature(f, nearbyLines);
+  } else {
+    highlight(map, null);
+    activeFeature = null;
+    activeIndexUnit = null;
+    activeNearbyLines = undefined;
+    $("detailBody").innerHTML = `<p class="detail-kicker">${t("esdmPointTitle")}</p><h2>${e.lngLat.lat.toFixed(4)}°, ${e.lngLat.lng.toFixed(4)}°</h2>`;
+    $("detailActions").hidden = true;
+    $("detail").hidden = false;
+    $("detail").classList.remove("is-minimized");
+  }
+  if (wiupOn) {
+    void appendWiupSectionToDetail(e.lngLat.lng, e.lngLat.lat);
+  }
 });
 
 const coordBar = $<HTMLButtonElement>("coordBar");
