@@ -1500,6 +1500,7 @@ try {
     assert.deepEqual(ids, ["wiup", "wiup_hutan", "wiup_ippkh", "hutan", "mineral", "batubara", "patahan", "gunungapi"]);
     for (const def of esdmMod.ESDM_OVERLAYS) {
       assert.ok(def.legend.length >= 1, `missing legend for ${def.id}`);
+      assert.ok(def.snapshotId && def.snapshotEn, `missing honest snapshot date for ${def.id}`);
       assert.ok(def.verifyUrl.startsWith("https://"), `missing verifyUrl for ${def.id}`);
     }
     const wiupUrl = esdmMod.buildOverlayTileUrl(esdmMod.ESDM_OVERLAYS.find((d) => d.id === "wiup"));

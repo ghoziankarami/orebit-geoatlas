@@ -33,6 +33,8 @@ export interface EsdmOverlayDef {
   tagEn: string;
   sourceNameId: string;
   sourceNameEn: string;
+  snapshotId: string;
+  snapshotEn: string;
   verifyUrl: string;
   verifyLabelId: string;
   verifyLabelEn: string;
@@ -126,16 +128,18 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#d97706",
     nameId: "WIUP Pertambangan",
     nameEn: "Mining Permits (WIUP)",
-    tagId: "ESDM · 4.797 izin · label PT",
-    tagEn: "ESDM · 4,797 permits · PT labels",
-    sourceNameId: "Geoportal ESDM One Map (Ditjen Minerba)",
-    sourceNameEn: "ESDM One Map Geoportal (Minerba)",
+    tagId: "ESDM · snapshot Sep 2025 · label PT",
+    tagEn: "ESDM · Sep 2025 snapshot · PT labels",
+    sourceNameId: "Geoportal ESDM (publik, snapshot Sep 2025 · bukan sync live MODI)",
+    sourceNameEn: "ESDM Geoportal (public, Sep 2025 snapshot · not live MODI sync)",
+    snapshotId: "Sep 2025",
+    snapshotEn: "Sep 2025",
     verifyUrl: "https://modi.esdm.go.id/",
-    verifyLabelId: "Verifikasi resmi di MODI ESDM ↗",
-    verifyLabelEn: "Verify officially on MODI ESDM ↗",
+    verifyLabelId: "Cek status live di MODI ESDM ↗",
+    verifyLabelEn: "Check live status on MODI ESDM ↗",
     dynamicLayers: WIUP_CLEAN_DYNAMIC,
     legend: [
-      { color: "rgba(217,119,6,0.45)", outline: "#92400e", labelId: "Batas WIUP / IUP (perbesar untuk label PT)", labelEn: "WIUP / IUP boundary (zoom in for company labels)" },
+      { color: "rgba(217,119,6,0.45)", outline: "#92400e", labelId: "Batas WIUP / IUP — snapshot Sep 2025 (perbesar untuk label PT)", labelEn: "WIUP / IUP boundary — Sep 2025 snapshot (zoom in for PT labels)" },
     ],
   },
   {
@@ -144,13 +148,15 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#16a34a",
     nameId: "WIUP × Kawasan Hutan",
     nameEn: "WIUP × Forest Status",
-    tagId: "ESDM · Mar 2026 · warna hutan",
-    tagEn: "ESDM · Mar 2026 · forest colors",
-    sourceNameId: "Geoportal ESDM (Overlay WIUP vs Kawasan Hutan, Mar 2026)",
-    sourceNameEn: "ESDM Geoportal (WIUP × Forest Zones, Mar 2026)",
+    tagId: "ESDM · snapshot Mar 2026 · warna hutan",
+    tagEn: "ESDM · Mar 2026 snapshot · forest colors",
+    sourceNameId: "Geoportal ESDM (publik, snapshot Mar 2026 · bukan sync live MODI)",
+    sourceNameEn: "ESDM Geoportal (public, Mar 2026 snapshot · not live MODI sync)",
+    snapshotId: "Mar 2026",
+    snapshotEn: "Mar 2026",
     verifyUrl: "https://modi.esdm.go.id/",
-    verifyLabelId: "Verifikasi resmi di MODI ESDM ↗",
-    verifyLabelEn: "Verify officially on MODI ESDM ↗",
+    verifyLabelId: "Cek status live di MODI ESDM ↗",
+    verifyLabelEn: "Check live status on MODI ESDM ↗",
     legend: FOREST_LEGEND,
   },
   {
@@ -159,16 +165,18 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#7c3aed",
     nameId: "WIUP ber-IPPKH / PPKH",
     nameEn: "WIUP with Forest Permit (PPKH)",
-    tagId: "ESDM/KLHK · 1.122 WIUP ber-PPKH",
-    tagEn: "ESDM/KLHK · 1,122 with PPKH",
-    sourceNameId: "Geoportal ESDM (Join WIUP vs IPPKH/PPKH, khusus ber-PPKH)",
-    sourceNameEn: "ESDM Geoportal (WIUP intersecting PPKH/IPPKH only)",
+    tagId: "ESDM/KLHK · snapshot Sep 2025 · 1.122",
+    tagEn: "ESDM/KLHK · Sep 2025 snapshot · 1,122",
+    sourceNameId: "Geoportal ESDM (publik, Join WIUP×IPPKH snapshot Sep 2025)",
+    sourceNameEn: "ESDM Geoportal (public, WIUP×IPPKH Sep 2025 snapshot)",
+    snapshotId: "Sep 2025",
+    snapshotEn: "Sep 2025",
     verifyUrl: "https://modi.esdm.go.id/",
-    verifyLabelId: "Verifikasi di MODI & SIGAP KLHK ↗",
-    verifyLabelEn: "Verify on MODI & KLHK SIGAP ↗",
+    verifyLabelId: "Cek status live di MODI & SIGAP KLHK ↗",
+    verifyLabelEn: "Check live status on MODI & KLHK SIGAP ↗",
     dynamicLayers: WIUP_IPPKH_ONLY_DYNAMIC,
     legend: [
-      { color: "rgba(124,58,237,0.45)", outline: "#5b21b6", labelId: "WIUP yang beririsan SK IPPKH / PPKH (1.122 izin)", labelEn: "WIUP overlapping an active/recorded PPKH permit (1,122)" },
+      { color: "rgba(124,58,237,0.45)", outline: "#5b21b6", labelId: "WIUP beririsan SK IPPKH / PPKH (1.122 izin · snapshot Sep 2025)", labelEn: "WIUP overlapping PPKH permit (1,122 · Sep 2025 snapshot)" },
     ],
   },
   {
@@ -177,10 +185,12 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#15803d",
     nameId: "Kawasan Hutan",
     nameEn: "Forest Zones (KLHK)",
-    tagId: "KLHK via Geoportal ESDM",
-    tagEn: "KLHK via ESDM Geoportal",
-    sourceNameId: "Kementerian LHK melalui Geoportal ESDM",
-    sourceNameEn: "Ministry of Environment & Forestry via ESDM Geoportal",
+    tagId: "KLHK via ESDM · Okt 2025",
+    tagEn: "KLHK via ESDM · Oct 2025",
+    sourceNameId: "Kementerian LHK via Geoportal ESDM (snapshot Okt 2025)",
+    sourceNameEn: "Ministry of Environment & Forestry via ESDM (Oct 2025 snapshot)",
+    snapshotId: "Okt 2025",
+    snapshotEn: "Oct 2025",
     verifyUrl: "https://sigap.menlhk.go.id/",
     verifyLabelId: "Verifikasi resmi di SIGAP KLHK ↗",
     verifyLabelEn: "Verify officially on KLHK SIGAP ↗",
@@ -192,10 +202,12 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#dc2626",
     nameId: "Potensi Mineral Logam",
     nameEn: "Metal Mineral Resources",
-    tagId: "PSDMBP Badan Geologi",
-    tagEn: "PSDMBP Geological Agency",
-    sourceNameId: "PSDMBP, Badan Geologi (tampilan referensi Geoportal ESDM)",
-    sourceNameEn: "PSDMBP, Geological Agency (live view via ESDM Geoportal)",
+    tagId: "PSDMBP · update Jun 2026",
+    tagEn: "PSDMBP · updated Jun 2026",
+    sourceNameId: "PSDMBP, Badan Geologi (publik Geoportal ESDM · Jun 2026)",
+    sourceNameEn: "PSDMBP, Geological Agency (ESDM Geoportal · Jun 2026)",
+    snapshotId: "Jun 2026",
+    snapshotEn: "Jun 2026",
     verifyUrl: "https://geoportal.esdm.go.id/",
     verifyLabelId: "Lihat resmi di Geoportal ESDM ↗",
     verifyLabelEn: "View officially on ESDM Geoportal ↗",
@@ -209,10 +221,12 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#334155",
     nameId: "Potensi Batubara",
     nameEn: "Coal Resources",
-    tagId: "Badan Geologi / ESDM",
-    tagEn: "Geological Agency / ESDM",
-    sourceNameId: "Badan Geologi / Kementerian ESDM",
-    sourceNameEn: "Geological Agency / Ministry of ESDM",
+    tagId: "Badan Geologi · update Jun 2026",
+    tagEn: "Geological Agency · Jun 2026",
+    sourceNameId: "Badan Geologi / Kementerian ESDM (update Jun 2026)",
+    sourceNameEn: "Geological Agency / Ministry of ESDM (updated Jun 2026)",
+    snapshotId: "Jun 2026",
+    snapshotEn: "Jun 2026",
     verifyUrl: "https://geoportal.esdm.go.id/",
     verifyLabelId: "Lihat resmi di Geoportal ESDM ↗",
     verifyLabelEn: "View officially on ESDM Geoportal ↗",
@@ -226,10 +240,12 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#be123c",
     nameId: "Patahan Aktif",
     nameEn: "Active Faults",
-    tagId: "PSG Badan Geologi · 1:1M",
-    tagEn: "PSG Geological Agency · 1:1M",
-    sourceNameId: "Pusat Survei Geologi (PSG), Badan Geologi",
-    sourceNameEn: "Center for Geological Survey (PSG), Geological Agency",
+    tagId: "PSG · 1:1M · update Apr 2026",
+    tagEn: "PSG · 1:1M · updated Apr 2026",
+    sourceNameId: "Pusat Survei Geologi (PSG), Badan Geologi (1:1M · Apr 2026)",
+    sourceNameEn: "Center for Geological Survey (PSG), Geological Agency (1:1M · Apr 2026)",
+    snapshotId: "Apr 2026",
+    snapshotEn: "Apr 2026",
     verifyUrl: "https://geoportal.esdm.go.id/",
     verifyLabelId: "Lihat resmi di Geoportal ESDM ↗",
     verifyLabelEn: "View officially on ESDM Geoportal ↗",
@@ -245,10 +261,12 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     dot: "#ea580c",
     nameId: "KRB Gunung Api",
     nameEn: "Volcano Hazard Zones",
-    tagId: "PVMBG Badan Geologi",
-    tagEn: "PVMBG Geological Agency",
-    sourceNameId: "PVMBG, Badan Geologi, Kementerian ESDM",
-    sourceNameEn: "PVMBG, Geological Agency, Ministry of ESDM",
+    tagId: "PVMBG · update Mar 2026",
+    tagEn: "PVMBG · updated Mar 2026",
+    sourceNameId: "PVMBG, Badan Geologi (PKSP · update portal Mar 2026)",
+    sourceNameEn: "PVMBG, Geological Agency (PKSP · portal update Mar 2026)",
+    snapshotId: "Mar 2026",
+    snapshotEn: "Mar 2026",
     verifyUrl: "https://magma.esdm.go.id/",
     verifyLabelId: "Pantau resmi di MAGMA PVMBG ↗",
     verifyLabelEn: "Official monitoring on MAGMA PVMBG ↗",
@@ -270,6 +288,7 @@ export interface EsdmOverlayHitItem {
   title: string;
   subtitle?: string;
   badge?: string;
+  warnBadge?: string;
   swatch?: string;
   rows: EsdmDetailRow[];
   note?: string;
@@ -435,6 +454,8 @@ function parseWiupAttributes(
     const areaHa = formatNum(a.luas_sk, "ha");
     if (areaHa) rows.push({ label: isEn ? "SK Area" : "Luas SK", value: areaHa });
     const validUntil = formatEpochDate(a.tgl_akhir);
+    const expiredInSnapshot =
+      typeof a.tgl_akhir === "number" && Number.isFinite(a.tgl_akhir) && a.tgl_akhir > 0 && a.tgl_akhir < Date.now();
     if (validUntil) rows.push({ label: isEn ? "Valid Until" : "Berlaku s/d", value: validUntil });
     if (showForest && forestDesc) {
       rows.push({ label: isEn ? "Forest Zone" : "Status Hutan", value: forestDesc });
@@ -466,6 +487,9 @@ function parseWiupAttributes(
       title: company || wiupCode,
       subtitle: meta || undefined,
       badge: hasPpkh ? "PPKH/IPPKH" : showForest && forestDesc ? forestDesc : undefined,
+      warnBadge: expiredInSnapshot
+        ? isEn ? "SK date passed · check MODI" : "Masa SK lewat · cek MODI"
+        : undefined,
       swatch: showForest && forestDesc ? forestSwatch(forestDesc) : undefined,
       rows,
       kodeWiup: wiupCode || undefined,
@@ -752,6 +776,7 @@ export function renderEsdmResultsHtml(groups: EsdmOverlayHitGroup[]): string {
           ? `<span class="esdm-swatch" style="background:${esc(item.swatch)}" aria-hidden="true"></span>`
           : "";
         const badge = item.badge ? `<span class="esdm-pill">${esc(item.badge)}</span>` : "";
+        const warnBadge = item.warnBadge ? `<span class="esdm-pill esdm-pill-warn">${esc(item.warnBadge)}</span>` : "";
         const rows = item.rows
           .map(
             (r) =>
@@ -764,7 +789,7 @@ export function renderEsdmResultsHtml(groups: EsdmOverlayHitGroup[]): string {
           : "";
         return `<div class="wiup-item">
           <div class="wiup-head">
-            <div class="wiup-title-row">${swatch}<strong>${esc(item.title)}</strong>${badge}</div>
+            <div class="wiup-title-row">${swatch}<strong>${esc(item.title)}</strong>${badge}${warnBadge}</div>
             ${item.subtitle ? `<span>${esc(item.subtitle)}</span>` : ""}
           </div>
           ${rows ? `<div class="wiup-grid">${rows}</div>` : ""}
@@ -1317,6 +1342,7 @@ export function renderWiupDossierHtml(d: WiupDossier): string {
   const isEn = getLang() === "en";
   const item = d.wiupItem;
   const badge = item.badge ? `<span class="esdm-pill">${esc(item.badge)}</span>` : "";
+  const warnBadge = item.warnBadge ? `<span class="esdm-pill esdm-pill-warn">${esc(item.warnBadge)}</span>` : "";
   const rows = item.rows
     .map(
       (r) =>
@@ -1376,7 +1402,7 @@ export function renderWiupDossierHtml(d: WiupDossier): string {
       <div class="wiup-card-top"><h3><span class="esdm-dot" style="background:#d97706" aria-hidden="true"></span>${esc(isEn ? "WIUP Permit Profile" : "Profil Izin WIUP")}</h3></div>
       <div class="wiup-item">
         <div class="wiup-head">
-          <div class="wiup-title-row"><strong>${esc(item.title)}</strong>${badge}</div>
+          <div class="wiup-title-row"><strong>${esc(item.title)}</strong>${badge}${warnBadge}</div>
           ${item.subtitle ? `<span>${esc(item.subtitle)}</span>` : ""}
         </div>
         ${rows ? `<div class="wiup-grid">${rows}</div>` : ""}
@@ -1404,7 +1430,7 @@ export function renderWiupDossierHtml(d: WiupDossier): string {
     </section>
 
     <p class="wiup-foot">
-      ${esc(isEn ? "Live reference from Geoportal ESDM & P3G Geology · Verify officially on" : "Referensi live Geoportal ESDM & Geologi P3G · Verifikasi resmi di")}
+      ${esc(isEn ? "Public Geoportal ESDM snapshots (WIUP Sep 2025, Forest Mar 2026, Resources Jun 2026; not live MODI sync) & P3G Geology · Verify live status on" : "Snapshot publik Geoportal ESDM (WIUP Sep 2025, Hutan Mar 2026, Sumber Daya Jun 2026; bukan sync live MODI) & Geologi P3G · Cek status live di")}
       <a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">MODI ESDM ↗</a> ·
       <a href="https://sigap.menlhk.go.id/" target="_blank" rel="noopener">SIGAP KLHK ↗</a>
     </p>

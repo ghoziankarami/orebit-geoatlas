@@ -440,7 +440,7 @@ function composeExport(): HTMLCanvasElement {
     activeDataLabels.push(`${isEn ? "Geology 1:250k" : "Peta Geologi 1:250k"} (${mode}, ${ageStr}${lithStr}, ${state.geologyOpacity}%)`);
   }
   if (state.lines) activeDataLabels.push(isEn ? "Faults & Folds" : "Struktur Sesar/Lipatan");
-  for (const d of activeEsdmDefs) activeDataLabels.push(isEn ? d.nameEn : d.nameId);
+  for (const d of activeEsdmDefs) activeDataLabels.push(`${isEn ? d.nameEn : d.nameId} (${isEn ? d.snapshotEn : d.snapshotId})`);
   const baseLabel =
     state.basemap === "satellite"
       ? isEn ? "Esri Satellite" : "Satelit Esri"

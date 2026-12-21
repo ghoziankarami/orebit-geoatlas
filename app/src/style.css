@@ -521,6 +521,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
   background: rgba(16, 47, 55, 0.1); color: var(--ink);
 }
+.esdm-pill-warn { background: #fef3c7; color: #92400e; border: 1px solid rgba(180, 83, 9, 0.3); }
 .esdm-item-note { margin: 6px 0 0; font-size: 11.5px; color: var(--ink-soft); line-height: 1.4; }
 .wiup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; font-size: 11.5px; }
 .wiup-grid > div { display: flex; flex-direction: column; min-width: 0; }
