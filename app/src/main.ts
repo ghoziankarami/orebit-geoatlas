@@ -1205,7 +1205,7 @@ function setSnap(snap: SnapPoint) {
   panel.dataset.snap = snap;
   document.documentElement.style.setProperty(
     "--sheet-h",
-    snap === "peek" ? "calc(108px + env(safe-area-inset-bottom, 0px))" : snap === "half" ? "54dvh" : "86dvh",
+    snap === "peek" ? "calc(98px + env(safe-area-inset-bottom, 0px))" : snap === "half" ? "60dvh" : "88dvh",
   );
   panel.classList.toggle("collapsed", snap === "peek");
   $("sheetHandle").setAttribute("aria-expanded", String(snap !== "peek"));

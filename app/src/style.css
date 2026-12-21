@@ -624,38 +624,50 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .panel-toggle { display: none; }
   .panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto;
-    border-radius: 14px 14px 0 0; border-bottom: 0;
-    padding: 12px 14px calc(6px + env(safe-area-inset-bottom, 0px));
-    gap: 6px;
-    transition: height .24s ease, max-height .24s ease;
+    border-radius: 16px 16px 0 0; border-bottom: 0;
+    padding: 8px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    box-shadow: 0 -6px 24px rgba(16, 47, 55, 0.14);
+    transition: height .22s ease, max-height .22s ease;
   }
   .panel[data-snap="peek"] {
-    height: calc(108px + env(safe-area-inset-bottom, 0px));
-    max-height: calc(108px + env(safe-area-inset-bottom, 0px));
+    height: calc(98px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(98px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 5px;
     overflow: hidden;
   }
   .panel[data-snap="peek"]:has(#activeFilterBar:not([hidden])) {
     height: auto;
-    max-height: calc(156px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(144px + env(safe-area-inset-bottom, 0px));
   }
   .panel[data-snap="peek"] .brand,
   .panel[data-snap="peek"] .region-bar,
   .panel[data-snap="peek"] .panel-controls { display: none; }
-  .panel[data-snap="half"] { height: 54vh; height: 54dvh; max-height: 54dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-  .panel[data-snap="full"] { height: 86vh; height: 86dvh; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .panel[data-snap="half"] { height: 60vh; height: 60dvh; max-height: 60dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .panel[data-snap="full"] { height: 88vh; height: 88dvh; max-height: 88dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 
   .sheet-top-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; flex: none;
+    position: sticky; top: -8px; z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 32px; flex: none;
+    background: var(--paper); margin: -8px -14px 0; padding: 10px 14px 6px;
+  }
+  .panel[data-snap="peek"] .sheet-top-bar {
+    position: relative; top: auto; margin: -8px -12px 0; padding: 9px 12px 2px;
+  }
+  .panel:not([data-snap="peek"]) .sheet-top-bar {
+    border-bottom: 1px solid var(--line); padding-bottom: 8px;
   }
   .sheet-handle {
-    display: flex; align-items: center; justify-content: center; flex: 1; height: 36px;
+    display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex: 1; height: 30px;
     border: 0; background: none; padding: 0; cursor: grab; touch-action: none;
+    font: inherit; color: var(--ink); min-width: 0; overflow: hidden;
   }
-  .sheet-handle { justify-content: flex-start; gap: 6px; font: inherit; color: var(--ink); min-width: 0; overflow: hidden; }
-  .sheet-handle span { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 34px; height: 4px; border-radius: 3px; background: #B9CAC6; }
-  .sheet-handle b { font-size: 17px; }
-  .panel:not([data-snap="peek"]) .sheet-handle b, .panel:not([data-snap="peek"]) .sheet-handle img,
-  .sheet-top-bar:has(.install-chip:not([hidden])) b { display: none; }
+  .sheet-handle span { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 32px; height: 3.5px; border-radius: 3px; background: #B9CAC6; }
+  .sheet-handle img { width: 20px; height: 20px; flex: none; }
+  .sheet-handle b { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Di half/full, mode chip disembunyikan karena pemilih penuh [Umur | Litologi] tampil tepat di bawah */
+  .panel:not([data-snap="peek"]) #mobileModeChip { display: none; }
   .sheet-snap-btns { display: none; }
   .sheet-snap-btns button {
     min-height: 28px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
@@ -663,19 +675,23 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   }
   .sheet-snap-btns button[aria-pressed="true"] { background: var(--tin); border-color: var(--tin); color: #fff; }
 
-  .brand { align-items: baseline; }
-  .brand h1 { font-size: 20px; }
+  /* Di mobile (half/full), judul GeoAtlas sudah tampil rapi di sticky top bar — .brand cukup jadi 1 baris status & tombol bahasa */
+  .brand { align-items: center; gap: 8px; padding-top: 2px; }
+  .brand h1 { display: none; }
   .tagline { display: none; }
-  .brand > div { flex: 1 1 auto; min-width: 0; }
-  .brand .sheet-hint { display: block; margin: 0; color: var(--ink-soft); font-size: 12px; max-width: none; }
-  .lang { min-width: 44px; height: 36px; }
-  .search input { height: 44px; font-size: 16px; }
-  .region-chip { min-height: 34px; padding: 4px 12px; font-size: 12px; }
+  .brand > div { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .brand .sheet-hint { display: block; margin: 0; color: var(--ink-soft); font-size: 11.5px; max-width: none; line-height: 1.3; }
+  .brand-credit { margin: 0; font-size: 11px; }
+  .lang { min-width: 38px; height: 32px; font-size: 12px; }
+  .search input { height: 44px; font-size: 15px; border-radius: 12px; background: var(--field); }
+  .search input:focus { background: var(--paper); }
+  .region-bar { flex-wrap: wrap; overflow-x: visible; gap: 5px; padding-bottom: 0; }
+  .region-chip { min-height: 30px; padding: 3px 10px; font-size: 11.5px; }
 
-  /* Pola app peta: kontrol sekunder bertumpuk di kanan atas, zoom via pinch, lokasi & lintasan sebagai FAB di atas sheet. */
+  /* Pola app peta: kontrol sekunder ringkas di kanan atas, zoom via pinch, lokasi & lintasan sebagai FAB di atas sheet. */
   .map-ctrls {
     top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: auto; max-width: none;
-    display: flex; flex-direction: row-reverse; align-items: center; gap: 8px;
+    display: flex; flex-direction: row-reverse; align-items: center; gap: 6px;
     transition: opacity .16s ease, visibility .16s ease;
   }
   .panel[data-snap="full"] ~ .map-ctrls { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -685,34 +701,34 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .tools-menu { order: 1; }
   .view-group { order: 2; }
   .ctrl.solo.compass-north { order: 3; }
-  .tools-menu > summary { width: 48px; height: 48px; border-radius: 14px; }
-  .view-group { flex-direction: row; width: 104px; padding: 3px; border-radius: 14px; gap: 2px; }
-  .view-group button { min-width: 0; height: 40px; padding: 0; }
-  .ctrl.solo { width: 48px; height: 48px; border-radius: 14px; }
+  .tools-menu > summary { width: 42px; height: 42px; border-radius: 12px; }
+  .view-group { flex-direction: row; width: 92px; padding: 3px; border-radius: 12px; gap: 2px; }
+  .view-group button { min-width: 0; height: 34px; padding: 0; font-size: 12px; }
+  .ctrl.solo { width: 42px; height: 42px; border-radius: 12px; }
   .map-ctrls.is-3d .rotation-group, .rotation-group { display: none; }
-  .ctrl.solo.fab { position: fixed; right: 12px; z-index: 2; width: 52px; height: 52px; border-radius: 16px; box-shadow: 0 6px 18px rgba(21,39,48,.24); }
-  #locateBtn.fab { bottom: calc(var(--sheet-h, 112px) + 12px); }
-  #transectBtn.fab { bottom: calc(var(--sheet-h, 112px) + 74px); }
-  #wpBtn.fab { bottom: calc(var(--sheet-h, 112px) + 136px); }
-  #wpBtn.fab[aria-pressed="true"] { background: #FFF4EC; border-color: #E8590C; color: #E8590C; box-shadow: 0 0 0 2px #E8590C, 0 6px 18px rgba(21,39,48,.24); }
-  .ctrl.solo.fab svg { width: 22px; height: 22px; }
+  .ctrl.solo.fab { position: fixed; right: 10px; z-index: 2; width: 48px; height: 48px; border-radius: 14px; box-shadow: 0 5px 14px rgba(21,39,48,.22); }
+  #locateBtn.fab { bottom: calc(var(--sheet-h, 98px) + 10px); }
+  #transectBtn.fab { bottom: calc(var(--sheet-h, 98px) + 66px); }
+  #wpBtn.fab { bottom: calc(var(--sheet-h, 98px) + 122px); }
+  #wpBtn.fab[aria-pressed="true"] { background: #FFF4EC; border-color: #E8590C; color: #E8590C; box-shadow: 0 0 0 2px #E8590C, 0 5px 14px rgba(21,39,48,.22); }
+  .ctrl.solo.fab svg { width: 20px; height: 20px; }
   .draw-bar:not([hidden]) ~ .map-ctrls .fab,
   .detail:not([hidden]):not(.is-minimized) ~ .map-ctrls .fab,
   .transect-panel:not([hidden]):not(.is-minimized) ~ .map-ctrls .fab,
   .ai-chat-panel:not([hidden]):not(.is-minimized) ~ .map-ctrls .fab,
   .panel:not([data-snap="peek"]) ~ .map-ctrls .fab { display: none; }
-  .tools-popover { top: 56px; right: 0; width: min(270px, calc(100vw - 24px)); max-height: calc(100dvh - var(--sheet-h, 112px) - 84px); overflow-y: auto; }
+  .tools-popover { top: 50px; right: 0; width: min(270px, calc(100vw - 24px)); max-height: calc(100dvh - var(--sheet-h, 98px) - 76px); overflow-y: auto; }
   .tool-lbl { display: none !important; }
   .map-ctrls:has(.tools-menu[open]) .fab { visibility: hidden; }
-  .map-foot { right: 76px; left: 10px; bottom: calc(var(--sheet-h, 112px) + 8px); align-items: flex-start; }
-  .foot-top { justify-content: flex-start; }
+  .map-foot { right: 66px; left: 10px; bottom: calc(var(--sheet-h, 98px) + 8px); align-items: flex-start; gap: 4px; }
+  .foot-top { justify-content: flex-start; gap: 5px; }
   .map-foot .attrib { display: none; }
 
   /* Popups sit directly above the bottom sheet (its height is published as --sheet-h) so nothing is clipped. */
   .detail, .transect-panel {
-    left: 8px; right: 8px; top: auto; bottom: calc(var(--sheet-h, 112px) + 10px); width: auto;
-    max-height: calc(100vh - var(--sheet-h, 112px) - 24px); max-height: calc(100dvh - var(--sheet-h, 112px) - 24px);
-    border-radius: 12px; padding: 12px 14px 14px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    left: 8px; right: 8px; top: auto; bottom: calc(var(--sheet-h, 98px) + 8px); width: auto;
+    max-height: calc(100vh - var(--sheet-h, 98px) - 20px); max-height: calc(100dvh - var(--sheet-h, 98px) - 20px);
+    border-radius: 14px; padding: 12px 14px 14px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   }
   .transect-head h2 { font-size: 14.5px; }
   .transect-actions {
@@ -751,13 +767,17 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .draw-actions { width: 100%; }
   .draw-actions .btn { flex: 1; min-height: 44px; }
   .draw-cancel { width: 44px; height: 44px; border: 1px solid var(--line); }
-  .gps-card { max-width: 100%; }
+  .gps-card { max-width: 100%; padding: 3px 9px; border-radius: 999px; gap: 6px; }
   .detail:not([hidden]) ~ .map-foot,
   .ai-chat-panel:not([hidden]) ~ .map-foot { display: none; }
-  .detail.is-minimized, .transect-panel.is-minimized { right: 72px; }
+  .detail.is-minimized, .transect-panel.is-minimized { right: 64px; }
   .foot-top { max-width: 100%; flex-wrap: nowrap; }
-  .coord-bar { min-width: 0; white-space: normal; text-align: left; text-wrap: balance; }
-  .gps-main { font-size: 13px; padding: 6px 0; }
+  .coord-bar {
+    min-width: 0; max-width: calc(100vw - 146px); padding: 3px 7px; font-size: 10px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  }
+  .gps-main { font-size: 11.5px; padding: 3px 0; }
+  .gps-acc { font-size: 10.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .panel { transition: none; } .gps-pulse, .me-dot { animation: none; } }
 
@@ -784,8 +804,10 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .inapp-banner button { min-height: 32px; padding: 0 10px; border: 1px solid rgba(255,255,255,.6); border-radius: 8px; background: transparent; color: #fff; font: inherit; cursor: pointer; white-space: nowrap; }
 @media (max-width: 760px) {
   .install-chip:not([hidden]) {
-    display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
-    background: var(--tin); color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    display: inline-flex; align-items: center; height: 30px; min-height: 30px; padding: 0 10px;
+    border: 1px solid rgba(8, 102, 90, 0.3); border-radius: 999px;
+    background: var(--tin-soft); color: var(--tin-dark); font: inherit; font-size: 11.5px; font-weight: 650;
+    white-space: nowrap; cursor: pointer; flex: none;
   }
 }
 
@@ -1034,13 +1056,16 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 
 @media (max-width: 760px) {
   #aiChatBtn { display: none; }
-  .ai-chat-chip {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 40px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--field); color: var(--ink); font: inherit; font-size: 12px; font-weight: 650;
+  .ai-chat-chip,
+  #aiChatMobileBtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    height: 30px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--field); color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 650;
     white-space: nowrap; cursor: pointer; flex: none;
   }
-  .ai-chat-chip.mode-chip { font-size: 14px; border-radius: 12px; }
+  #aiChatMobileBtn { background: var(--tin); border-color: var(--tin); color: #fff; }
+  #aiChatMobileBtn::before { width: 12px; height: 12px; }
+  .ai-chat-chip.mode-chip { font-size: 11.5px; border-radius: 999px; }
   .ai-chat-chip-btn { min-height: 42px; font-size: 14px; }
   .ai-chat-free-desc, .ai-chat-empty, .ai-chat-label { font-size: 13px; }
   .ai-chat-free-btn { min-height: 42px; font-size: 14px; }
