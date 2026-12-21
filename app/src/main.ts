@@ -389,12 +389,19 @@ function composeExport(): HTMLCanvasElement {
   const scaleRatio = source.width / mapEl.clientWidth;
   const mapWidth = mapEl.clientWidth;
   const mapHeight = mapEl.clientHeight;
-  const legendWidth = 300;
-  const headerHeight = 82;
-  const footerHeight = 114;
+  const legendWidth = 310;
+  const headerHeight = 96;
+  const footerHeight = 122;
   const layoutWidth = mapWidth + legendWidth;
   const legend = $("legend");
-  const items = [...legend.querySelectorAll("li")];
+  const isEn = getLang() === "en";
+  const geoOn = state.geologyOpacity > 0;
+  const items = geoOn ? [...legend.querySelectorAll("li")] : [];
+  const activeEsdmDefs = esdmOverlays
+    .activeIds()
+    .map((id) => ESDM_OVERLAYS.find((d) => d.id === id))
+    .filter((d): d is (typeof ESDM_OVERLAYS)[number] => Boolean(d));
+
   const out = document.createElement("canvas");
   out.width = Math.round(layoutWidth * scaleRatio);
   out.height = Math.round((mapHeight + headerHeight + footerHeight) * scaleRatio);
@@ -403,50 +410,91 @@ function composeExport(): HTMLCanvasElement {
   ctx.scale(scaleRatio, scaleRatio);
   ctx.fillStyle = "#f4f6f4";
   ctx.fillRect(0, 0, layoutWidth, mapHeight + headerHeight + footerHeight);
-  ctx.fillStyle = "#1f3b48";
-  ctx.fillRect(0, 0, layoutWidth, headerHeight);
-  ctx.fillStyle = "#fff";
-  ctx.font = "700 22px Instrument Sans, sans-serif";
-  ctx.fillText("Orebit GeoAtlas", 24, 31);
-  ctx.font = "400 12px Instrument Sans, sans-serif";
-  const c = map.getCenter();
-  const mode = state.mode === "age" ? (getLang() === "id" ? "Umur geologi" : "Geologic age") : getLang() === "id" ? "Litologi" : "Lithology";
-  const ageStr = state.ageMin === 0 && state.ageMax >= CONFIG.ageMaxMa ? "0–600+ Ma" : `${state.ageMin}–${state.ageMax} Ma`;
-  const lithStr = state.lithFilter ? ` · ${state.lithFilter}` : "";
-  const meta = `${mode} · ${ageStr}${lithStr} · ${map.getPitch() > 0 ? "3D" : "2D"} · ${c.lat.toFixed(4)}°, ${c.lng.toFixed(4)}° · z${map.getZoom().toFixed(1)} · ${new Date().toISOString().slice(0, 10)}`;
-  ctx.fillText(meta, 24, 58, layoutWidth - 48);
-  ctx.drawImage(source, 0, headerHeight, mapWidth, mapHeight);
 
-  // Kompas arah utara pada kanvas peta
-  const compX = mapWidth - 34;
-  const compY = headerHeight + 34;
+  // Header blok judul, tanggal, daftar data aktif, koordinat & skala aproksimasi
+  ctx.fillStyle = "#102f37";
+  ctx.fillRect(0, 0, layoutWidth, headerHeight);
+  const now = new Date();
+  const isoDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const niceDate = now.toLocaleDateString(isEn ? "en-GB" : "id-ID", { day: "2-digit", month: "short", year: "numeric" });
+  const c = map.getCenter();
+  const metersPerPx = (156543.03392 * Math.cos((c.lat * Math.PI) / 180)) / 2 ** map.getZoom();
+  const approxScaleDenom = Math.max(1000, Math.round((metersPerPx * 96) / 0.0254 / 1000) * 1000);
+  const approxScaleText = `≈ 1 : ${approxScaleDenom.toLocaleString(isEn ? "en-US" : "id-ID")}`;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 21px Barlow, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("Orebit GeoAtlas", 22, 30);
+  ctx.fillStyle = "#b7e4dc";
+  ctx.font = "600 11.5px Barlow, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(`${isEn ? "Exported" : "Tanggal"}: ${niceDate} (${isoDate})`, layoutWidth - 22, 28);
+  ctx.textAlign = "left";
+
+  const activeDataLabels: string[] = [];
+  if (geoOn) {
+    const mode = state.mode === "age" ? (isEn ? "Geologic Age" : "Umur Geologi") : isEn ? "Lithology" : "Litologi";
+    const ageStr = state.ageMin === 0 && state.ageMax >= CONFIG.ageMaxMa ? "0–600+ Ma" : `${state.ageMin}–${state.ageMax} Ma`;
+    const lithStr = state.lithFilter ? `, ${state.lithFilter}` : "";
+    activeDataLabels.push(`${isEn ? "Geology 1:250k" : "Peta Geologi 1:250k"} (${mode}, ${ageStr}${lithStr}, ${state.geologyOpacity}%)`);
+  }
+  if (state.lines) activeDataLabels.push(isEn ? "Faults & Folds" : "Struktur Sesar/Lipatan");
+  for (const d of activeEsdmDefs) activeDataLabels.push(isEn ? d.nameEn : d.nameId);
+  const baseLabel =
+    state.basemap === "satellite"
+      ? isEn ? "Esri Satellite" : "Satelit Esri"
+      : state.basemap === "dark"
+        ? isEn ? "Dark Basemap" : "Peta Gelap"
+        : state.basemap === "topo"
+          ? isEn ? "Topo + Hillshade" : "Topografi + Relief"
+          : isEn ? "Light Basemap" : "Peta Terang";
+  activeDataLabels.push(baseLabel);
+
+  ctx.fillStyle = "#e6f2f0";
+  ctx.font = "600 11.5px Barlow, sans-serif";
+  ctx.fillText(`${isEn ? "Active data" : "Data aktif"}: ${activeDataLabels.join(" · ")}`, 22, 54, layoutWidth - 44);
+  ctx.fillStyle = "#a9c5c9";
+  ctx.font = "500 11px Barlow, sans-serif";
+  const coordLine = `${formatCoordReadout(c.lat, c.lng, map.getZoom())} · ${map.getPitch() > 0 ? "3D" : "2D"} · ${approxScaleText}`;
+  ctx.fillText(coordLine, 22, 76, layoutWidth - 44);
+
+  // Kanvas peta + bingkai tipis
+  ctx.drawImage(source, 0, headerHeight, mapWidth, mapHeight);
+  ctx.strokeStyle = "#b8c7cb";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, headerHeight + 0.5, mapWidth - 1, mapHeight - 1);
+
+  // Kompas arah utara pada kanvas peta (mengikuti rotasi bearing)
+  const compX = mapWidth - 36;
+  const compY = headerHeight + 36;
   ctx.save();
   ctx.translate(compX, compY);
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.fillStyle = "rgba(255,255,255,0.93)";
   ctx.beginPath();
-  ctx.arc(0, 0, 20, 0, Math.PI * 2);
+  ctx.arc(0, 0, 22, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#1f3b48";
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = "#102f37";
+  ctx.lineWidth = 1.3;
   ctx.stroke();
   ctx.rotate((-map.getBearing() * Math.PI) / 180);
   ctx.fillStyle = "#c93b2b";
   ctx.beginPath();
-  ctx.moveTo(0, -13);
-  ctx.lineTo(5, 3);
-  ctx.lineTo(0, 0);
+  ctx.moveTo(0, -14);
+  ctx.lineTo(5.5, 2);
+  ctx.lineTo(0, -1);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#1f3b48";
+  ctx.fillStyle = "#102f37";
   ctx.beginPath();
-  ctx.moveTo(0, -13);
-  ctx.lineTo(-5, 3);
-  ctx.lineTo(0, 0);
+  ctx.moveTo(0, -14);
+  ctx.lineTo(-5.5, 2);
+  ctx.lineTo(0, -1);
   ctx.closePath();
   ctx.fill();
-  ctx.font = "700 9px Instrument Sans, sans-serif";
+  ctx.font = "700 10px Barlow, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("N", 0, 14);
+  ctx.fillText("N", 0, 15);
   ctx.restore();
 
   // Titik GPS adalah DOM marker (tidak ada di kanvas WebGL): gambar ulang di posisi proyeksinya.
@@ -471,117 +519,170 @@ function composeExport(): HTMLCanvasElement {
     return pt.x >= 0 && pt.y >= 0 && pt.x <= canvasEl.clientWidth && pt.y <= canvasEl.clientHeight;
   });
 
-  // Skala bar grafis (km) terkalibrasi di pojok kiri bawah peta
-  const metersPerPx = (156543.03392 * Math.cos((c.lat * Math.PI) / 180)) / 2 ** map.getZoom();
-  const targetKm = (metersPerPx * 110) / 1000;
-  const niceSteps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+  // Skala bar kartografis (mendukung meter untuk zoom dekat tambang hingga km) + skala angka aproksimasi
+  const targetKm = (metersPerPx * 120) / 1000;
+  const niceSteps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
   const barKm = niceSteps.find((s) => s >= targetKm * 0.6) ?? 100;
-  const barPx = Math.max(36, Math.min(180, (barKm * 1000) / metersPerPx));
+  const barPx = Math.max(48, Math.min(180, (barKm * 1000) / metersPerPx));
+  const barLabel = barKm < 1 ? `${Math.round(barKm * 1000)} m` : `${barKm} km`;
   const barX = 18;
-  const barY = headerHeight + mapHeight - 24;
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  ctx.fillRect(barX - 6, barY - 18, barPx + 24, 26);
-  ctx.strokeStyle = "#1f3b48";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(barX, barY);
-  ctx.lineTo(barX + barPx, barY);
-  ctx.moveTo(barX, barY - 4);
-  ctx.lineTo(barX, barY + 2);
-  ctx.moveTo(barX + barPx, barY - 4);
-  ctx.lineTo(barX + barPx, barY + 2);
-  ctx.stroke();
-  ctx.fillStyle = "#1f3b48";
-  ctx.font = "600 10px Instrument Sans, sans-serif";
+  const barY = headerHeight + mapHeight - 20;
+  const boxW = Math.max(barPx + 24, 148);
+  ctx.fillStyle = "rgba(255,255,255,0.93)";
+  ctx.fillRect(barX - 8, barY - 26, boxW, 36);
+  ctx.strokeStyle = "rgba(16,47,55,0.22)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(barX - 8, barY - 26, boxW, 36);
+  // 2 segmen hitam-putih kartografis
+  const segW = barPx / 2;
+  ctx.fillStyle = "#102f37";
+  ctx.fillRect(barX, barY - 6, segW, 5);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(barX + segW, barY - 6, segW, 5);
+  ctx.strokeStyle = "#102f37";
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(barX, barY - 6, barPx, 5);
+  ctx.fillStyle = "#102f37";
+  ctx.font = "700 10px Barlow, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`${barKm} km`, barX + 4, barY - 6);
+  ctx.fillText("0", barX, barY - 10);
+  ctx.textAlign = "right";
+  ctx.fillText(barLabel, barX + barPx, barY - 10);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#41535c";
+  ctx.font = "600 9px Barlow, sans-serif";
+  ctx.fillText(approxScaleText, barX, barY + 7);
 
+  // Kolom Legenda kanan: Overlay ESDM aktif -> Legenda Geologi (jika ON) -> Waypoints
   const legendX = mapWidth;
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(legendX, headerHeight, legendWidth, mapHeight);
   ctx.strokeStyle = "#d6dde1";
   ctx.beginPath();
   ctx.moveTo(legendX, headerHeight);
   ctx.lineTo(legendX, headerHeight + mapHeight);
   ctx.stroke();
-  const legendTitle = legend.querySelector("h2")?.textContent || (getLang() === "id" ? "Legenda" : "Legend");
-  ctx.fillStyle = "#1f3b48";
-  ctx.font = "700 14px Instrument Sans, sans-serif";
-  ctx.fillText(legendTitle, legendX + 20, headerHeight + 34, legendWidth - 36);
-  let itemY = headerHeight + 65;
-  const wpRows = Math.min(visibleWps.length, 14);
-  const wpBlockH = visibleWps.length ? Math.min(mapHeight * 0.5, 54 + wpRows * 17) : 0;
-  const geoH = mapHeight - wpBlockH;
-  const rowHeight = items.length ? Math.min(27, Math.max(11, (geoH - 86) / items.length)) : 27;
-  const legendBottom = headerHeight + geoH - 8;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(legendX + 8, headerHeight + 48, legendWidth - 16, Math.max(0, geoH - 56));
-  ctx.clip();
-  for (const item of items) {
-    const spans = [...item.querySelectorAll("span")];
-    const chip = spans[0];
-    const label = spans[1]?.textContent?.trim() ?? "";
-    const age = spans[2]?.textContent?.trim() ?? "";
-    const fontSize = Math.max(8.5, Math.min(12, rowHeight * 0.48));
-    ctx.fillStyle = chip ? getComputedStyle(chip).backgroundColor : "#9aa8ad";
-    const chipSize = Math.min(15, Math.max(7, rowHeight - 5));
-    ctx.fillRect(legendX + 22, itemY - chipSize * 0.72, chipSize, chipSize);
-    ctx.fillStyle = "#263942";
-    ctx.font = `500 ${fontSize}px Instrument Sans, sans-serif`;
-    const labelX = legendX + 48;
-    const rightEdge = legendX + legendWidth - 18;
-    const maxLabelWidth = Math.max(24, rightEdge - labelX - (age ? 54 : 0));
-    let fittedLabel = label;
-    while (fittedLabel.length > 3 && ctx.measureText(fittedLabel).width > maxLabelWidth) {
-      fittedLabel = `${fittedLabel.slice(0, -2).trimEnd()}…`;
+
+  let curY = headerHeight + 24;
+  const wpRows = Math.min(visibleWps.length, 10);
+  const wpBlockH = visibleWps.length ? Math.min(mapHeight * 0.36, 46 + wpRows * 16) : 0;
+  const legendLimitY = headerHeight + mapHeight - wpBlockH - 8;
+
+  if (activeEsdmDefs.length) {
+    ctx.fillStyle = "#102f37";
+    ctx.font = "700 13px Barlow, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(isEn ? "Active ESDM Overlays" : "Legenda Overlay ESDM", legendX + 18, curY, legendWidth - 34);
+    curY += 18;
+    for (const def of activeEsdmDefs) {
+      if (curY > legendLimitY - 18) break;
+      ctx.fillStyle = "#0f3a43";
+      ctx.font = "700 11px Barlow, sans-serif";
+      ctx.fillText(isEn ? def.nameEn : def.nameId, legendX + 18, curY, legendWidth - 34);
+      curY += 14;
+      for (const entry of def.legend) {
+        if (curY > legendLimitY - 8) break;
+        ctx.fillStyle = entry.color;
+        ctx.fillRect(legendX + 20, curY - 9, 11, 11);
+        ctx.strokeStyle = entry.outline || "rgba(16,47,55,0.35)";
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(legendX + 20, curY - 9, 11, 11);
+        ctx.fillStyle = "#263942";
+        ctx.font = "500 10.5px Barlow, sans-serif";
+        ctx.fillText(isEn ? entry.labelEn : entry.labelId, legendX + 37, curY, legendWidth - 54);
+        curY += 14;
+      }
+      curY += 5;
     }
-    ctx.fillText(fittedLabel, labelX, itemY, maxLabelWidth);
-    if (age) {
-      ctx.fillStyle = "#64747c";
-      ctx.font = "400 10px Instrument Sans, sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(age, rightEdge, itemY, 50);
-      ctx.textAlign = "left";
+    if (items.length && curY < legendLimitY - 40) {
+      ctx.strokeStyle = "#d6dde1";
+      ctx.beginPath();
+      ctx.moveTo(legendX + 16, curY);
+      ctx.lineTo(legendX + legendWidth - 16, curY);
+      ctx.stroke();
+      curY += 18;
     }
-    itemY += rowHeight;
-    if (itemY > legendBottom) break;
   }
-  ctx.restore();
+
+  if (items.length && curY < legendLimitY - 24) {
+    const rawLegendTitle = legend.querySelector("h2")?.textContent || (isEn ? "Geological Legend" : "Legenda Geologi");
+    const legendTitle = rawLegendTitle.replace(/\s*[–—-]\s*(?:klik untuk filter|click to filter)\s*$/i, "");
+    ctx.fillStyle = "#102f37";
+    ctx.font = "700 13px Barlow, sans-serif";
+    ctx.fillText(legendTitle, legendX + 18, curY, legendWidth - 34);
+    curY += 18;
+    const availH = Math.max(40, legendLimitY - curY);
+    const rowHeight = Math.min(24, Math.max(11, availH / items.length));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(legendX + 8, curY - 12, legendWidth - 16, availH + 12);
+    ctx.clip();
+    for (const item of items) {
+      const spans = [...item.querySelectorAll("span")];
+      const chip = spans[0];
+      const label = spans[1]?.textContent?.trim() ?? "";
+      const age = spans[2]?.textContent?.trim() ?? "";
+      const fontSize = Math.max(8.5, Math.min(11.5, rowHeight * 0.5));
+      ctx.fillStyle = chip ? getComputedStyle(chip).backgroundColor : "#9aa8ad";
+      const chipSize = Math.min(14, Math.max(7, rowHeight - 4));
+      ctx.fillRect(legendX + 20, curY - chipSize * 0.72, chipSize, chipSize);
+      ctx.fillStyle = "#263942";
+      ctx.font = `500 ${fontSize}px Barlow, sans-serif`;
+      const labelX = legendX + 42;
+      const rightEdge = legendX + legendWidth - 16;
+      const maxLabelWidth = Math.max(24, rightEdge - labelX - (age ? 52 : 0));
+      let fittedLabel = label;
+      while (fittedLabel.length > 3 && ctx.measureText(fittedLabel).width > maxLabelWidth) {
+        fittedLabel = `${fittedLabel.slice(0, -2).trimEnd()}…`;
+      }
+      ctx.fillText(fittedLabel, labelX, curY, maxLabelWidth);
+      if (age) {
+        ctx.fillStyle = "#64747c";
+        ctx.font = "400 9.5px Barlow, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(age, rightEdge, curY, 48);
+        ctx.textAlign = "left";
+      }
+      curY += rowHeight;
+      if (curY > legendLimitY) break;
+    }
+    ctx.restore();
+  }
 
   if (visibleWps.length) {
-    const top = headerHeight + geoH;
+    const top = headerHeight + mapHeight - wpBlockH;
     ctx.strokeStyle = "#d6dde1";
     ctx.beginPath();
     ctx.moveTo(legendX + 16, top);
     ctx.lineTo(legendX + legendWidth - 16, top);
     ctx.stroke();
-    ctx.fillStyle = "#1f3b48";
-    ctx.font = "700 13px Instrument Sans, sans-serif";
+    ctx.fillStyle = "#102f37";
+    ctx.font = "700 12.5px Barlow, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(`${t("wpLegend")} (${visibleWps.length})`, legendX + 20, top + 24);
-    let y = top + 46;
+    ctx.fillText(`${t("wpLegend")} (${visibleWps.length})`, legendX + 18, top + 20);
+    let y = top + 38;
     for (const w of visibleWps.slice(0, wpRows)) {
       ctx.save();
-      ctx.translate(legendX + 28, y - 4);
+      ctx.translate(legendX + 26, y - 4);
       if (hasAttitude(w)) ctx.rotate((Number(w.strike) * Math.PI) / 180);
-      drawWpIcon(ctx, kindOf(w), 13, w.structType ?? "bedding", hasAttitude(w) && Number(w.dip) >= 89);
+      drawWpIcon(ctx, kindOf(w), 12, w.structType ?? "bedding", hasAttitude(w) && Number(w.dip) >= 89);
       ctx.restore();
       ctx.fillStyle = hasAttitude(w) ? STRUCT_COLOR[w.structType ?? "bedding"] : KIND_COLOR[kindOf(w)];
-      ctx.font = "700 11px Instrument Sans, sans-serif";
-      ctx.fillText(w.name, legendX + 44, y, 82);
+      ctx.font = "700 10.5px Barlow, sans-serif";
+      ctx.fillText(w.name, legendX + 42, y, 82);
       ctx.fillStyle = "#41535c";
-      ctx.font = "500 10px Instrument Sans, sans-serif";
+      ctx.font = "500 9.5px Barlow, sans-serif";
       const att = attitudeText(w);
-      ctx.fillText(`${w.lat.toFixed(5)}, ${w.lng.toFixed(5)}${att ? ` · ${att}` : ""}`, legendX + 128, y, legendWidth - 146);
-      y += 17;
+      ctx.fillText(`${w.lat.toFixed(5)}, ${w.lng.toFixed(5)}${att ? ` · ${att}` : ""}`, legendX + 126, y, legendWidth - 142);
+      y += 16;
     }
     if (visibleWps.length > wpRows) {
       ctx.fillStyle = "#64747c";
-      ctx.fillText(`+${visibleWps.length - wpRows}…`, legendX + 44, y);
+      ctx.fillText(`+${visibleWps.length - wpRows}…`, legendX + 42, y);
     }
   }
 
+  // Footer sumber data & atribusi resmi + disclaimer legal
   const footerY = headerHeight + mapHeight;
   ctx.fillStyle = "#f4f6f4";
   ctx.fillRect(0, footerY, layoutWidth, footerHeight);
@@ -605,27 +706,55 @@ function composeExport(): HTMLCanvasElement {
     return lines;
   };
   const footerLines: string[] = [];
-  ctx.fillStyle = "#41535c";
-  ctx.font = "500 10px Instrument Sans, sans-serif";
-  footerLines.push(...wrapText("Geologi: Macrostrat (CC BY 4.0) · Katalog Nasional 8 Wilayah: Pusat Survei Geologi, Badan Geologi, ESDM", layoutWidth - 44));
-  const terrainCredit = state.topo || state.view3d ? " · Elevasi: © Mapterhorn" : "";
-  const baseCredit = state.basemap === "satellite" ? "Peta dasar: Imagery © Esri, Maxar, Earthstar Geographics" : "Peta dasar: OpenFreeMap · © OpenMapTiles · © OpenStreetMap";
-  footerLines.push(...wrapText(baseCredit + terrainCredit, layoutWidth - 44));
-  ctx.fillStyle = "#64747c";
-  ctx.font = "400 9px Instrument Sans, sans-serif";
-  footerLines.push(...wrapText("Peta ini bersifat generalisasi dan bukan peta resmi untuk keputusan teknis. Rujuk lembar asli Badan Geologi.", layoutWidth - 44));
+  ctx.fillStyle = "#263942";
+  ctx.font = "600 10px Barlow, sans-serif";
+  if (geoOn) {
+    footerLines.push(
+      ...wrapText(
+        isEn
+          ? "Geology: Systematic Geological Map 1:250,000 © Center for Geological Survey (PSG), Badan Geologi ESDM · Overview: Macrostrat (CC BY 4.0)"
+          : "Geologi: Peta Geologi Bersistem 1:250.000 © Pusat Survei Geologi (PSG), Badan Geologi ESDM · Tinjauan: Macrostrat (CC BY 4.0)",
+        layoutWidth - 44,
+      ),
+    );
+  }
+  if (activeEsdmDefs.length) {
+    const esdmNames = activeEsdmDefs.map((d) => (isEn ? d.nameEn : d.nameId)).join(", ");
+    footerLines.push(
+      ...wrapText(
+        isEn
+          ? `Live Overlays (${esdmNames}): © ESDM One Map Geoportal (geoportal.esdm.go.id · Minerba / KLHK / PSDMBP / PVMBG)`
+          : `Overlay Live (${esdmNames}): © Geoportal ESDM One Map (geoportal.esdm.go.id · Ditjen Minerba / KLHK / PSDMBP / PVMBG)`,
+        layoutWidth - 44,
+      ),
+    );
+  }
+  const terrainCredit = state.topo || state.view3d ? (isEn ? " · Terrain: © Mapterhorn" : " · Elevasi: © Mapterhorn") : "";
+  const baseCredit =
+    state.basemap === "satellite"
+      ? (isEn ? "Basemap: Imagery © Esri, Maxar, Earthstar Geographics" : "Peta dasar: Citra © Esri, Maxar, Earthstar Geographics")
+      : (isEn ? "Basemap: OpenFreeMap · © OpenMapTiles · © OpenStreetMap" : "Peta dasar: OpenFreeMap · © OpenMapTiles · © OpenStreetMap");
+  footerLines.push(...wrapText(`${baseCredit}${terrainCredit} · Generated by Orebit GeoAtlas (atlas.orebit.id)`, layoutWidth - 44));
+  footerLines.push(
+    ...wrapText(
+      isEn
+        ? "Reference compilation only — not an official legal permit or engineering map. Verify permits officially on MODI ESDM (modi.esdm.go.id) & original Geological Agency sheets."
+        : "Peta referensi visual — bukan dokumen hukum perizinan maupun peta resmi rekayasa tapak. Verifikasi izin resmi di MODI ESDM (modi.esdm.go.id) & lembar asli Badan Geologi.",
+      layoutWidth - 44,
+    ),
+  );
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, footerY + 8, layoutWidth, footerHeight - 12);
+  ctx.rect(0, footerY + 6, layoutWidth, footerHeight - 10);
   ctx.clip();
-  let footerTextY = footerY + 24;
+  let footerTextY = footerY + 21;
   for (let i = 0; i < footerLines.length; i++) {
-    if (i > 0 && i === footerLines.length - 1) {
+    if (i === footerLines.length - 1) {
       ctx.fillStyle = "#64747c";
-      ctx.font = "400 9px Instrument Sans, sans-serif";
+      ctx.font = "400 9px Barlow, sans-serif";
     }
     ctx.fillText(footerLines[i], 22, footerTextY, layoutWidth - 44);
-    footerTextY += 15;
+    footerTextY += 14.5;
   }
   ctx.restore();
   return out;

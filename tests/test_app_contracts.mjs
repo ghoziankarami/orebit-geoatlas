@@ -1566,6 +1566,13 @@ try {
       assert.ok(html.includes("Patahan Normal Lembang"));
       assert.ok(html.includes("KRB III"));
 
+      // Test company prefix stripping + mining alias expansion ("PT Adaro", "PT. Antam", "PTBA")
+      assert.deepEqual(esdmMod.buildCompanySearchTerms("PT Adaro"), ["ADARO"]);
+      assert.deepEqual(esdmMod.buildCompanySearchTerms("PT. Aneka Tambang Tbk"), ["ANEKA TAMBANG"]);
+      const antamTerms = esdmMod.buildCompanySearchTerms("PT Antam");
+      assert.ok(antamTerms.includes("ANTAM") && antamTerms.includes("ANEKA TAMBANG"));
+      assert.ok(esdmMod.buildCompanySearchTerms("PTBA").includes("BUKIT ASAM"));
+
       // Test unified ESDM catalog search + full cross-layer WIUP dossier
       const searchHits = await esdmMod.searchEsdmCatalog("ANEKA TAMBANG");
       assert.ok(searchHits.some((h) => h.kind === "wiup" && h.kodeWiup === "3232012062014075"));

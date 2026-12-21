@@ -253,6 +253,7 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
     esdmHits: EsdmSearchResult[],
     places: Place[],
     showEmpty: boolean,
+    esdmLoading = false,
   ) => {
     const key = latestQuery + "|" + nationalHits.map((u) => u.unit_id).join(",") + "|" + viewportHits.map((h) => h.name).join(",");
     const placeGroup = () =>
@@ -268,9 +269,19 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
             ),
           )
         : null;
+    const loadingEl = () => {
+      if (!esdmLoading) return null;
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.dataset.group = "esdm-loading";
+      p.textContent = t("searchEsdmLoading");
+      return p;
+    };
     if (key === shownKey && !box.hidden && (nationalHits.length || viewportHits.length)) {
-      box.querySelectorAll("[data-group=esdm],[data-group=places]").forEach((el) => el.remove());
+      box.querySelectorAll("[data-group=esdm],[data-group=esdm-loading],[data-group=places]").forEach((el) => el.remove());
       for (const eg of buildEsdmGroups(esdmHits)) box.append(eg);
+      const ld = loadingEl();
+      if (ld) box.append(ld);
       const pg = placeGroup();
       if (pg) {
         pg.dataset.group = "places";
@@ -322,6 +333,8 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
     }
 
     for (const eg of buildEsdmGroups(esdmHits)) box.append(eg);
+    const ld = loadingEl();
+    if (ld) box.append(ld);
 
     const pg = placeGroup();
     if (pg) {
@@ -329,7 +342,7 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
       box.append(pg);
     }
 
-    if (!nationalHits.length && !viewportHits.length && !esdmHits.length && !places.length) {
+    if (!nationalHits.length && !viewportHits.length && !esdmHits.length && !places.length && !esdmLoading) {
       if (!showEmpty) {
         box.hidden = true;
         activeIdx = -1;
@@ -355,7 +368,8 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
     if (q !== latestQuery) return;
     const nat = searchNationalIndex(units, q, 6);
     const vp = findViewportFormations(map, q);
-    renderResults(nat, vp, [], [], !includeRemote && !nat.length && !vp.length);
+    const willQueryEsdm = includeRemote && Boolean(hooks.onPickEsdm) && q.length >= 3;
+    renderResults(nat, vp, [], [], !includeRemote && !nat.length && !vp.length, willQueryEsdm);
 
     if (includeRemote) {
       if (remoteAbort) remoteAbort.abort();
@@ -363,21 +377,23 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
       remoteAbort = ctrl;
       let esdmHits: EsdmSearchResult[] = [];
       let places: Place[] = [];
-      let pending = 2;
+      let esdmPending = willQueryEsdm;
+      let pending = willQueryEsdm ? 2 : 1;
       const onPart = () => {
         if (q !== latestQuery || ctrl.signal.aborted) return;
         pending -= 1;
-        renderResults(nat, vp, esdmHits, places, pending <= 0);
+        renderResults(nat, vp, esdmHits, places, pending <= 0, esdmPending);
       };
-      if (hooks.onPickEsdm && q.length >= 3) {
+      if (willQueryEsdm) {
         void searchEsdmCatalog(q, ctrl.signal)
           .then((res) => {
             esdmHits = res;
           })
           .catch(() => {})
-          .finally(onPart);
-      } else {
-        pending -= 1;
+          .finally(() => {
+            esdmPending = false;
+            onPart();
+          });
       }
       void findPlaces(q)
         .then((res) => {

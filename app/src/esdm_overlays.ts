@@ -818,6 +818,40 @@ function escapeSqlLike(q: string): string {
   return q.trim().replace(/'/g, "''").replace(/[%_]/g, " ").toUpperCase();
 }
 
+const COMPANY_ALIASES: Record<string, string[]> = {
+  ANTAM: ["ANEKA TAMBANG"],
+  PTBA: ["BUKIT ASAM"],
+  KPC: ["KALTIM PRIMA COAL"],
+  INCO: ["VALE INDONESIA"],
+  TINS: ["TIMAH"],
+  ITMG: ["INDO TAMBANGRAYA"],
+  AMMN: ["AMMAN MINERAL"],
+  AMMAN: ["AMMAN MINERAL"],
+  MDKA: ["MERDEKA"],
+  NCKL: ["TRIMEGAH BANGUN PERSADA", "HALMAHERA PERSADA"],
+  HARITA: ["TRIMEGAH BANGUN PERSADA", "HALMAHERA PERSADA"],
+  BUMI: ["KALTIM PRIMA COAL", "ARUTMIN"],
+};
+
+/** Bersihkan awalan badan usaha (PT/CV/PD/KUD) dan perluas singkatan populer agar "PT Adaro" / "Antam" cocok dengan nama_usaha ESDM. */
+export function buildCompanySearchTerms(rawQuery: string): string[] {
+  const base = escapeSqlLike(rawQuery).replace(/\s+/g, " ").trim();
+  if (!base) return [];
+  const stripped = base
+    .replace(/^(?:PT|CV|PD|UD|KUD|KOPERASI|PERUMDA|YAYASAN)\.?\s+/i, "")
+    .replace(/\s+(?:TBK|PERSERO)\.?$/i, "")
+    .trim();
+  const terms = new Set<string>();
+  if (stripped.length >= 2) terms.add(stripped);
+  else if (base.length >= 2) terms.add(base);
+  for (const [alias, expansions] of Object.entries(COMPANY_ALIASES)) {
+    if (stripped === alias || base === alias || stripped.split(" ").includes(alias)) {
+      for (const exp of expansions) terms.add(exp);
+    }
+  }
+  return [...terms];
+}
+
 function ringsToBboxAndGeojson(rings: unknown): { bbox?: [number, number, number, number]; fc?: EsdmFocusGeoJson } {
   if (!Array.isArray(rings) || !rings.length) return {};
   let minX = Infinity;
@@ -914,12 +948,24 @@ async function queryBboxFeatures(
 /** Pencarian lintas-layer ESDM (WIUP/PT, Mineral Logam, Batubara, Patahan Aktif, KRB Gunung Api). */
 export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Promise<EsdmSearchResult[]> {
   const q = escapeSqlLike(query);
-  if (q.length < 3) return [];
+  const companyTerms = buildCompanySearchTerms(query);
+  if (q.length < 3 || !companyTerms.length) return [];
   const wiupDef = ESDM_OVERLAYS.find((d) => d.id === "wiup")!;
+  const wiupHutanDef = ESDM_OVERLAYS.find((d) => d.id === "wiup_hutan")!;
   const minDef = ESDM_OVERLAYS.find((d) => d.id === "mineral")!;
   const coalDef = ESDM_OVERLAYS.find((d) => d.id === "batubara")!;
   const faultDef = ESDM_OVERLAYS.find((d) => d.id === "patahan")!;
   const krbDef = ESDM_OVERLAYS.find((d) => d.id === "gunungapi")!;
+
+  const primaryTerm = companyTerms[0];
+  const wiupClauses = companyTerms.map(
+    (term) =>
+      `UPPER(nama_usaha) LIKE '%${term}%' OR UPPER(komoditas) LIKE '%${term}%' OR UPPER(sk_iup) LIKE '%${term}%' OR kode_wiup LIKE '%${term}%' OR UPPER(nama_ppkh) LIKE '%${term}%'`,
+  );
+  const wiupWhere = wiupClauses.join(" OR ");
+  const wiupHutanWhere = companyTerms
+    .map((term) => `UPPER(nama_usaha) LIKE '%${term}%' OR UPPER(sk_iup) LIKE '%${term}%' OR kode_wiup LIKE '%${term}%'`)
+    .join(" OR ");
 
   const safeRun = async <T,>(fn: () => Promise<T>, fallback: T): Promise<T> => {
     try {
@@ -930,13 +976,24 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
     }
   };
 
-  const [wFeats, mFeats, cFeats, pFeats, kFeats] = await Promise.all([
+  const [wFeats, wMarFeats, mFeats, cFeats, pFeats, kFeats] = await Promise.all([
     safeRun(
       () =>
         queryWhereFeatures(
           wiupDef.serviceUrl,
-          `UPPER(nama_usaha) LIKE '%${q}%' OR UPPER(komoditas) LIKE '%${q}%' OR UPPER(sk_iup) LIKE '%${q}%' OR kode_wiup LIKE '%${q}%' OR UPPER(nama_ppkh) LIKE '%${q}%'`,
+          wiupWhere,
           "objectid,badan_usah,nama_usaha,komoditas,kegiatan,jenis_izin,sk_iup,kode_wiup,luas_sk,nama_kab,nama_prov,pejabat,tgl_akhir,join_count,nama_ppkh,no_ppkh,luas_ppkh,jenis_ppkh,status,tgl_berakh",
+          { returnGeometry: false, limit: 10 },
+          signal,
+        ),
+      [],
+    ),
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          wiupHutanDef.serviceUrl,
+          wiupHutanWhere,
+          "badan_usah,nama_usaha,komoditas,kegiatan,jenis_izin,sk_iup,kode_wiup,luas_sk,nama_kab,nama_prov,pejabat,tgl_akhir,deskripsi",
           { returnGeometry: false, limit: 8 },
           signal,
         ),
@@ -946,7 +1003,7 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
       () =>
         queryWhereFeatures(
           minDef.serviceUrl,
-          `UPPER(namobj) LIKE '%${q}%' OR UPPER(lokasilgm) LIKE '%${q}%' OR UPPER(jnskom) LIKE '%${q}%'`,
+          `UPPER(namobj) LIKE '%${primaryTerm}%' OR UPPER(lokasilgm) LIKE '%${primaryTerm}%' OR UPPER(jnskom) LIKE '%${primaryTerm}%'`,
           "objectid,namobj,lokasilgm,jnskom,lbunsur,kellgm,statdiklgm,bjhhip,bjhtrka,bjhtjuk,bjhtkur,bjhtkira,bjhtbkt,remark",
           { returnGeometry: true, limit: 4 },
           signal,
@@ -957,7 +1014,7 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
       () =>
         queryWhereFeatures(
           coalDef.serviceUrl,
-          `UPPER(namobj) LIKE '%${q}%' OR UPPER(klsbb) LIKE '%${q}%'`,
+          `UPPER(namobj) LIKE '%${primaryTerm}%' OR UPPER(klsbb) LIKE '%${primaryTerm}%'`,
           "objectid,namobj,klsbb,statdikbb,idinstansi,totsdbb,totcadbb,remark",
           { returnGeometry: true, limit: 4 },
           signal,
@@ -968,7 +1025,7 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
       () =>
         queryWhereFeatures(
           faultDef.serviceUrl,
-          `UPPER(namobj) LIKE '%${q}%' OR UPPER(lokasi) LIKE '%${q}%'`,
+          `UPPER(namobj) LIKE '%${primaryTerm}%' OR UPPER(lokasi) LIKE '%${primaryTerm}%'`,
           "objectid,namobj,klspthn,pjgpthn,lokasi,geologi,sjrhgempa",
           { returnGeometry: false, limit: 3 },
           signal,
@@ -979,7 +1036,7 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
       () =>
         queryWhereFeatures(
           krbDef.serviceUrl,
-          `UPPER(namobj) LIKE '%${q}%'`,
+          `UPPER(namobj) LIKE '%${primaryTerm}%'`,
           "objectid,namobj,lcode,indga,thterbit,remark",
           { returnGeometry: false, limit: 5 },
           signal,
@@ -990,7 +1047,7 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
 
   const results: EsdmSearchResult[] = [];
   const seenWiup = new Set<string>();
-  for (const f of wFeats) {
+  for (const f of [...wFeats, ...wMarFeats]) {
     const a = f.attributes ?? {};
     const kode = cleanStr(a.kode_wiup);
     const company = [cleanStr(a.badan_usah), cleanStr(a.nama_usaha)].filter(Boolean).join(" ").trim();
@@ -1013,7 +1070,7 @@ export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Pr
       objectId: Number(a.objectid) || undefined,
       attrs: a,
     });
-    if (seenWiup.size >= 6) break;
+    if (seenWiup.size >= 8) break;
   }
 
   const seenMin = new Set<string>();
