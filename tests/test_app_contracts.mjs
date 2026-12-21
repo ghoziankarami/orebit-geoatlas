@@ -1537,13 +1537,17 @@ try {
       } else if (u.includes("Kawasan_Hutan")) {
         body = { results: [{ attributes: { deskripsi: "Kawasan Konservasi", noskkws: "195/Kpts-II/2003", tglskkws: "2003-07-04" } }] };
       } else if (u.includes("Mineral_Logam")) {
-        body = { results: [{ attributes: { namobj: "Besi Laterit Mengandung Sari", jnskom: "Besi Laterit", lbunsur: "Fe", statdiklgm: "Survei Tinjau", bjhhip: "1956562", remark: "Kadar Fe 11-12%" } }] };
+        const rec = { attributes: { objectid: 1, namobj: "Besi Laterit Mengandung Sari", jnskom: "Besi Laterit", lbunsur: "Fe", statdiklgm: "Survei Tinjau", bjhhip: "1956562", remark: "Kadar Fe 11-12%" }, geometry: { x: 105.2, y: -5.3 } };
+        body = { results: [rec], features: [rec] };
       } else if (u.includes("Potensi_Batubara")) {
-        body = { results: [{ attributes: { namobj: "Batubara Reudeup", klsbb: "Kalori Rendah", statdikbb: "Operasi Produksi", totsdbb: "379.745", totcadbb: "153.88" } }] };
+        const rec = { attributes: { objectid: 2, namobj: "Batubara Reudeup", klsbb: "Kalori Rendah", statdikbb: "Operasi Produksi", totsdbb: "379.745", totcadbb: "153.88" }, geometry: { x: 96.4, y: 4.2 } };
+        body = { results: [rec], features: [rec] };
       } else if (u.includes("Patahan_Aktif")) {
-        body = { results: [{ attributes: { namobj: "Patahan Normal Lembang", klspthn: "Aktif", pjgpthn: "29", lokasi: "Bandung Barat" } }] };
+        const rec = { attributes: { objectid: 10, namobj: "Patahan Normal Lembang", klspthn: "Aktif", pjgpthn: "29", lokasi: "Bandung Barat" } };
+        body = { results: [rec], features: [rec] };
       } else if (u.includes("KRB_Gunung_Api")) {
-        body = { results: [{ attributes: { namobj: "SALAK", lcode: "0703", thterbit: "2018", remark: "Aliran piroklastik" } }] };
+        const rec = { attributes: { objectid: 436, namobj: "SALAK", lcode: "0703", thterbit: "2018", remark: "Aliran piroklastik" } };
+        body = { results: [rec], features: [rec] };
       }
       return { ok: true, status: 200, json: async () => body };
     };
@@ -1561,6 +1565,39 @@ try {
       assert.ok(html.includes("Batubara Reudeup"));
       assert.ok(html.includes("Patahan Normal Lembang"));
       assert.ok(html.includes("KRB III"));
+
+      // Test unified ESDM catalog search + full cross-layer WIUP dossier
+      const searchHits = await esdmMod.searchEsdmCatalog("ANEKA TAMBANG");
+      assert.ok(searchHits.some((h) => h.kind === "wiup" && h.kodeWiup === "3232012062014075"));
+      assert.ok(searchHits.some((h) => h.kind === "mineral"));
+      const mockUnits = [{
+        unit_id: "jawa:Qve", symbol: "Qve", formation: "Gunungapi Endut", region: "jawa",
+        lith_class: "volcanic", lith_detail: "Andesit", age_top_ma: 0.01, age_base_ma: 2.58,
+        interval_top: "Pleistosen", interval_base: "Pleistosen", color_hex: "#f7d08a",
+        confidence: "auto", polygons: 2, area_km2: 120, bbox: [106.4, -6.8, 106.7, -6.5],
+      }];
+      // Mock polygon geometry for WIUP dossier query
+      const prevFetch2 = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        const u = String(url);
+        if (u.includes("Join_WIUP_vs_IPPKH")) {
+          return {
+            ok: true, status: 200, json: async () => ({
+              features: [{
+                attributes: { badan_usah: "PT", nama_usaha: "ANEKA TAMBANG TBK", komoditas: "EMAS", kegiatan: "OPERASI PRODUKSI", jenis_izin: "IUP", sk_iup: "171/1/IUP/PMDN/2020", kode_wiup: "3232012062014075", luas_sk: 6047, nama_kab: "BOGOR", nama_prov: "JAWA BARAT", join_count: 1, no_ppkh: "SK.1123/MENLHK/2022", luas_ppkh: 22.38, status: "Aktif" },
+                geometry: { rings: [[[106.5, -6.7], [106.6, -6.7], [106.6, -6.6], [106.5, -6.6], [106.5, -6.7]]] },
+              }],
+            }),
+          };
+        }
+        return prevFetch2(url);
+      };
+      const dossier = await esdmMod.fetchWiupDossier("3232012062014075", mockUnits);
+      assert.equal(dossier.forestZones[0].label, "Hutan Lindung");
+      assert.equal(dossier.geologyUnits[0].formation, "Gunungapi Endut");
+      assert.ok(dossier.polygon && dossier.bbox);
+      const dHtml = esdmMod.renderWiupDossierHtml(dossier);
+      assert.ok(dHtml.includes("PT ANEKA TAMBANG TBK") && dHtml.includes("Hutan Lindung") && dHtml.includes("Gunungapi Endut"));
     } finally {
       globalThis.fetch = prevFetch;
       i18nEsdm.setLang(prevEsdmLang);

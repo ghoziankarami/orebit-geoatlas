@@ -23,7 +23,7 @@ import {
   styleReady,
 } from "./layers";
 import { renderLegend } from "./legend";
-import { getLoadedNationalUnits, initSearch, type NationalUnit } from "./search";
+import { getLoadedNationalUnits, initSearch, loadNationalIndex, type NationalUnit } from "./search";
 import { readState, writeState, type ConfidenceFilter } from "./state";
 import { ERA_PRESETS } from "./timescale";
 import { createTransectController } from "./transect";
@@ -32,7 +32,17 @@ import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, KIND_COLOR, kin
 import { createFieldPackage } from "./field_package";
 import { loadSession, restoreHashIfEmpty, saveSession } from "./session";
 import { createShpImportController } from "./shp_import";
-import { createEsdmOverlays, queryActiveEsdmOverlays, renderEsdmResultsHtml } from "./esdm_overlays";
+import { esc } from "./detail";
+import {
+  createEsdmOverlays,
+  ESDM_OVERLAYS,
+  fetchEsdmFeatureBbox,
+  fetchWiupDossier,
+  queryActiveEsdmOverlays,
+  renderEsdmResultsHtml,
+  renderWiupDossierHtml,
+  type EsdmSearchResult,
+} from "./esdm_overlays";
 import { initGeoAtlasCommands } from "./commands";
 import { initGeoAtlasChat, type GeoAtlasChatApi } from "./chat_panel";
 
@@ -346,12 +356,23 @@ function setupGeologyOnMap() {
   wp.refresh();
 }
 
+let preSatGeologyOpacity: number | null = null;
 document.querySelectorAll<HTMLButtonElement>("#basemapGroup button").forEach((b) => {
   b.addEventListener("click", () => {
     const nextBase = (b.dataset.base as BasemapId) || "light";
     if (nextBase === state.basemap) return;
+    const prevBase = state.basemap;
     state.basemap = nextBase;
     if (nextBase === "topo") state.topo = true;
+    // Saat berpindah ke Satelit dengan opasitas geologi tinggi, turunkan ke 35% agar citra satelit langsung tampak.
+    if (nextBase === "satellite" && state.geologyOpacity > 40) {
+      preSatGeologyOpacity = state.geologyOpacity;
+      setGeologyOpacityValue(35, false);
+      toast(t("satOpacityToast"));
+    } else if (prevBase === "satellite" && nextBase !== "satellite" && preSatGeologyOpacity !== null) {
+      if (state.geologyOpacity === 35) setGeologyOpacityValue(preSatGeologyOpacity, false);
+      preSatGeologyOpacity = null;
+    }
     syncBasemapButtons();
     writeState(state);
     toolsMenu.open = false;
@@ -938,7 +959,13 @@ function applyText() {
   $("t-esdmTitle").textContent = t("esdmTitle");
   $("t-esdmHint").textContent = t("esdmHint");
   $("t-esdmPopoverTitle").textContent = t("esdmPopoverTitle");
+  $("t-geoPopoverTitle").textContent = t("geoPopoverTitle");
+  $("t-geologyToggle").textContent = t("geologyToggle");
+  $("t-geologyTogglePopover").textContent = t("geologyToggle");
+  $("t-linesPopover").textContent = t("lines");
+  $("t-geoOpacityPopover").textContent = t("geoOpacityShort");
   $("t-esdmOpacity").textContent = t("esdmOpacity");
+  $("t-esdmOpacityPopover").textContent = t("esdmOpacity");
   $("t-esdmDisclaimer").textContent = t("esdmDisclaimer");
   $("esdmClearBtn").textContent = t("esdmClear");
   $("esdmPopoverClear").textContent = t("esdmClear");
@@ -1047,14 +1074,50 @@ ageMin.addEventListener("input", onAgeInput);
 ageMax.addEventListener("input", onAgeInput);
 
 const geologyOpacity = $<HTMLInputElement>("geologyOpacity");
-geologyOpacity.value = String(state.geologyOpacity);
-function updateGeologyOpacity() {
-  state.geologyOpacity = Number(geologyOpacity.value);
-  $("opacityValue").textContent = state.geologyOpacity + "%";
-  applyFiltersToMap();
-  writeState(state);
+const geologyOpacityPopover = $<HTMLInputElement>("geologyOpacityPopover");
+const geologyToggle = $<HTMLInputElement>("geologyToggle");
+const geologyTogglePopover = $<HTMLInputElement>("geologyTogglePopover");
+let lastNonZeroGeoOpacity = state.geologyOpacity > 0 ? state.geologyOpacity : 75;
+
+function syncGeologyControls() {
+  const pct = state.geologyOpacity;
+  const visible = pct > 0;
+  geologyOpacity.value = String(pct);
+  geologyOpacityPopover.value = String(pct);
+  $("opacityValue").textContent = `${pct}%`;
+  $("geologyOpacityPopoverValue").textContent = `${pct}%`;
+  geologyToggle.checked = visible;
+  geologyTogglePopover.checked = visible;
 }
-geologyOpacity.addEventListener("input", updateGeologyOpacity);
+
+function setGeologyOpacityValue(pct: number, persist = true) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  if (clamped > 0) lastNonZeroGeoOpacity = clamped;
+  state.geologyOpacity = clamped;
+  if (clamped <= 0) {
+    highlight(map, null);
+    hoverTip.hidden = true;
+  }
+  syncGeologyControls();
+  applyFiltersToMap();
+  if (persist) writeState(state);
+}
+
+syncGeologyControls();
+geologyOpacity.addEventListener("input", () => {
+  preSatGeologyOpacity = null;
+  setGeologyOpacityValue(Number(geologyOpacity.value));
+});
+geologyOpacityPopover.addEventListener("input", () => {
+  preSatGeologyOpacity = null;
+  setGeologyOpacityValue(Number(geologyOpacityPopover.value));
+});
+for (const cb of [geologyToggle, geologyTogglePopover]) {
+  cb.addEventListener("change", () => {
+    preSatGeologyOpacity = null;
+    setGeologyOpacityValue(cb.checked ? lastNonZeroGeoOpacity : 0);
+  });
+}
 
 // ---------- Filter confidence ----------
 function syncConfButtons() {
@@ -1109,12 +1172,20 @@ modeButtons.forEach((b, index) =>
 
 // ---------- Layer struktur ----------
 const linesToggle = $<HTMLInputElement>("linesToggle");
-linesToggle.checked = state.lines;
-linesToggle.addEventListener("change", () => {
-  state.lines = linesToggle.checked;
-  setLinesVisible(map, state.lines);
-  writeState(state);
-});
+const linesTogglePopover = $<HTMLInputElement>("linesTogglePopover");
+function syncLinesToggle() {
+  linesToggle.checked = state.lines;
+  linesTogglePopover.checked = state.lines;
+}
+syncLinesToggle();
+for (const cb of [linesToggle, linesTogglePopover]) {
+  cb.addEventListener("change", () => {
+    state.lines = cb.checked;
+    syncLinesToggle();
+    setLinesVisible(map, state.lines);
+    writeState(state);
+  });
+}
 
 // ---------- Bahasa ----------
 $("langBtn").addEventListener("click", () => {
@@ -1204,6 +1275,7 @@ function selectFeature(f: maplibregl.MapGeoJSONFeature, nearbyLines?: maplibregl
   transect.hide();
   wp.close();
   aiChat?.close(false);
+  esdmOverlays.setFocusPolygon(null);
   setDrawerMinimized("detail", "detailMin", false);
   collapseLeftPanelOnMediumViewport();
   activeFeature = f;
@@ -1225,6 +1297,7 @@ function selectIndexUnit(u: NationalUnit) {
   transect.hide();
   wp.close();
   aiChat?.close(false);
+  esdmOverlays.setFocusPolygon(null);
   setDrawerMinimized("detail", "detailMin", false);
   collapseLeftPanelOnMediumViewport();
   activeFeature = null;
@@ -1238,6 +1311,7 @@ function selectIndexUnit(u: NationalUnit) {
 $("detailClose").addEventListener("click", () => {
   hideDetail();
   highlight(map, null);
+  esdmOverlays.setFocusPolygon(null);
   activeFeature = null;
   activeIndexUnit = null;
   activeNearbyLines = undefined;
@@ -1405,39 +1479,148 @@ function syncEsdmUi() {
   if (attr) attr.hidden = count === 0;
   const clear1 = document.getElementById("esdmClearBtn");
   const clear2 = document.getElementById("esdmPopoverClear");
+  const popOp = document.getElementById("esdmPopoverOpRow");
   if (clear1) clear1.hidden = count === 0;
   if (clear2) clear2.hidden = count === 0;
+  if (popOp) popOp.hidden = count === 0;
 }
 
 const esdmOverlays = createEsdmOverlays(map, syncEsdmUi);
 $("esdmClearBtn").addEventListener("click", () => esdmOverlays.clearAll());
 $("esdmPopoverClear").addEventListener("click", () => esdmOverlays.clearAll());
-$<HTMLInputElement>("esdmOpacity").addEventListener("input", (ev) => {
-  const pct = Number((ev.target as HTMLInputElement).value);
+function syncEsdmOpacity(pct: number) {
+  $<HTMLInputElement>("esdmOpacity").value = String(pct);
+  $<HTMLInputElement>("esdmOpacityPopover").value = String(pct);
   $("esdmOpacityValue").textContent = `${pct}%`;
+  $("esdmOpacityPopoverValue").textContent = `${pct}%`;
   esdmOverlays.setOpacity(pct);
-});
+}
+$<HTMLInputElement>("esdmOpacity").addEventListener("input", (ev) => syncEsdmOpacity(Number((ev.target as HTMLInputElement).value)));
+$<HTMLInputElement>("esdmOpacityPopover").addEventListener("input", (ev) => syncEsdmOpacity(Number((ev.target as HTMLInputElement).value)));
 
-async function prependEsdmResultsToDetail(lng: number, lat: number) {
+function openEsdmDetailShell(loadingHtml: string) {
+  transect.hide();
+  wp.close();
+  aiChat?.close(false);
+  setDrawerMinimized("detail", "detailMin", false);
+  collapseLeftPanelOnMediumViewport();
+  highlight(map, null);
+  activeFeature = null;
+  activeIndexUnit = null;
+  activeNearbyLines = undefined;
+  $("detailActions").hidden = true;
+  $("detailBody").innerHTML = loadingHtml;
+  $("detailBody").scrollTop = 0;
+  $("detail").hidden = false;
+  if (isMobile()) setSnap("peek");
+}
+
+async function openWiupFullDossier(kodeWiup: string, seedAttrs?: Record<string, unknown>, flyTo = true) {
+  if (esdmInspectAbort) esdmInspectAbort.abort();
+  const ctrl = new AbortController();
+  esdmInspectAbort = ctrl;
+  const timer = window.setTimeout(() => ctrl.abort(), 14000);
+  openEsdmDetailShell(
+    `<div class="esdm-results"><section class="wiup-card wiup-card-loading">` +
+      `<h3>${esc(t("esdmWiupSection"))}</h3>` +
+      `<p class="muted">${esc(t("esdmDossierLoading"))}</p>` +
+      `</section></div>`,
+  );
+  try {
+    const units = await loadNationalIndex();
+    const dossier = await fetchWiupDossier(kodeWiup, units, seedAttrs, ctrl.signal);
+    if (ctrl.signal.aborted) return;
+    if (dossier.polygon) esdmOverlays.setFocusPolygon(dossier.polygon);
+    if (flyTo && dossier.bbox) {
+      map.fitBounds(
+        [[dossier.bbox[0], dossier.bbox[1]], [dossier.bbox[2], dossier.bbox[3]]],
+        { maxZoom: 13, padding: isMobile() ? { top: 80, right: 28, bottom: 130, left: 28 } : { top: 60, right: 390, bottom: 60, left: 390 }, duration: 900 },
+      );
+    }
+    const body = $("detailBody");
+    body.innerHTML = renderWiupDossierHtml(dossier);
+    body.scrollTop = 0;
+    body.querySelectorAll<HTMLButtonElement>("button[data-dossier-unit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const u = dossier.geologyUnits.find((x) => x.unit_id === btn.dataset.dossierUnit);
+        if (u) selectIndexUnit(u);
+      });
+    });
+  } catch {
+    if (ctrl.signal.aborted) return;
+    $("detailBody").innerHTML =
+      `<div class="esdm-results"><section class="wiup-card wiup-card-muted">` +
+      `<h3>${esc(t("esdmWiupSection"))}</h3>` +
+      `<p class="muted">${esc(t("esdmWiupErr"))}</p>` +
+      `<p class="wiup-foot"><a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">${esc(t("esdmModiLink"))}</a></p>` +
+      `</section></div>`;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function handlePickEsdmSearch(hit: EsdmSearchResult) {
+  if (hit.kind === "wiup" && hit.kodeWiup) {
+    esdmOverlays.toggle("wiup", true);
+    void openWiupFullDossier(hit.kodeWiup, hit.attrs, true);
+    return;
+  }
+  esdmOverlays.toggle(hit.kind, true);
+  esdmOverlays.setFocusPolygon(null);
+  if (typeof hit.lng === "number" && typeof hit.lat === "number") {
+    map.flyTo({ center: [hit.lng, hit.lat], zoom: 12, duration: 900 });
+  } else if ((hit.kind === "patahan" || hit.kind === "gunungapi") && hit.objectId) {
+    try {
+      const bbox = await fetchEsdmFeatureBbox(hit.kind, hit.objectId);
+      if (bbox) {
+        map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { maxZoom: 12, padding: 80, duration: 900 });
+      }
+    } catch {
+      // Tetap tampilkan detail atribut meski bbox gagal diambil
+    }
+  }
+  const def = ESDM_OVERLAYS.find((d) => d.id === hit.kind)!;
+  const isEn = getLang() === "en";
+  const rows: Array<{ label: string; value: string }> = [];
+  for (const [k, v] of Object.entries(hit.attrs)) {
+    const val = String(v ?? "").trim();
+    if (!val || val === "0" || val === "Null" || val === "-" || ["objectid", "fcode", "lcode", "srs_id", "metadata"].includes(k)) continue;
+    rows.push({ label: k, value: val });
+    if (rows.length >= 8) break;
+  }
+  openEsdmDetailShell(
+    `<div class="esdm-results">${renderEsdmResultsHtml([
+      {
+        overlayId: def.id,
+        overlayName: isEn ? def.nameEn : def.nameId,
+        dot: def.dot,
+        sourceName: isEn ? def.sourceNameEn : def.sourceNameId,
+        verifyUrl: def.verifyUrl,
+        verifyLabel: isEn ? def.verifyLabelEn : def.verifyLabelId,
+        items: [{ title: hit.title, subtitle: hit.meta || undefined, rows }],
+      },
+    ])}</div>`,
+  );
+}
+
+async function inspectTopEsdmThenFallback(
+  lng: number,
+  lat: number,
+  geoFeature: maplibregl.MapGeoJSONFeature | undefined,
+  nearbyLines: maplibregl.MapGeoJSONFeature[] | undefined,
+) {
   if (esdmInspectAbort) esdmInspectAbort.abort();
   const activeIds = esdmOverlays.activeIds();
   if (!activeIds.length) return;
   const ctrl = new AbortController();
   esdmInspectAbort = ctrl;
   const timer = window.setTimeout(() => ctrl.abort(), 11000);
-  const body = $("detailBody");
-  let wrap = body.querySelector<HTMLElement>(".esdm-results");
-  if (!wrap) {
-    wrap = document.createElement("div");
-    wrap.className = "esdm-results";
-    body.prepend(wrap);
-  }
-  wrap.innerHTML =
-    `<section class="wiup-card wiup-card-loading">` +
-    `<h3>${t("esdmInspectTitle")}</h3>` +
-    `<p class="muted">${t("esdmWiupLoading")}</p>` +
-    `</section>`;
-  body.scrollTop = 0;
+  openEsdmDetailShell(
+    `<div class="esdm-results"><section class="wiup-card wiup-card-loading">` +
+      `<h3>${esc(t("esdmInspectTitle"))}</h3>` +
+      `<p class="muted">${esc(t("esdmWiupLoading"))}</p>` +
+      `</section></div>`,
+  );
   const bounds = map.getBounds();
   const canvas = map.getCanvas();
   const view = {
@@ -1451,16 +1634,42 @@ async function prependEsdmResultsToDetail(lng: number, lat: number) {
   try {
     const groups = await queryActiveEsdmOverlays(lng, lat, activeIds, view, ctrl.signal);
     if (ctrl.signal.aborted) return;
-    wrap.innerHTML = renderEsdmResultsHtml(groups);
+    const anyHit = groups.some((g) => g.items.length > 0);
+    if (!anyHit && geoFeature) {
+      // Tidak ada fitur overlay di titik klik -> jatuh bersih ke lapisan geologi di bawahnya.
+      selectFeature(geoFeature, nearbyLines);
+      return;
+    }
+    const body = $("detailBody");
+    let underGeoHtml = "";
+    if (geoFeature) {
+      const p = geoFeature.properties as Record<string, unknown>;
+      const gTitle = String(p.formation || p.strat_name || p.name_orig || p.name || t("unnamed"));
+      underGeoHtml = `<button type="button" class="esdm-under-geo-btn" id="openUnderlyingGeoBtn"><span>${esc(t("esdmUnderGeoPrefix"))}: <b>${esc(gTitle)}</b></span><em>${esc(t("esdmUnderGeoOpen"))}</em></button>`;
+    }
+    body.innerHTML = `<div class="esdm-results">${renderEsdmResultsHtml(groups)}</div>${underGeoHtml}`;
     body.scrollTop = 0;
+    body.querySelectorAll<HTMLButtonElement>("button[data-wiup-dossier]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.wiupDossier;
+        if (code) void openWiupFullDossier(code, undefined, false);
+      });
+    });
+    document.getElementById("openUnderlyingGeoBtn")?.addEventListener("click", () => {
+      if (geoFeature) selectFeature(geoFeature, nearbyLines);
+    });
   } catch {
     if (ctrl.signal.aborted) return;
-    wrap.innerHTML =
-      `<section class="wiup-card wiup-card-muted">` +
-      `<h3>${t("esdmInspectTitle")}</h3>` +
-      `<p class="muted">${t("esdmWiupErr")}</p>` +
-      `<p class="wiup-foot"><a href="https://geoportal.esdm.go.id/" target="_blank" rel="noopener">${t("esdmGeoportalLink")}</a></p>` +
-      `</section>`;
+    if (geoFeature) {
+      selectFeature(geoFeature, nearbyLines);
+      return;
+    }
+    $("detailBody").innerHTML =
+      `<div class="esdm-results"><section class="wiup-card wiup-card-muted">` +
+      `<h3>${esc(t("esdmInspectTitle"))}</h3>` +
+      `<p class="muted">${esc(t("esdmWiupErr"))}</p>` +
+      `<p class="wiup-foot"><a href="https://geoportal.esdm.go.id/" target="_blank" rel="noopener">${esc(t("esdmGeoportalLink"))}</a></p>` +
+      `</section></div>`;
   } finally {
     window.clearTimeout(timer);
   }
@@ -1489,6 +1698,7 @@ document.addEventListener("keydown", (event) => {
   } else if (!$<HTMLElement>("detail").hidden) {
     hideDetail();
     highlight(map, null);
+    esdmOverlays.setFocusPolygon(null);
     activeFeature = null;
     activeIndexUnit = null;
   }
@@ -1523,6 +1733,7 @@ map.on("zoom", () => {
 });
 
 const queryLayers = () => {
+  if (state.geologyOpacity <= 0) return [];
   try {
     return styleReady(map) ? QUERY_LAYERS.filter((id) => Boolean(map.getLayer(id))) : [];
   } catch {
@@ -1549,38 +1760,28 @@ map.on("click", (e) => {
   }
   const ql = queryLayers();
   const f = ql.length ? map.queryRenderedFeatures(e.point, { layers: ql })[0] : undefined;
+  const lineLayers = state.geologyOpacity > 0 && styleReady(map) ? ["ob-lines", "ms-lines"].filter((id) => map.getLayer(id)) : [];
+  const nearbyLines = f && lineLayers.length
+    ? map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: lineLayers })
+    : undefined;
   const esdmOn = esdmOverlays.isAnyActive();
   if (!f && !esdmOn) {
     hideDetail();
     highlight(map, null);
+    esdmOverlays.setFocusPolygon(null);
     activeFeature = null;
     activeIndexUnit = null;
     activeNearbyLines = undefined;
     return;
   }
+  if (esdmOn) {
+    // Prioritas lapisan atas: periksa overlay ESDM dulu tanpa menyorot geologi di bawahnya.
+    void inspectTopEsdmThenFallback(e.lngLat.lng, e.lngLat.lat, f, nearbyLines);
+    return;
+  }
   if (f) {
     $("detailActions").hidden = false;
-    const lineLayers = styleReady(map) ? ["ob-lines", "ms-lines"].filter((id) => map.getLayer(id)) : [];
-    const nearbyLines = lineLayers.length
-      ? map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: lineLayers })
-      : [];
     selectFeature(f, nearbyLines);
-  } else {
-    transect.hide();
-    wp.close();
-    aiChat?.close(false);
-    collapseLeftPanelOnMediumViewport();
-    highlight(map, null);
-    activeFeature = null;
-    activeIndexUnit = null;
-    activeNearbyLines = undefined;
-    $("detailBody").innerHTML = `<p class="detail-kicker">${t("esdmPointTitle")}</p><h2>${e.lngLat.lat.toFixed(4)}°, ${e.lngLat.lng.toFixed(4)}°</h2>`;
-    $("detailActions").hidden = true;
-    $("detail").hidden = false;
-    $("detail").classList.remove("is-minimized");
-  }
-  if (esdmOn) {
-    void prependEsdmResultsToDetail(e.lngLat.lng, e.lngLat.lat);
   }
 });
 
@@ -1655,6 +1856,7 @@ initSearch(map, {
   },
   onPickFeature: (f) => selectFeature(f),
   onPickIndexUnit: (u) => selectIndexUnit(u),
+  onPickEsdm: (hit) => void handlePickEsdmSearch(hit),
 });
 
 // ---------- PWA: pasang ke layar utama + offline ----------

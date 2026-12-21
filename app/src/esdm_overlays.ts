@@ -4,6 +4,7 @@ import type maplibregl from "maplibre-gl";
 import { esc } from "./detail";
 import { getLang, t } from "./i18n";
 import { styleReady } from "./layers";
+import type { NationalUnit } from "./search";
 
 export type EsdmOverlayId =
   | "wiup"
@@ -272,6 +273,41 @@ export interface EsdmOverlayHitItem {
   swatch?: string;
   rows: EsdmDetailRow[];
   note?: string;
+  kodeWiup?: string;
+}
+
+export type EsdmSearchKind = "wiup" | "mineral" | "batubara" | "patahan" | "gunungapi";
+
+export interface EsdmSearchResult {
+  kind: EsdmSearchKind;
+  title: string;
+  meta: string;
+  kodeWiup?: string;
+  objectId?: number;
+  lng?: number;
+  lat?: number;
+  attrs: Record<string, unknown>;
+}
+
+export interface EsdmFocusGeoJson {
+  type: "FeatureCollection";
+  features: Array<{
+    type: "Feature";
+    properties: Record<string, unknown>;
+    geometry: { type: "Polygon"; coordinates: number[][][] };
+  }>;
+}
+
+export interface WiupDossier {
+  wiupItem: EsdmOverlayHitItem;
+  bbox?: [number, number, number, number];
+  polygon?: EsdmFocusGeoJson;
+  forestZones: Array<{ label: string; swatch: string; sk?: string }>;
+  minerals: Array<{ name: string; commodity: string; stage: string; note?: string }>;
+  coals: Array<{ name: string; calorie: string; resources?: string; reserves?: string }>;
+  faults: Array<{ name: string; cls: string; lengthKm?: string }>;
+  volcanoes: Array<{ name: string; level: string; swatch: string }>;
+  geologyUnits: NationalUnit[];
 }
 
 export interface EsdmOverlayHitGroup {
@@ -432,6 +468,7 @@ function parseWiupAttributes(
       badge: hasPpkh ? "PPKH/IPPKH" : showForest && forestDesc ? forestDesc : undefined,
       swatch: showForest && forestDesc ? forestSwatch(forestDesc) : undefined,
       rows,
+      kodeWiup: wiupCode || undefined,
     });
   }
   return out;
@@ -722,6 +759,9 @@ export function renderEsdmResultsHtml(groups: EsdmOverlayHitGroup[]): string {
           )
           .join("");
         const note = item.note ? `<p class="esdm-item-note">${esc(item.note)}</p>` : "";
+        const dossierBtn = item.kodeWiup
+          ? `<button type="button" class="esdm-dossier-btn" data-wiup-dossier="${esc(item.kodeWiup)}">${esc(t("esdmDossierBtn"))}</button>`
+          : "";
         return `<div class="wiup-item">
           <div class="wiup-head">
             <div class="wiup-title-row">${swatch}<strong>${esc(item.title)}</strong>${badge}</div>
@@ -729,6 +769,7 @@ export function renderEsdmResultsHtml(groups: EsdmOverlayHitGroup[]): string {
           </div>
           ${rows ? `<div class="wiup-grid">${rows}</div>` : ""}
           ${note}
+          ${dossierBtn}
         </div>`;
       })
       .join("");
@@ -773,6 +814,546 @@ export function renderEsdmResultsHtml(groups: EsdmOverlayHitGroup[]): string {
   return parts.join("");
 }
 
+function escapeSqlLike(q: string): string {
+  return q.trim().replace(/'/g, "''").replace(/[%_]/g, " ").toUpperCase();
+}
+
+function ringsToBboxAndGeojson(rings: unknown): { bbox?: [number, number, number, number]; fc?: EsdmFocusGeoJson } {
+  if (!Array.isArray(rings) || !rings.length) return {};
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const cleanRings: number[][][] = [];
+  for (const ring of rings) {
+    if (!Array.isArray(ring) || ring.length < 3) continue;
+    const pts: number[][] = [];
+    for (const pt of ring) {
+      if (!Array.isArray(pt) || pt.length < 2) continue;
+      const x = Number(pt[0]);
+      const y = Number(pt[1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+      pts.push([x, y]);
+    }
+    if (pts.length >= 3) cleanRings.push(pts);
+  }
+  if (!cleanRings.length || !Number.isFinite(minX)) return {};
+  return {
+    bbox: [minX, minY, maxX, maxY],
+    fc: {
+      type: "FeatureCollection",
+      features: [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: cleanRings } }],
+    },
+  };
+}
+
+function pathsToBbox(paths: unknown): [number, number, number, number] | undefined {
+  if (!Array.isArray(paths) || !paths.length) return undefined;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const path of paths) {
+    if (!Array.isArray(path)) continue;
+    for (const pt of path) {
+      if (!Array.isArray(pt) || pt.length < 2) continue;
+      const x = Number(pt[0]);
+      const y = Number(pt[1]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+  }
+  return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : undefined;
+}
+
+async function queryWhereFeatures(
+  serviceUrl: string,
+  where: string,
+  outFields: string,
+  opts: { returnGeometry?: boolean; maxAllowableOffset?: number; limit?: number } = {},
+  signal?: AbortSignal,
+): Promise<Array<{ attributes?: Record<string, unknown>; geometry?: Record<string, unknown> }>> {
+  const geom = opts.returnGeometry ? "true" : "false";
+  const mao = opts.maxAllowableOffset ? `&maxAllowableOffset=${opts.maxAllowableOffset}&geometryPrecision=4` : "";
+  const url =
+    `${serviceUrl}/0/query?where=${encodeURIComponent(where)}` +
+    `&outFields=${encodeURIComponent(outFields)}&returnGeometry=${geom}&outSR=4326${mao}` +
+    `&resultRecordCount=${opts.limit ?? 6}&f=json`;
+  const data = await fetchJson(url, signal);
+  return Array.isArray(data.features)
+    ? (data.features as Array<{ attributes?: Record<string, unknown>; geometry?: Record<string, unknown> }>)
+    : [];
+}
+
+async function queryBboxFeatures(
+  serviceUrl: string,
+  bbox: [number, number, number, number],
+  outFields: string,
+  limit: number,
+  signal?: AbortSignal,
+): Promise<Array<Record<string, unknown>>> {
+  const env = `${bbox[0]},${bbox[1]},${bbox[2]},${bbox[3]}`;
+  const url =
+    `${serviceUrl}/0/query?geometry=${encodeURIComponent(env)}` +
+    `&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects` +
+    `&outFields=${encodeURIComponent(outFields)}&returnGeometry=false&resultRecordCount=${limit}&f=json`;
+  const data = await fetchJson(url, signal);
+  const feats = Array.isArray(data.features) ? data.features : [];
+  return feats
+    .map((f) => (f && typeof f === "object" ? ((f as { attributes?: Record<string, unknown> }).attributes ?? {}) : {}))
+    .filter((a) => Object.keys(a).length > 0);
+}
+
+/** Pencarian lintas-layer ESDM (WIUP/PT, Mineral Logam, Batubara, Patahan Aktif, KRB Gunung Api). */
+export async function searchEsdmCatalog(query: string, signal?: AbortSignal): Promise<EsdmSearchResult[]> {
+  const q = escapeSqlLike(query);
+  if (q.length < 3) return [];
+  const wiupDef = ESDM_OVERLAYS.find((d) => d.id === "wiup")!;
+  const minDef = ESDM_OVERLAYS.find((d) => d.id === "mineral")!;
+  const coalDef = ESDM_OVERLAYS.find((d) => d.id === "batubara")!;
+  const faultDef = ESDM_OVERLAYS.find((d) => d.id === "patahan")!;
+  const krbDef = ESDM_OVERLAYS.find((d) => d.id === "gunungapi")!;
+
+  const safeRun = async <T,>(fn: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await fn();
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      return fallback;
+    }
+  };
+
+  const [wFeats, mFeats, cFeats, pFeats, kFeats] = await Promise.all([
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          wiupDef.serviceUrl,
+          `UPPER(nama_usaha) LIKE '%${q}%' OR UPPER(komoditas) LIKE '%${q}%' OR UPPER(sk_iup) LIKE '%${q}%' OR kode_wiup LIKE '%${q}%' OR UPPER(nama_ppkh) LIKE '%${q}%'`,
+          "objectid,badan_usah,nama_usaha,komoditas,kegiatan,jenis_izin,sk_iup,kode_wiup,luas_sk,nama_kab,nama_prov,pejabat,tgl_akhir,join_count,nama_ppkh,no_ppkh,luas_ppkh,jenis_ppkh,status,tgl_berakh",
+          { returnGeometry: false, limit: 8 },
+          signal,
+        ),
+      [],
+    ),
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          minDef.serviceUrl,
+          `UPPER(namobj) LIKE '%${q}%' OR UPPER(lokasilgm) LIKE '%${q}%' OR UPPER(jnskom) LIKE '%${q}%'`,
+          "objectid,namobj,lokasilgm,jnskom,lbunsur,kellgm,statdiklgm,bjhhip,bjhtrka,bjhtjuk,bjhtkur,bjhtkira,bjhtbkt,remark",
+          { returnGeometry: true, limit: 4 },
+          signal,
+        ),
+      [],
+    ),
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          coalDef.serviceUrl,
+          `UPPER(namobj) LIKE '%${q}%' OR UPPER(klsbb) LIKE '%${q}%'`,
+          "objectid,namobj,klsbb,statdikbb,idinstansi,totsdbb,totcadbb,remark",
+          { returnGeometry: true, limit: 4 },
+          signal,
+        ),
+      [],
+    ),
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          faultDef.serviceUrl,
+          `UPPER(namobj) LIKE '%${q}%' OR UPPER(lokasi) LIKE '%${q}%'`,
+          "objectid,namobj,klspthn,pjgpthn,lokasi,geologi,sjrhgempa",
+          { returnGeometry: false, limit: 3 },
+          signal,
+        ),
+      [],
+    ),
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          krbDef.serviceUrl,
+          `UPPER(namobj) LIKE '%${q}%'`,
+          "objectid,namobj,lcode,indga,thterbit,remark",
+          { returnGeometry: false, limit: 5 },
+          signal,
+        ),
+      [],
+    ),
+  ]);
+
+  const results: EsdmSearchResult[] = [];
+  const seenWiup = new Set<string>();
+  for (const f of wFeats) {
+    const a = f.attributes ?? {};
+    const kode = cleanStr(a.kode_wiup);
+    const company = [cleanStr(a.badan_usah), cleanStr(a.nama_usaha)].filter(Boolean).join(" ").trim();
+    if (!company && !kode) continue;
+    const key = kode || `${company}|${cleanStr(a.sk_iup)}`;
+    if (seenWiup.has(key)) continue;
+    seenWiup.add(key);
+    const hasPpkh = Number(a.join_count ?? 0) > 0 || Boolean(cleanStr(a.no_ppkh));
+    const metaParts = [
+      cleanStr(a.komoditas),
+      formatNum(a.luas_sk, "ha", 0),
+      [cleanStr(a.nama_kab), cleanStr(a.nama_prov)].filter(Boolean).join(", "),
+      hasPpkh ? "PPKH/IPPKH" : "",
+    ].filter(Boolean);
+    results.push({
+      kind: "wiup",
+      title: company || kode,
+      meta: metaParts.join(" · "),
+      kodeWiup: kode || undefined,
+      objectId: Number(a.objectid) || undefined,
+      attrs: a,
+    });
+    if (seenWiup.size >= 6) break;
+  }
+
+  const seenMin = new Set<string>();
+  for (const f of mFeats) {
+    const a = f.attributes ?? {};
+    const title = cleanStr(a.namobj) || cleanStr(a.lokasilgm);
+    if (!title || seenMin.has(title)) continue;
+    seenMin.add(title);
+    const x = Number(f.geometry?.x);
+    const y = Number(f.geometry?.y);
+    results.push({
+      kind: "mineral",
+      title,
+      meta: [cleanStr(a.jnskom), cleanStr(a.statdiklgm)].filter(Boolean).join(" · "),
+      objectId: Number(a.objectid) || undefined,
+      lng: Number.isFinite(x) ? x : undefined,
+      lat: Number.isFinite(y) ? y : undefined,
+      attrs: a,
+    });
+  }
+
+  const seenCoal = new Set<string>();
+  for (const f of cFeats) {
+    const a = f.attributes ?? {};
+    const title = cleanStr(a.namobj);
+    if (!title || seenCoal.has(title)) continue;
+    seenCoal.add(title);
+    const x = Number(f.geometry?.x);
+    const y = Number(f.geometry?.y);
+    results.push({
+      kind: "batubara",
+      title,
+      meta: [cleanStr(a.klsbb), formatNum(a.totsdbb, "jt ton")].filter(Boolean).join(" · "),
+      objectId: Number(a.objectid) || undefined,
+      lng: Number.isFinite(x) ? x : undefined,
+      lat: Number.isFinite(y) ? y : undefined,
+      attrs: a,
+    });
+  }
+
+  const seenFault = new Set<string>();
+  for (const f of pFeats) {
+    const a = f.attributes ?? {};
+    const title = cleanStr(a.namobj);
+    if (!title || seenFault.has(title)) continue;
+    seenFault.add(title);
+    results.push({
+      kind: "patahan",
+      title,
+      meta: [cleanStr(a.klspthn), formatNum(a.pjgpthn, "km", 0), cleanStr(a.lokasi)].filter(Boolean).join(" · "),
+      objectId: Number(a.objectid) || undefined,
+      attrs: a,
+    });
+  }
+
+  const seenKrb = new Set<string>();
+  for (const f of kFeats) {
+    const a = f.attributes ?? {};
+    const name = cleanStr(a.namobj);
+    if (!name || seenKrb.has(name)) continue;
+    seenKrb.add(name);
+    const krb = decodeKrbLevel(a);
+    results.push({
+      kind: "gunungapi",
+      title: getLang() === "en" ? `Mt. ${name}` : `G. ${name}`,
+      meta: `KRB Gunung Api · ${krb.label}`,
+      objectId: Number(a.objectid) || undefined,
+      attrs: a,
+    });
+    if (seenKrb.size >= 3) break;
+  }
+
+  return results;
+}
+
+export async function fetchEsdmFeatureBbox(
+  kind: "patahan" | "gunungapi",
+  objectId: number,
+  signal?: AbortSignal,
+): Promise<[number, number, number, number] | undefined> {
+  const def = ESDM_OVERLAYS.find((d) => d.id === kind);
+  if (!def || !Number.isFinite(objectId)) return undefined;
+  const feats = await queryWhereFeatures(
+    def.serviceUrl,
+    `objectid = ${Math.trunc(objectId)}`,
+    "objectid",
+    { returnGeometry: true, maxAllowableOffset: 0.003, limit: 1 },
+    signal,
+  );
+  const g = feats[0]?.geometry;
+  if (!g) return undefined;
+  if (g.rings) return ringsToBboxAndGeojson(g.rings).bbox;
+  if (g.paths) return pathsToBbox(g.paths);
+  return undefined;
+}
+
+function bboxesOverlap(a: [number, number, number, number], b: [number, number, number, number]): boolean {
+  return !(a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1]);
+}
+
+/** Ringkasan lintas-layer lengkap untuk satu WIUP: izin + PPKH + status hutan + mineral + batubara + patahan + KRB + geologi regional. */
+export async function fetchWiupDossier(
+  kodeWiup: string,
+  nationalUnits: readonly NationalUnit[],
+  seedAttrs?: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<WiupDossier> {
+  const isEn = getLang() === "en";
+  const safeCode = escapeSqlLike(kodeWiup);
+  const wiupDef = ESDM_OVERLAYS.find((d) => d.id === "wiup")!;
+  const wiupHutanDef = ESDM_OVERLAYS.find((d) => d.id === "wiup_hutan")!;
+  const minDef = ESDM_OVERLAYS.find((d) => d.id === "mineral")!;
+  const coalDef = ESDM_OVERLAYS.find((d) => d.id === "batubara")!;
+  const faultDef = ESDM_OVERLAYS.find((d) => d.id === "patahan")!;
+  const krbDef = ESDM_OVERLAYS.find((d) => d.id === "gunungapi")!;
+
+  const safeRun = async <T,>(fn: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await fn();
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      return fallback;
+    }
+  };
+
+  // 1. Fetch WIUP polygon + all forest zones intersecting this kode_wiup in parallel
+  const [wiupFeats, forestFeats] = await Promise.all([
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          wiupDef.serviceUrl,
+          `kode_wiup = '${safeCode}'`,
+          "badan_usah,nama_usaha,komoditas,kegiatan,jenis_izin,sk_iup,kode_wiup,luas_sk,nama_kab,nama_prov,pejabat,tgl_akhir,join_count,nama_ppkh,no_ppkh,luas_ppkh,jenis_ppkh,status,tgl_berakh",
+          { returnGeometry: true, maxAllowableOffset: 0.002, limit: 4 },
+          signal,
+        ),
+      [],
+    ),
+    safeRun(
+      () =>
+        queryWhereFeatures(
+          wiupHutanDef.serviceUrl,
+          `kode_wiup = '${safeCode}'`,
+          "deskripsi,noskkws",
+          { returnGeometry: false, limit: 25 },
+          signal,
+        ),
+      [],
+    ),
+  ]);
+
+  const primaryAttrs = wiupFeats[0]?.attributes ?? seedAttrs ?? { kode_wiup: kodeWiup };
+  const parsed = parseWiupAttributes([primaryAttrs], { isEn, requirePpkh: false, showForest: false });
+  const wiupItem: EsdmOverlayHitItem = parsed[0] ?? {
+    title: kodeWiup,
+    rows: [{ label: isEn ? "WIUP Code" : "Kode WIUP", value: kodeWiup, code: true }],
+    kodeWiup,
+  };
+
+  const { bbox, fc } = ringsToBboxAndGeojson(wiupFeats[0]?.geometry?.rings);
+
+  const forestMap = new Map<string, { label: string; swatch: string; sk?: string }>();
+  for (const ff of forestFeats) {
+    const desc = cleanStr(ff.attributes?.deskripsi);
+    if (!desc || forestMap.has(desc)) continue;
+    forestMap.set(desc, { label: desc, swatch: forestSwatch(desc), sk: cleanStr(ff.attributes?.noskkws) || undefined });
+  }
+
+  // 2. If we have bbox, query Mineral, Coal, Faults, KRB (±5 km buffer) and match national geology formations
+  let minerals: WiupDossier["minerals"] = [];
+  let coals: WiupDossier["coals"] = [];
+  let faults: WiupDossier["faults"] = [];
+  let volcanoes: WiupDossier["volcanoes"] = [];
+  let geologyUnits: NationalUnit[] = [];
+
+  if (bbox) {
+    const pad = 0.045;
+    const searchBox: [number, number, number, number] = [bbox[0] - pad, bbox[1] - pad, bbox[2] + pad, bbox[3] + pad];
+    const [mRows, cRows, pRows, kRows] = await Promise.all([
+      safeRun(() => queryBboxFeatures(minDef.serviceUrl, searchBox, "namobj,jnskom,statdiklgm,remark", 8, signal), []),
+      safeRun(() => queryBboxFeatures(coalDef.serviceUrl, searchBox, "namobj,klsbb,totsdbb,totcadbb", 6, signal), []),
+      safeRun(() => queryBboxFeatures(faultDef.serviceUrl, searchBox, "namobj,klspthn,pjgpthn", 6, signal), []),
+      safeRun(() => queryBboxFeatures(krbDef.serviceUrl, searchBox, "namobj,lcode,indga", 8, signal), []),
+    ]);
+
+    const seenM = new Set<string>();
+    minerals = mRows
+      .map((a) => ({
+        name: cleanStr(a.namobj),
+        commodity: cleanStr(a.jnskom),
+        stage: cleanStr(a.statdiklgm),
+        note: cleanStr(a.remark) || undefined,
+      }))
+      .filter((m) => m.name && !seenM.has(m.name) && (seenM.add(m.name), true));
+
+    const seenC = new Set<string>();
+    coals = cRows
+      .map((a) => ({
+        name: cleanStr(a.namobj),
+        calorie: cleanStr(a.klsbb),
+        resources: formatNum(a.totsdbb, isEn ? "Mt" : "jt ton") || undefined,
+        reserves: formatNum(a.totcadbb, isEn ? "Mt" : "jt ton") || undefined,
+      }))
+      .filter((c) => c.name && !seenC.has(c.name) && (seenC.add(c.name), true));
+
+    const seenP = new Set<string>();
+    faults = pRows
+      .map((a) => ({
+        name: cleanStr(a.namobj),
+        cls: cleanStr(a.klspthn),
+        lengthKm: formatNum(a.pjgpthn, "km", 0) || undefined,
+      }))
+      .filter((f) => f.name && !seenP.has(f.name) && (seenP.add(f.name), true));
+
+    const seenV = new Set<string>();
+    volcanoes = kRows
+      .map((a) => {
+        const name = cleanStr(a.namobj);
+        const krb = decodeKrbLevel(a);
+        return { name, level: krb.label, swatch: krb.swatch };
+      })
+      .filter((v) => v.name && !seenV.has(`${v.name}|${v.level}`) && (seenV.add(`${v.name}|${v.level}`), true));
+
+    geologyUnits = nationalUnits
+      .filter((u) => Array.isArray(u.bbox) && u.bbox.length === 4 && bboxesOverlap(bbox, u.bbox))
+      .sort((a, b) => a.area_km2 - b.area_km2)
+      .slice(0, 8);
+  }
+
+  return {
+    wiupItem,
+    bbox,
+    polygon: fc,
+    forestZones: [...forestMap.values()],
+    minerals,
+    coals,
+    faults,
+    volcanoes,
+    geologyUnits,
+  };
+}
+
+export function renderWiupDossierHtml(d: WiupDossier): string {
+  const isEn = getLang() === "en";
+  const item = d.wiupItem;
+  const badge = item.badge ? `<span class="esdm-pill">${esc(item.badge)}</span>` : "";
+  const rows = item.rows
+    .map(
+      (r) =>
+        `<div><span>${esc(r.label)}</span><strong>${r.code ? `<code>${esc(r.value)}</code>` : esc(r.value)}</strong></div>`,
+    )
+    .join("");
+
+  const forestHtml = d.forestZones.length
+    ? `<div class="dossier-chips">${d.forestZones
+        .map(
+          (z) =>
+            `<span class="dossier-chip"><i style="background:${esc(z.swatch)}" aria-hidden="true"></i>${esc(z.label)}</span>`,
+        )
+        .join("")}</div>`
+    : `<p class="muted">${esc(isEn ? "No forest-zone intersection recorded on ESDM layer." : "Tidak tercatat irisan kawasan hutan pada layer ESDM.")}</p>`;
+
+  const resParts: string[] = [];
+  for (const m of d.minerals) {
+    resParts.push(
+      `<li><strong>${esc(m.name)}</strong>${m.commodity ? ` · ${esc(m.commodity)}` : ""}${m.stage ? ` (${esc(m.stage)})` : ""}</li>`,
+    );
+  }
+  for (const c of d.coals) {
+    const qty = [c.resources ? `SD ${c.resources}` : "", c.reserves ? `Cad ${c.reserves}` : ""].filter(Boolean).join(", ");
+    resParts.push(
+      `<li><strong>${esc(c.name)}</strong>${c.calorie ? ` · ${esc(c.calorie)}` : ""}${qty ? ` (${esc(qty)})` : ""}</li>`,
+    );
+  }
+  const resourcesHtml = resParts.length
+    ? `<ul class="dossier-list">${resParts.join("")}</ul>`
+    : `<p class="muted">${esc(isEn ? "No mineral or coal occurrence points within ~5 km of this WIUP." : "Tidak ada titik potensi mineral/batubara dalam radius ±5 km WIUP ini.")}</p>`;
+
+  const hazParts: string[] = [];
+  for (const f of d.faults) {
+    hazParts.push(`<li><strong>${esc(f.name)}</strong>${f.cls ? ` · ${esc(f.cls)}` : ""}${f.lengthKm ? ` (${esc(f.lengthKm)})` : ""}</li>`);
+  }
+  for (const v of d.volcanoes) {
+    hazParts.push(
+      `<li><span class="esdm-swatch" style="background:${esc(v.swatch)}" aria-hidden="true"></span><strong>${esc(isEn ? `Mt. ${v.name}` : `G. ${v.name}`)}</strong> · ${esc(v.level)}</li>`,
+    );
+  }
+  const hazardHtml = hazParts.length
+    ? `<ul class="dossier-list">${hazParts.join("")}</ul>`
+    : `<p class="muted">${esc(isEn ? "No mapped active faults or volcano KRB zones within ~5 km." : "Tidak ada patahan aktif 1:1M atau KRB gunung api dalam radius ±5 km.")}</p>`;
+
+  const geoHtml = d.geologyUnits.length
+    ? `<div class="dossier-geo-list">${d.geologyUnits
+        .map(
+          (u) =>
+            `<button type="button" class="dossier-geo-btn" data-dossier-unit="${esc(u.unit_id)}"><i style="background:${esc(u.color_hex)}" aria-hidden="true"></i><span><b>${esc(u.formation)}</b> <small>${esc(u.symbol)} · ${esc(u.interval_base || "")}</small></span></button>`,
+        )
+        .join("")}</div>`
+    : `<p class="muted">${esc(isEn ? "No regional geology units matched this bounding box." : "Tidak ada formasi geologi regional yang cocok pada area ini.")}</p>`;
+
+  return `<div class="esdm-dossier">
+    <section class="wiup-card" data-overlay="wiup">
+      <div class="wiup-card-top"><h3><span class="esdm-dot" style="background:#d97706" aria-hidden="true"></span>${esc(isEn ? "WIUP Permit Profile" : "Profil Izin WIUP")}</h3></div>
+      <div class="wiup-item">
+        <div class="wiup-head">
+          <div class="wiup-title-row"><strong>${esc(item.title)}</strong>${badge}</div>
+          ${item.subtitle ? `<span>${esc(item.subtitle)}</span>` : ""}
+        </div>
+        ${rows ? `<div class="wiup-grid">${rows}</div>` : ""}
+      </div>
+    </section>
+
+    <section class="dossier-sec">
+      <h4>${esc(isEn ? "Forest Zone Status inside WIUP" : "Status Kawasan Hutan di WIUP ini")}</h4>
+      ${forestHtml}
+    </section>
+
+    <section class="dossier-sec">
+      <h4>${esc(isEn ? "Mineral & Coal Resources (±5 km)" : "Potensi Sumber Daya Mineral & Batubara (±5 km)")}</h4>
+      ${resourcesHtml}
+    </section>
+
+    <section class="dossier-sec">
+      <h4>${esc(isEn ? "Geological Hazards (±5 km)" : "Bahaya Geologi: Patahan Aktif & KRB (±5 km)")}</h4>
+      ${hazardHtml}
+    </section>
+
+    <section class="dossier-sec">
+      <h4>${esc(isEn ? "Regional Geology Formations" : "Geologi Regional (Formasi di Area WIUP)")}</h4>
+      ${geoHtml}
+    </section>
+
+    <p class="wiup-foot">
+      ${esc(isEn ? "Live reference from Geoportal ESDM & P3G Geology · Verify officially on" : "Referensi live Geoportal ESDM & Geologi P3G · Verifikasi resmi di")}
+      <a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">MODI ESDM ↗</a> ·
+      <a href="https://sigap.menlhk.go.id/" target="_blank" rel="noopener">SIGAP KLHK ↗</a>
+    </p>
+  </div>`;
+}
+
 export function renderActiveLegendHtml(activeIds: EsdmOverlayId[]): string {
   const isEn = getLang() === "en";
   const defs = activeIds
@@ -799,6 +1380,39 @@ export function renderActiveLegendHtml(activeIds: EsdmOverlayId[]): string {
 export function createEsdmOverlays(map: maplibregl.Map, onChange: () => void) {
   const active = new Set<EsdmOverlayId>();
   let opacity = 0.78;
+  let focusGeojson: EsdmFocusGeoJson | null = null;
+  const FOCUS_SRC = "esdm-focus-src";
+  const FOCUS_FILL = "esdm-focus-fill";
+  const FOCUS_LINE = "esdm-focus-line";
+
+  function applyFocus() {
+    if (!styleReady(map)) return;
+    const empty: EsdmFocusGeoJson = { type: "FeatureCollection", features: [] };
+    const data = focusGeojson ?? empty;
+    const existing = map.getSource(FOCUS_SRC) as maplibregl.GeoJSONSource | undefined;
+    if (existing) {
+      existing.setData(data as unknown as Parameters<maplibregl.GeoJSONSource["setData"]>[0]);
+    } else if (focusGeojson) {
+      map.addSource(FOCUS_SRC, { type: "geojson", data: data as unknown as Parameters<maplibregl.GeoJSONSource["setData"]>[0] });
+      map.addLayer({
+        id: FOCUS_FILL,
+        type: "fill",
+        source: FOCUS_SRC,
+        paint: { "fill-color": "#f59e0b", "fill-opacity": 0.18 },
+      });
+      map.addLayer({
+        id: FOCUS_LINE,
+        type: "line",
+        source: FOCUS_SRC,
+        paint: { "line-color": "#b45309", "line-width": 3 },
+      });
+    }
+  }
+
+  function setFocusPolygon(fc: EsdmFocusGeoJson | null) {
+    focusGeojson = fc;
+    applyFocus();
+  }
 
   function applyLayer(def: EsdmOverlayDef) {
     if (!styleReady(map)) return;
@@ -835,6 +1449,7 @@ export function createEsdmOverlays(map: maplibregl.Map, onChange: () => void) {
 
   function refresh() {
     for (const def of ESDM_OVERLAYS) applyLayer(def);
+    applyFocus();
   }
 
   function toggle(id: EsdmOverlayId, force?: boolean): boolean {
@@ -906,5 +1521,6 @@ export function createEsdmOverlays(map: maplibregl.Map, onChange: () => void) {
     isAnyActive: () => active.size > 0,
     renderCheckboxes,
     renderLegends,
+    setFocusPolygon,
   };
 }

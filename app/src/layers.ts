@@ -264,6 +264,10 @@ export interface FilterOptions {
 export function applyGeologyFilters(map: maplibregl.Map, opts: FilterOptions) {
   try {
     const { ageMin, ageMax, lithFilter, confFilter = "all", opacity } = opts;
+    if (opacity <= 0) {
+      setGeologyVisible(map, false);
+      return;
+    }
 
     if (map.getLayer("ms-units")) {
       const conds: unknown[] = [
@@ -292,6 +296,8 @@ export function applyGeologyFilters(map: maplibregl.Map, opts: FilterOptions) {
       const expr = ["case", ["all", ...conds], visible, dimmed] as unknown as ExpressionSpecification;
       map.setPaintProperty("ob-units", "fill-opacity", expr);
     }
+
+    setGeologyVisible(map, true);
   } catch {
     // Style belum siap; akan diterapkan saat style.load
   }
@@ -299,6 +305,17 @@ export function applyGeologyFilters(map: maplibregl.Map, opts: FilterOptions) {
 
 export function setAgeFilter(map: maplibregl.Map, min: number, max: number, opacity = 1) {
   applyGeologyFilters(map, { ageMin: min, ageMax: max, opacity });
+}
+
+export function setGeologyVisible(map: maplibregl.Map, visible: boolean) {
+  try {
+    const vis = visible ? "visible" : "none";
+    for (const id of ["ms-units", "ob-units", "ob-units-edge", "ms-selected", "ob-selected"]) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", vis);
+    }
+  } catch {
+    // Style belum siap
+  }
 }
 
 export function setLinesVisible(map: maplibregl.Map, visible: boolean) {

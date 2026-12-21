@@ -113,6 +113,7 @@
       </section>
 
       <section class="block">
+        <label class="toggle"><input type="checkbox" id="geologyToggle" checked /> <span id="t-geologyToggle"></span></label>
         <label class="toggle"><input type="checkbox" id="linesToggle" checked /> <span id="t-lines"></span></label>
       </section>
 
@@ -367,6 +368,20 @@
         </div>
         <div class="esdm-list esdm-list-compact" id="esdmPopoverList"></div>
         <div class="esdm-legend esdm-legend-compact" id="esdmPopoverLegend" hidden></div>
+        <div class="popover-op-row" id="esdmPopoverOpRow" hidden>
+          <div class="esdm-op-row"><label for="esdmOpacityPopover" id="t-esdmOpacityPopover"></label><output id="esdmOpacityPopoverValue" for="esdmOpacityPopover">78%</output></div>
+          <input type="range" id="esdmOpacityPopover" min="15" max="100" step="5" value="78" aria-labelledby="t-esdmOpacityPopover" />
+        </div>
+        <div class="popover-sep"></div>
+        <p class="popover-label" id="t-geoPopoverTitle"></p>
+        <div class="popover-layer-toggles">
+          <label class="toggle toggle-compact"><input type="checkbox" id="geologyTogglePopover" checked /> <span id="t-geologyTogglePopover"></span></label>
+          <label class="toggle toggle-compact"><input type="checkbox" id="linesTogglePopover" checked /> <span id="t-linesPopover"></span></label>
+        </div>
+        <div class="popover-op-row">
+          <div class="esdm-op-row"><label for="geologyOpacityPopover" id="t-geoOpacityPopover"></label><output id="geologyOpacityPopoverValue" for="geologyOpacityPopover">75%</output></div>
+          <input type="range" id="geologyOpacityPopover" min="0" max="100" step="5" value="75" aria-labelledby="t-geoOpacityPopover" />
+        </div>
         <div class="popover-sep"></div>
         <div class="export-group" role="group" aria-label="Export peta">
           <button type="button" id="exportPNG" class="export-btn">PNG</button>

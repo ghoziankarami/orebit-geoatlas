@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 import type maplibregl from "maplibre-gl";
 import { CONFIG } from "./config";
+import { searchEsdmCatalog, type EsdmSearchResult } from "./esdm_overlays";
 import { t } from "./i18n";
 
 export interface NationalUnit {
@@ -34,6 +35,7 @@ interface SearchHooks {
   onResults: () => void;
   onPickFeature: (f: maplibregl.MapGeoJSONFeature) => void;
   onPickIndexUnit: (u: NationalUnit) => void;
+  onPickEsdm?: (hit: EsdmSearchResult) => void;
 }
 
 const UNIT_SOURCES: { source: string; nameFields: string[] }[] = [
@@ -184,9 +186,10 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
   let activeIdx = -1;
   let localTimer: number | undefined;
   let placeTimer: number | undefined;
+  let remoteAbort: AbortController | null = null;
   let latestQuery = "";
-  // Kunci hasil unit/formasi yang sedang tampil: bila sama, hanya grup "Lokasi" yang diganti
-  // agar tombol yang sedang diketuk tidak diganti elemen baru saat geocoding datang belakangan.
+  // Kunci hasil unit/formasi yang sedang tampil: bila sama, hanya grup async (ESDM & Lokasi) yang diperbarui
+  // agar tombol formasi yang sedang diketuk tidak diganti elemen baru saat hasil remote datang belakangan.
   let shownKey = "";
 
   // Mulai preload indeks nasional secara senyap di latar
@@ -195,6 +198,10 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
   const close = () => {
     window.clearTimeout(localTimer);
     window.clearTimeout(placeTimer);
+    if (remoteAbort) {
+      remoteAbort.abort();
+      remoteAbort = null;
+    }
     latestQuery = "";
     shownKey = "";
     box.hidden = true;
@@ -205,9 +212,45 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
     if (clearBtn) clearBtn.hidden = input.value.length === 0;
   };
 
+  const buildEsdmGroups = (esdmHits: EsdmSearchResult[]): HTMLElement[] => {
+    if (!esdmHits.length || !hooks.onPickEsdm) return [];
+    const onPick = hooks.onPickEsdm;
+    const wiups = esdmHits.filter((h) => h.kind === "wiup");
+    const others = esdmHits.filter((h) => h.kind !== "wiup");
+    const out: HTMLElement[] = [];
+    if (wiups.length) {
+      const g = group(
+        t("resultsWiup"),
+        wiups.map((h) =>
+          resultButton(h.title, h.meta, () => {
+            onPick(h);
+            close();
+          }),
+        ),
+      );
+      g.dataset.group = "esdm";
+      out.push(g);
+    }
+    if (others.length) {
+      const g = group(
+        t("resultsEsdmOther"),
+        others.map((h) =>
+          resultButton(h.title, h.meta, () => {
+            onPick(h);
+            close();
+          }),
+        ),
+      );
+      g.dataset.group = "esdm";
+      out.push(g);
+    }
+    return out;
+  };
+
   const renderResults = (
     nationalHits: NationalUnit[],
     viewportHits: FormationHit[],
+    esdmHits: EsdmSearchResult[],
     places: Place[],
     showEmpty: boolean,
   ) => {
@@ -226,7 +269,8 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
           )
         : null;
     if (key === shownKey && !box.hidden && (nationalHits.length || viewportHits.length)) {
-      box.querySelector("[data-group=places]")?.remove();
+      box.querySelectorAll("[data-group=esdm],[data-group=places]").forEach((el) => el.remove());
+      for (const eg of buildEsdmGroups(esdmHits)) box.append(eg);
       const pg = placeGroup();
       if (pg) {
         pg.dataset.group = "places";
@@ -277,15 +321,18 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
       );
     }
 
+    for (const eg of buildEsdmGroups(esdmHits)) box.append(eg);
+
     const pg = placeGroup();
     if (pg) {
       pg.dataset.group = "places";
       box.append(pg);
     }
 
-    if (!nationalHits.length && !viewportHits.length && !places.length) {
+    if (!nationalHits.length && !viewportHits.length && !esdmHits.length && !places.length) {
       if (!showEmpty) {
-        close();
+        box.hidden = true;
+        activeIdx = -1;
         return;
       }
       const empty = document.createElement("p");
@@ -298,7 +345,7 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
     hooks.onResults();
   };
 
-  const runSearch = async (q: string, includePlaces: boolean) => {
+  const runSearch = async (q: string, includeRemote: boolean) => {
     latestQuery = q;
     if (q.length < 2) {
       close();
@@ -308,12 +355,36 @@ export function initSearch(map: maplibregl.Map, hooks: SearchHooks) {
     if (q !== latestQuery) return;
     const nat = searchNationalIndex(units, q, 6);
     const vp = findViewportFormations(map, q);
-    renderResults(nat, vp, [], !includePlaces && !nat.length && !vp.length);
+    renderResults(nat, vp, [], [], !includeRemote && !nat.length && !vp.length);
 
-    if (includePlaces) {
-      const places = await findPlaces(q);
-      if (q !== latestQuery) return;
-      renderResults(nat, vp, places, true);
+    if (includeRemote) {
+      if (remoteAbort) remoteAbort.abort();
+      const ctrl = new AbortController();
+      remoteAbort = ctrl;
+      let esdmHits: EsdmSearchResult[] = [];
+      let places: Place[] = [];
+      let pending = 2;
+      const onPart = () => {
+        if (q !== latestQuery || ctrl.signal.aborted) return;
+        pending -= 1;
+        renderResults(nat, vp, esdmHits, places, pending <= 0);
+      };
+      if (hooks.onPickEsdm && q.length >= 3) {
+        void searchEsdmCatalog(q, ctrl.signal)
+          .then((res) => {
+            esdmHits = res;
+          })
+          .catch(() => {})
+          .finally(onPart);
+      } else {
+        pending -= 1;
+      }
+      void findPlaces(q)
+        .then((res) => {
+          places = res;
+        })
+        .catch(() => {})
+        .finally(onPart);
     }
   };
 
