@@ -155,6 +155,7 @@ class TestBrowserUIUX(unittest.TestCase):
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID")
+            route_external_hermetic(context, self.base_url)
             page = context.new_page()
             errors: list[str] = []
             page.on("pageerror", lambda err: errors.append(str(err)))
@@ -414,6 +415,7 @@ class TestBrowserUIUX(unittest.TestCase):
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID")
+            route_external_hermetic(context, self.base_url)
             page = context.new_page()
             errors: list[str] = []
             page.on("pageerror", lambda err: errors.append(str(err)))
@@ -490,6 +492,7 @@ class TestBrowserUIUX(unittest.TestCase):
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID")
+            route_external_hermetic(context, self.base_url)
             page = context.new_page()
             errors: list[str] = []
             page.on("pageerror", lambda err: errors.append(str(err)))
