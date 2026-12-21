@@ -45,6 +45,7 @@ import {
 } from "./esdm_overlays";
 import { initGeoAtlasCommands } from "./commands";
 import { initGeoAtlasChat, type GeoAtlasChatApi } from "./chat_panel";
+import { initFieldMode, type FieldModeController } from "./field_mode";
 
 const sessionRestored = restoreHashIfEmpty();
 const state = readState();
@@ -354,31 +355,35 @@ function setupGeologyOnMap() {
   if (map.getLayer("sat-labels")) map.moveLayer("sat-labels");
   gps.refresh();
   wp.refresh();
+  fieldMode?.refresh();
 }
 
 let preSatGeologyOpacity: number | null = null;
+function switchBasemap(nextBase: BasemapId) {
+  if (nextBase === state.basemap) return;
+  const prevBase = state.basemap;
+  state.basemap = nextBase;
+  if (nextBase === "topo") state.topo = true;
+  // Saat berpindah ke Satelit dengan opasitas geologi tinggi, turunkan ke 35% agar citra satelit langsung tampak.
+  if (nextBase === "satellite" && state.geologyOpacity > 40) {
+    preSatGeologyOpacity = state.geologyOpacity;
+    setGeologyOpacityValue(35, false);
+    toast(t("satOpacityToast"));
+  } else if (prevBase === "satellite" && nextBase !== "satellite" && preSatGeologyOpacity !== null) {
+    if (state.geologyOpacity === 35) setGeologyOpacityValue(preSatGeologyOpacity, false);
+    preSatGeologyOpacity = null;
+  }
+  syncBasemapButtons();
+  writeState(state);
+  toolsMenu.open = false;
+  // Daftarkan sebelum setStyle: gaya objek (satelit) bisa memicu style.load seketika.
+  map.once("style.load", setupGeologyOnMap);
+  map.setStyle(BASEMAPS[nextBase]);
+}
+
 document.querySelectorAll<HTMLButtonElement>("#basemapGroup button").forEach((b) => {
   b.addEventListener("click", () => {
-    const nextBase = (b.dataset.base as BasemapId) || "light";
-    if (nextBase === state.basemap) return;
-    const prevBase = state.basemap;
-    state.basemap = nextBase;
-    if (nextBase === "topo") state.topo = true;
-    // Saat berpindah ke Satelit dengan opasitas geologi tinggi, turunkan ke 35% agar citra satelit langsung tampak.
-    if (nextBase === "satellite" && state.geologyOpacity > 40) {
-      preSatGeologyOpacity = state.geologyOpacity;
-      setGeologyOpacityValue(35, false);
-      toast(t("satOpacityToast"));
-    } else if (prevBase === "satellite" && nextBase !== "satellite" && preSatGeologyOpacity !== null) {
-      if (state.geologyOpacity === 35) setGeologyOpacityValue(preSatGeologyOpacity, false);
-      preSatGeologyOpacity = null;
-    }
-    syncBasemapButtons();
-    writeState(state);
-    toolsMenu.open = false;
-    // Daftarkan sebelum setStyle: gaya objek (satelit) bisa memicu style.load seketika.
-    map.once("style.load", setupGeologyOnMap);
-    map.setStyle(BASEMAPS[nextBase]);
+    switchBasemap((b.dataset.base as BasemapId) || "light");
   });
 });
 
@@ -1113,6 +1118,7 @@ function applyText() {
   gps.refresh();
   wp.refresh();
   fieldPkg.refresh();
+  fieldMode?.refresh();
   for (const id of ["aiChatBtn", "aiChatMobileBtn"]) {
     const btn = document.getElementById(id);
     if (btn) {
@@ -1332,10 +1338,12 @@ let currentSnap: SnapPoint = "peek";
 function setSnap(snap: SnapPoint) {
   currentSnap = snap;
   panel.dataset.snap = snap;
-  document.documentElement.style.setProperty(
-    "--sheet-h",
-    snap === "peek" ? "calc(98px + env(safe-area-inset-bottom, 0px))" : snap === "half" ? "60dvh" : "88dvh",
-  );
+  if (!document.documentElement.classList.contains("is-field-mode")) {
+    document.documentElement.style.setProperty(
+      "--sheet-h",
+      snap === "peek" ? "calc(98px + env(safe-area-inset-bottom, 0px))" : snap === "half" ? "60dvh" : "88dvh",
+    );
+  }
   panel.classList.toggle("collapsed", snap === "peek");
   $("sheetHandle").setAttribute("aria-expanded", String(snap !== "peek"));
   document.querySelectorAll<HTMLButtonElement>("#sheetSnapBtns button").forEach((b) => {
@@ -1401,6 +1409,7 @@ function collapseLeftPanelOnMediumViewport() {
 }
 
 function selectFeature(f: maplibregl.MapGeoJSONFeature, nearbyLines?: maplibregl.MapGeoJSONFeature[]) {
+  fieldMode?.closeSheet();
   transect.hide();
   wp.close();
   aiChat?.close(false);
@@ -1536,6 +1545,7 @@ const gps = createGps(map, {
   onFix: (fix) => {
     updateCoordBar(fix.lat, fix.lng);
     transect.syncGps();
+    fieldMode?.onGpsFix(fix);
   },
 });
 
@@ -1547,6 +1557,7 @@ const wp = createWaypoints(map, {
   onChange: () => {
     transect.refresh();
     fieldPkg.refresh();
+    fieldMode?.refresh();
   },
   unitAt: (lng, lat) => {
     const ql = queryLayers();
@@ -1557,6 +1568,7 @@ const wp = createWaypoints(map, {
     return { name: String(p.formation || p.strat_name || p.name || ""), symbol: String(p.symbol || "") };
   },
   beforeOpen: () => {
+    fieldMode?.closeSheet();
     hideDetail();
     highlight(map, null);
     transect.hide();
@@ -1988,16 +2000,38 @@ initSearch(map, {
   onPickEsdm: (hit) => void handlePickEsdmSearch(hit),
 });
 
-// ---------- PWA: pasang ke layar utama + offline ----------
+// ---------- PWA: pasang ke layar utama + offline + Mode Lapangan Play Store ----------
 let aiChat: GeoAtlasChatApi | null = null;
+let fieldMode: FieldModeController | null = null;
 initInstall({ isMobile, toast });
 initOffline({ map, toast });
+fieldMode = initFieldMode({
+  map,
+  toast,
+  saveBlob,
+  getWaypoints: () => wp.all(),
+  quickAddWaypoint: (lng, lat, fix, kind) => wp.quickAdd(lng, lat, fix, kind),
+  openWaypoint: (id) => wp.open(id),
+  getGpsFix: () => gps.lastFix(),
+  ensureGpsOn: () => gps.ensureOn(),
+  setTransectPoints: (pts) => {
+    transect.setPoints(pts);
+    saveSession({ transect: pts });
+    transect.refresh();
+  },
+  toggleEsdm: (id) => esdmOverlays.toggle(id),
+  isEsdmOn: (id) => esdmOverlays.isActive(id),
+  isGeologyOn: () => state.geologyOpacity > 0,
+  setGeologyOn: (on) => setGeologyOpacityValue(on ? lastNonZeroGeoOpacity : 0),
+  switchBasemap: (base) => switchBasemap(base),
+  getBasemap: () => state.basemap,
+});
 
 syncConfButtons();
 syncBasemapButtons();
 applyText();
 applyMode();
-if (isMobile()) setSnap("peek");
+if (isMobile() && !fieldMode.enabled) setSnap("peek");
 
 initGeoAtlasCommands({
   getViewport: () => {

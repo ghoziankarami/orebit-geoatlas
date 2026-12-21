@@ -1110,3 +1110,140 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
 .explain-site p { margin:6px 0; }
 .explain-site a { display:block; background:#08695d; color:white; border-radius:8px; padding:9px; text-decoration:none; }
 .explain-site a:hover { text-decoration:underline; }
+
+/* ---------- Play Store Field Mode (?mode=field) — terisolasi penuh dari desktop & web standar ---------- */
+.is-field-mode #panel,
+.is-field-mode #wpBtn.fab {
+  display: none !important;
+}
+.is-field-mode .field-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  gap: 6px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(16, 47, 55, 0.12);
+}
+.is-field-mode .field-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 48px; padding: 4px 2px; border: 1px solid transparent; border-radius: 12px;
+  background: transparent; color: var(--ink-soft); font: inherit; font-size: 11px; font-weight: 650; cursor: pointer;
+}
+.is-field-mode .field-tab.is-active {
+  background: var(--tin-soft); color: var(--tin-dark); border-color: rgba(8, 102, 90, 0.25);
+}
+.is-field-mode .field-tab-cta {
+  background: var(--tin); color: #fff; box-shadow: 0 3px 10px rgba(8, 102, 90, 0.28);
+}
+.is-field-mode .field-tab-cta.is-active,
+.is-field-mode .field-tab-cta:hover {
+  background: var(--tin-dark); color: #fff; border-color: var(--tin-dark);
+}
+.is-field-mode .field-badge {
+  display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 999px;
+  background: #e8590c; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.45;
+}
+.is-field-mode .field-sheet {
+  position: fixed; left: 8px; right: 8px;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 24; max-width: 520px; margin: 0 auto;
+  max-height: min(64dvh, calc(100dvh - 140px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px 14px 16px; border-radius: 16px; background: var(--paper);
+  border: 1px solid var(--line); box-shadow: 0 12px 34px rgba(16, 47, 55, 0.22);
+}
+.is-field-mode .field-sheet[hidden] { display: none; }
+.is-field-mode .field-sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+}
+.is-field-mode .field-sheet-head h3 { margin: 0; font-size: 15.5px; color: var(--ink); }
+.is-field-mode .field-sheet-head .icon-btn {
+  width: 34px; height: 34px; border: 0; border-radius: 9px; background: var(--field);
+  color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.is-field-mode .field-sheet-sub {
+  margin: 0 0 10px; font-size: 12px; color: var(--ink-soft); line-height: 1.4;
+}
+.is-field-mode .field-cap-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+}
+.is-field-mode .field-cap-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  min-height: 64px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--field); color: var(--ink); text-align: left; font: inherit; cursor: pointer;
+}
+.is-field-mode .field-cap-card:active,
+.is-field-mode .field-cap-card:hover {
+  border-color: var(--tin); background: var(--tin-soft);
+}
+.is-field-mode .field-cap-card b { font-size: 14px; color: var(--tin-dark); }
+.is-field-mode .field-cap-card small { font-size: 11.5px; color: var(--ink-soft); }
+.is-field-mode .field-track-btn {
+  width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+}
+.is-field-mode .field-track-btn span { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.is-field-mode .field-track-btn.is-rec {
+  border-color: #d9480f; background: #fff4ec; color: #b42318;
+}
+.is-field-mode .field-track-btn.is-rec span { color: #b42318; }
+.is-field-mode .field-track-pill {
+  position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); left: 10px; z-index: 20;
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px;
+  border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+  color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 700;
+  box-shadow: 0 3px 12px rgba(16, 47, 55, 0.16); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.is-field-mode .field-track-pill[hidden] { display: none; }
+.is-field-mode .field-track-pill.is-rec {
+  border-color: #d9480f; background: #fff4ec; color: #b42318;
+}
+.is-field-mode .field-track-pill.is-rec::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: #e03131;
+  animation: gps-pulse 1.5s ease-out infinite;
+}
+.is-field-mode .field-share-row {
+  display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; margin-bottom: 10px;
+}
+.is-field-mode .field-share-row .btn { min-height: 40px; padding: 0 8px; font-size: 12.5px; }
+.is-field-mode .field-track-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 10px; margin-bottom: 10px; border: 1px solid #f4c095; border-radius: 11px;
+  background: #fff8f2;
+}
+.is-field-mode .field-track-card b { display: block; font-size: 12.5px; color: #9a3412; }
+.is-field-mode .field-track-card small { font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.is-field-mode .field-track-acts { display: flex; gap: 4px; flex: none; }
+.is-field-mode .field-track-acts .btn { min-height: 34px; padding: 0 8px; font-size: 11.5px; }
+.is-field-mode .field-wp-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+}
+.is-field-mode .field-wp-list button {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--field);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.is-field-mode .field-wp-list b { font-size: 13px; }
+.is-field-mode .field-wp-list span { font-size: 11.5px; color: var(--ink-soft); }
+.is-field-mode .field-off-block { margin-bottom: 12px; }
+.is-field-mode .field-off-block > .btn.primary { width: 100%; min-height: 44px; margin-bottom: 6px; }
+.is-field-mode .field-base-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.is-field-mode .field-base-row .btn { min-height: 38px; padding: 0 6px; font-size: 12.5px; }
+.is-field-mode .field-toggles { display: grid; gap: 8px; }
+.is-field-mode .field-off-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px;
+}
+.is-field-mode .field-off-foot .link-btn {
+  border: 0; background: none; padding: 4px 0; color: var(--tin-dark); font: inherit;
+  font-weight: 650; text-decoration: none; cursor: pointer;
+}
+/* Posisi konsisten di atas bar navigasi lapangan (desktop preview maupun HP) */
+.is-field-mode .map-foot {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+}
+.is-field-mode .detail,
+.is-field-mode .transect-panel {
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+}
+.is-field-mode #locateBtn.fab { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+.is-field-mode #transectBtn.fab { bottom: calc(126px + env(safe-area-inset-bottom, 0px)); }

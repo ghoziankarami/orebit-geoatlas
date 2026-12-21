@@ -1396,6 +1396,67 @@ class TestBrowserUIUX(unittest.TestCase):
             mock_srv.shutdown()
             mock_srv.server_close()
 
+    def test_playstore_field_mode_isolated(self) -> None:
+        """Play Store Field Mode (?mode=field): 4-tab field nav, quick-capture, zero overlap, desktop /app/ untouched."""
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            # 1. Standard desktop /app/ MUST NOT enable field mode
+            d_ctx = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID")
+            route_external_hermetic(d_ctx, self.base_url)
+            d_page = d_ctx.new_page()
+            d_perr, d_cerr = attach_error_guards(d_page)
+            d_page.goto(self.app_url, wait_until="domcontentloaded")
+            d_page.wait_for_selector("#panel", state="visible")
+            self.assertFalse(d_page.evaluate("document.documentElement.classList.contains('is-field-mode')"))
+            self.assertEqual(d_page.locator("#fieldNav").count(), 0)
+            self.assertEqual(d_perr, [])
+            self.assertEqual(d_cerr, [])
+            d_ctx.close()
+
+            # 2. Mobile 390x844 with ?mode=field: 4-tab nav active, #panel hidden, quick-capture creates waypoint
+            m_ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="id-ID")
+            route_external_hermetic(m_ctx, self.base_url)
+            m_page = m_ctx.new_page()
+            m_perr, m_cerr = attach_error_guards(m_page)
+            m_page.goto(self.app_url + "?mode=field", wait_until="domcontentloaded")
+            m_page.wait_for_selector("#fieldNav", state="visible")
+            self.assertTrue(m_page.evaluate("document.documentElement.classList.contains('is-field-mode')"))
+            self.assertFalse(m_page.locator("#panel").is_visible(), "Standard bottom sheet must hide in field mode")
+
+            nav_box = m_page.locator("#fieldNav").bounding_box()
+            foot_box = m_page.locator(".map-foot").bounding_box()
+            loc_box = m_page.locator("#locateBtn").bounding_box()
+            assert nav_box and foot_box and loc_box
+            self.assertFalse(boxes_overlap(nav_box, foot_box), f"fieldNav overlaps map-foot: {nav_box} vs {foot_box}")
+            self.assertFalse(boxes_overlap(nav_box, loc_box), f"fieldNav overlaps locateBtn: {nav_box} vs {loc_box}")
+            self.assertLessEqual(m_page.evaluate("document.documentElement.scrollWidth"), 390)
+
+            # Open + Catat sheet and tap Singkapan -> creates waypoint and opens #wpPanel without overlapping #fieldNav
+            m_page.locator('#fieldNav button[data-ftab="capture"]').click()
+            m_page.wait_for_selector("#fieldSheet", state="visible")
+            sheet_box = m_page.locator("#fieldSheet").bounding_box()
+            assert sheet_box
+            self.assertFalse(boxes_overlap(nav_box, sheet_box), f"fieldSheet overlaps fieldNav: {sheet_box} vs {nav_box}")
+            m_page.locator('#fieldSheet button[data-cap="outcrop"]').click()
+            m_page.wait_for_selector("#wpPanel", state="visible")
+            wp_box = m_page.locator("#wpPanel").bounding_box()
+            assert wp_box
+            self.assertFalse(boxes_overlap(nav_box, wp_box), f"wpPanel overlaps fieldNav: {wp_box} vs {nav_box}")
+            m_page.locator("#wpSave").click()
+            m_page.locator("#wpPanel").wait_for(state="hidden")
+
+            # Data sheet shows the recorded waypoint; Offline sheet opens cleanly
+            m_page.locator('#fieldNav button[data-ftab="data"]').click()
+            m_page.wait_for_selector(".field-wp-list li", state="visible")
+            self.assertEqual(m_page.locator(".field-wp-list li").count(), 1)
+            m_page.locator('#fieldNav button[data-ftab="offline"]').click()
+            m_page.wait_for_selector("#fieldSaveOfflineBtn", state="visible")
+
+            self.assertEqual(m_perr, [], f"Unexpected field-mode pageerrors: {m_perr}")
+            self.assertEqual(m_cerr, [], f"Unexpected field-mode console.errors: {m_cerr}")
+            m_ctx.close()
+            browser.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

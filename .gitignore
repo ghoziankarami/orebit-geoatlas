@@ -11,3 +11,16 @@ __pycache__/
 .venv/
 .tmp-tier-receipts/
 .cov/
+*.keystore
+*.jks
+android-twa/app/
+android-twa/gradle/
+android-twa/.gradle/
+android-twa/build.gradle
+android-twa/settings.gradle
+android-twa/gradlew
+android-twa/gradlew.bat
+android-twa/local.properties
+android-twa/*.aab
+android-twa/*.apk
+playstore-assets/

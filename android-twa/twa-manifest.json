@@ -1,0 +1,63 @@
+{
+  "packageId": "id.orebit.geoatlas",
+  "host": "atlas.orebit.id",
+  "name": "Orebit GeoAtlas",
+  "launcherName": "GeoAtlas",
+  "display": "standalone",
+  "themeColor": "#10232C",
+  "themeColorDark": "#10232C",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#10232C",
+  "navigationDividerColor": "#D6DDE1",
+  "navigationDividerColorDark": "#1F3B48",
+  "backgroundColor": "#10232C",
+  "enableNotifications": false,
+  "startUrl": "/app/?mode=field&source=pwa",
+  "iconUrl": "https://atlas.orebit.id/icon-512.png",
+  "maskableIconUrl": "https://atlas.orebit.id/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "orebit-geoatlas"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Mode Lapangan",
+      "shortName": "Lapangan",
+      "url": "https://atlas.orebit.id/app/?mode=field&source=pwa",
+      "chosenIconUrl": "https://atlas.orebit.id/icon-192.png"
+    },
+    {
+      "name": "Peta Lengkap",
+      "shortName": "Peta",
+      "url": "https://atlas.orebit.id/app/?source=pwa",
+      "chosenIconUrl": "https://atlas.orebit.id/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://atlas.orebit.id/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://atlas.orebit.id/",
+  "minSdkVersion": 23,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

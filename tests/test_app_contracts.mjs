@@ -31,7 +31,7 @@ if (!globalThis.history) globalThis.history = { replaceState: () => {} };
 const keepDir = Boolean(process.env.GEOATLAS_COMPILE_DIR);
 const tempDir = keepDir ? resolve(ROOT, process.env.GEOATLAS_COMPILE_DIR) : mkdtempSync(join(tmpdir(), "geoatlas-contracts-"));
 if (keepDir) mkdirSync(tempDir, { recursive: true });
-const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays"];
+const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays", "field_mode"];
 
 for (const name of modulesToCompile) {
   let src = readFileSync(resolve(ROOT, `app/src/${name}.ts`), "utf-8");
@@ -1612,7 +1612,39 @@ try {
     }
   }
 
-  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat, ESDM overlays)");
+  // 23. Play Store Field Mode (?mode=field): URL detection, GPS tracklog filtering, distance, transect sampling, GPX
+  {
+    const fieldMod = await import(join(tempDir, "field_mode.mjs"));
+    assert.equal(fieldMod.isFieldModeUrl("?mode=field"), true);
+    assert.equal(fieldMod.isFieldModeUrl("?mode=field&source=pwa"), true);
+    assert.equal(fieldMod.isFieldModeUrl(""), false);
+    assert.equal(fieldMod.isFieldModeUrl("?mode=desktop"), false);
+
+    let pts = [];
+    // Reject noisy GPS (>65 m accuracy)
+    pts = fieldMod.appendTrackPoint(pts, { lat: -6.2, lng: 106.8, acc: 120, alt: 50 }, 8, "2026-12-22T01:00:00Z");
+    assert.equal(pts.length, 0);
+    // Accept first valid point
+    pts = fieldMod.appendTrackPoint(pts, { lat: -6.2, lng: 106.8, acc: 6, alt: 50 }, 8, "2026-12-22T01:00:05Z");
+    assert.equal(pts.length, 1);
+    // Skip jitter (< 8 m)
+    pts = fieldMod.appendTrackPoint(pts, { lat: -6.20001, lng: 106.80001, acc: 5, alt: 51 }, 8, "2026-12-22T01:00:10Z");
+    assert.equal(pts.length, 1);
+    // Accept movement > 100 m
+    pts = fieldMod.appendTrackPoint(pts, { lat: -6.202, lng: 106.8, acc: 5, alt: 55 }, 8, "2026-12-22T01:01:00Z");
+    assert.equal(pts.length, 2);
+    const distKm = fieldMod.trackDistanceKm(pts);
+    assert.ok(distKm > 0.2 && distKm < 0.25, `unexpected track distance: ${distKm}`);
+
+    const sampled = fieldMod.sampleTrackForTransect(pts, 12);
+    assert.deepEqual(sampled, [{ lng: 106.8, lat: -6.2 }, { lng: 106.8, lat: -6.202 }]);
+    const gpx = fieldMod.trackToGpx(pts, "Lintasan <A&B>");
+    assert.ok(gpx.includes("<name>Lintasan &lt;A&amp;B&gt;</name>"));
+    assert.ok(gpx.includes('lat="-6.2000000" lon="106.8000000"'));
+    assert.ok(gpx.includes("<ele>50.0</ele>"));
+  }
+
+  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat, ESDM overlays, FieldMode)");
 } finally {
   if (!keepDir) rmSync(tempDir, { recursive: true, force: true });
 }

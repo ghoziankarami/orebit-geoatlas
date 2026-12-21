@@ -33,4 +33,5 @@ Kelas dokumen yang diizinkan:
 | `docs/runbooks/agent-work-packages.md` | operasional | Standar kerja Work Package, pemisahan peran Eksekutor–Reviewer, lane, dan Definition of Done |
 | `docs/runbooks/fast-local-orchestration.md` | operasional | Panduan CI lokal cepat (`local-ci.sh`), micro-brief hemat token (`wp.py brief`), dan wave paralel |
 | `docs/runbooks/deploy-atlas-vps.md` | operasional | Runbook deploy produksi `atlas.orebit.id` dan verifikasi HTTP Range / SHA256 |
+| `docs/runbooks/playstore-twa-release.md` | operasional | Runbook build & rilis Google Play Store Android TWA (`id.orebit.geoatlas`), `assetlinks.json`, & listing kepatuhan |
 <!-- END docs-registry -->

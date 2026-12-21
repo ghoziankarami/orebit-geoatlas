@@ -494,7 +494,7 @@ export function createWaypoints(
     photoGrid.innerHTML = "";
   };
 
-  const add = (lng: number, lat: number, fix: Fix | null) => {
+  const add = (lng: number, lat: number, fix: Fix | null, kind: WpKind = "outcrop") => {
     const u = opts.unitAt(lng, lat);
     let elev: number | null = fix?.alt ?? null;
     if (elev === null) {
@@ -510,7 +510,7 @@ export function createWaypoints(
       id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       name: nextName(wps),
       note: "",
-      kind: "outcrop",
+      kind,
       lat,
       lng,
       elevM: elev,
@@ -663,6 +663,11 @@ export function createWaypoints(
     place: (lng: number, lat: number) => {
       setPlacing(false);
       add(lng, lat, null);
+    },
+    /** Tambah cepat 1 ketuk dari mode lapangan (dengan jenis singkapan/sampel/struktur/foto). */
+    quickAdd: (lng: number, lat: number, fix: Fix | null, kind: WpKind = "outcrop") => {
+      setPlacing(false);
+      add(lng, lat, fix, kind);
     },
     open,
     close,
