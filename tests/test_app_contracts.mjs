@@ -31,7 +31,7 @@ if (!globalThis.history) globalThis.history = { replaceState: () => {} };
 const keepDir = Boolean(process.env.GEOATLAS_COMPILE_DIR);
 const tempDir = keepDir ? resolve(ROOT, process.env.GEOATLAS_COMPILE_DIR) : mkdtempSync(join(tmpdir(), "geoatlas-contracts-"));
 if (keepDir) mkdirSync(tempDir, { recursive: true });
-const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel"];
+const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays"];
 
 for (const name of modulesToCompile) {
   let src = readFileSync(resolve(ROOT, `app/src/${name}.ts`), "utf-8");
@@ -1490,7 +1490,84 @@ try {
     }
   }
 
-  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat)");
+  // 22. ESDM live overlays: clean WIUP + PT labels, strict WIUP×IPPKH filter, forest legend, all-layer click-identify & XSS escaping
+  {
+    const i18nEsdm = await import(join(tempDir, "i18n.mjs"));
+    const prevEsdmLang = i18nEsdm.getLang();
+    i18nEsdm.setLang("id");
+    const esdmMod = await import(join(tempDir, "esdm_overlays.mjs"));
+    const ids = esdmMod.ESDM_OVERLAYS.map((d) => d.id);
+    assert.deepEqual(ids, ["wiup", "wiup_hutan", "wiup_ippkh", "hutan", "mineral", "batubara", "patahan", "gunungapi"]);
+    for (const def of esdmMod.ESDM_OVERLAYS) {
+      assert.ok(def.legend.length >= 1, `missing legend for ${def.id}`);
+      assert.ok(def.verifyUrl.startsWith("https://"), `missing verifyUrl for ${def.id}`);
+    }
+    const wiupUrl = esdmMod.buildOverlayTileUrl(esdmMod.ESDM_OVERLAYS.find((d) => d.id === "wiup"));
+    assert.ok(wiupUrl.includes("size=512,512"));
+    assert.ok(wiupUrl.includes("dynamicLayers="));
+    assert.ok(decodeURIComponent(wiupUrl).includes("nama_usaha"), "WIUP tile URL must include PT company label expression");
+    const ippkhUrl = esdmMod.buildOverlayTileUrl(esdmMod.ESDM_OVERLAYS.find((d) => d.id === "wiup_ippkh"));
+    assert.ok(decodeURIComponent(ippkhUrl).includes("join_count > 0"), "WIUP×IPPKH tile URL must filter strictly to join_count > 0");
+
+    const legHtmlId = esdmMod.renderActiveLegendHtml(["wiup_hutan"]);
+    assert.ok(legHtmlId.includes("Kawasan Konservasi") && legHtmlId.includes("Hutan Lindung") && legHtmlId.includes("Areal Penggunaan Lain"));
+    i18nEsdm.setLang("en");
+    const legHtmlEn = esdmMod.renderActiveLegendHtml(["wiup_hutan"]);
+    assert.ok(legHtmlEn.includes("Conservation Forest") && legHtmlEn.includes("Protection Forest"));
+    i18nEsdm.setLang("id");
+
+    // Mock fetch across all 8 layers (including XSS payload & join_count=0 filtering)
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      let body = {};
+      if (u.includes("Join_WIUP_vs_IPPKH")) {
+        body = {
+          features: [
+            { attributes: { badan_usah: "PT", nama_usaha: "ANEKA <script>TAMBANG</script>", komoditas: "EMAS", kegiatan: "OPERASI PRODUKSI", jenis_izin: "IUP", sk_iup: "171/1/IUP/PMDN/2020", kode_wiup: "3232012062014075", luas_sk: 6047, nama_kab: "BOGOR", nama_prov: "JAWA BARAT", join_count: 1, nama_ppkh: "Aneka Tambang, PT", no_ppkh: "SK.123/MENLHK/2023", luas_ppkh: 512.5, jenis_ppkh: "Tambang", status: "Aktif" } },
+            { attributes: { badan_usah: "CV", nama_usaha: "TANPA PPKH", sk_iup: "999", kode_wiup: "111", join_count: 0 } },
+          ],
+        };
+      } else if (u.includes("Overlay_WIUP_vs_Kawasan_Hutan")) {
+        body = {
+          features: [
+            { attributes: { badan_usah: "PT", nama_usaha: "ANEKA TAMBANG TBK", komoditas: "EMAS", sk_iup: "171/1/IUP/PMDN/2020", kode_wiup: "3232012062014075", deskripsi: "Hutan Lindung", noskkws: "195/Kpts-II/2003" } },
+          ],
+        };
+      } else if (u.includes("Kawasan_Hutan")) {
+        body = { results: [{ attributes: { deskripsi: "Kawasan Konservasi", noskkws: "195/Kpts-II/2003", tglskkws: "2003-07-04" } }] };
+      } else if (u.includes("Mineral_Logam")) {
+        body = { results: [{ attributes: { namobj: "Besi Laterit Mengandung Sari", jnskom: "Besi Laterit", lbunsur: "Fe", statdiklgm: "Survei Tinjau", bjhhip: "1956562", remark: "Kadar Fe 11-12%" } }] };
+      } else if (u.includes("Potensi_Batubara")) {
+        body = { results: [{ attributes: { namobj: "Batubara Reudeup", klsbb: "Kalori Rendah", statdikbb: "Operasi Produksi", totsdbb: "379.745", totcadbb: "153.88" } }] };
+      } else if (u.includes("Patahan_Aktif")) {
+        body = { results: [{ attributes: { namobj: "Patahan Normal Lembang", klspthn: "Aktif", pjgpthn: "29", lokasi: "Bandung Barat" } }] };
+      } else if (u.includes("KRB_Gunung_Api")) {
+        body = { results: [{ attributes: { namobj: "SALAK", lcode: "0703", thterbit: "2018", remark: "Aliran piroklastik" } }] };
+      }
+      return { ok: true, status: 200, json: async () => body };
+    };
+    try {
+      const view = { west: 106.4, south: -6.8, east: 106.8, north: -6.4, width: 1000, height: 700 };
+      const groups = await esdmMod.queryActiveEsdmOverlays(106.56, -6.65, ids, view);
+      assert.equal(groups.length, 8);
+      const ippkhGroup = groups.find((g) => g.overlayId === "wiup_ippkh");
+      assert.equal(ippkhGroup.items.length, 1, "WIUP×IPPKH must exclude join_count=0 permits");
+      assert.ok(ippkhGroup.items[0].rows.some((r) => r.value === "SK.123/MENLHK/2023"));
+      const html = esdmMod.renderEsdmResultsHtml(groups);
+      assert.ok(!html.includes("<script>"), "ESDM overlay HTML must escape untrusted attributes");
+      assert.ok(html.includes("SK.123/MENLHK/2023"));
+      assert.ok(html.includes("Besi Laterit Mengandung Sari"));
+      assert.ok(html.includes("Batubara Reudeup"));
+      assert.ok(html.includes("Patahan Normal Lembang"));
+      assert.ok(html.includes("KRB III"));
+    } finally {
+      globalThis.fetch = prevFetch;
+      i18nEsdm.setLang(prevEsdmLang);
+    }
+  }
+
+  console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat, ESDM overlays)");
 } finally {
   if (!keepDir) rmSync(tempDir, { recursive: true, force: true });
 }

@@ -32,7 +32,7 @@ import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, KIND_COLOR, kin
 import { createFieldPackage } from "./field_package";
 import { loadSession, restoreHashIfEmpty, saveSession } from "./session";
 import { createShpImportController } from "./shp_import";
-import { createEsdmOverlays, queryWiupAtPoint, renderWiupCardsHtml } from "./esdm_overlays";
+import { createEsdmOverlays, queryActiveEsdmOverlays, renderEsdmResultsHtml } from "./esdm_overlays";
 import { initGeoAtlasCommands } from "./commands";
 import { initGeoAtlasChat, type GeoAtlasChatApi } from "./chat_panel";
 
@@ -1384,12 +1384,17 @@ const fieldPkg = createFieldPackage({
 const shpImport = createShpImportController(map, pushViewHistory, toast, getLoadedNationalUnits);
 
 // ---------- Overlay Live Geoportal ESDM (WIUP, Hutan, Mineral, Bahaya) ----------
-let wiupAbort: AbortController | null = null;
+let esdmInspectAbort: AbortController | null = null;
 function syncEsdmUi() {
   const sidebarList = document.getElementById("esdmSidebarList");
   const popList = document.getElementById("esdmPopoverList");
   const targets = [sidebarList, popList].filter((el): el is HTMLElement => Boolean(el));
   esdmOverlays.renderCheckboxes(targets);
+  const legTargets = [
+    document.getElementById("esdmSidebarLegend"),
+    document.getElementById("esdmPopoverLegend"),
+  ].filter((el): el is HTMLElement => Boolean(el));
+  esdmOverlays.renderLegends(legTargets);
   const count = esdmOverlays.count();
   const badge = document.getElementById("overlayBadge");
   if (badge) {
@@ -1413,34 +1418,49 @@ $<HTMLInputElement>("esdmOpacity").addEventListener("input", (ev) => {
   esdmOverlays.setOpacity(pct);
 });
 
-async function appendWiupSectionToDetail(lng: number, lat: number) {
-  if (wiupAbort) wiupAbort.abort();
+async function prependEsdmResultsToDetail(lng: number, lat: number) {
+  if (esdmInspectAbort) esdmInspectAbort.abort();
+  const activeIds = esdmOverlays.activeIds();
+  if (!activeIds.length) return;
   const ctrl = new AbortController();
-  wiupAbort = ctrl;
-  const timer = window.setTimeout(() => ctrl.abort(), 7000);
+  esdmInspectAbort = ctrl;
+  const timer = window.setTimeout(() => ctrl.abort(), 11000);
   const body = $("detailBody");
-  let box = body.querySelector<HTMLElement>(".wiup-card");
-  if (!box) {
-    box = document.createElement("section");
-    box.className = "wiup-card";
-    body.appendChild(box);
+  let wrap = body.querySelector<HTMLElement>(".esdm-results");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.className = "esdm-results";
+    body.prepend(wrap);
   }
-  box.innerHTML =
-    `<h3>${t("esdmWiupSection")}</h3>` +
-    `<p class="muted">${t("esdmWiupLoading")}</p>`;
+  wrap.innerHTML =
+    `<section class="wiup-card wiup-card-loading">` +
+    `<h3>${t("esdmInspectTitle")}</h3>` +
+    `<p class="muted">${t("esdmWiupLoading")}</p>` +
+    `</section>`;
+  body.scrollTop = 0;
+  const bounds = map.getBounds();
+  const canvas = map.getCanvas();
+  const view = {
+    west: bounds.getWest(),
+    south: bounds.getSouth(),
+    east: bounds.getEast(),
+    north: bounds.getNorth(),
+    width: canvas.clientWidth || 800,
+    height: canvas.clientHeight || 600,
+  };
   try {
-    const hits = await queryWiupAtPoint(lng, lat, ctrl.signal);
+    const groups = await queryActiveEsdmOverlays(lng, lat, activeIds, view, ctrl.signal);
     if (ctrl.signal.aborted) return;
-    box.innerHTML =
-      `<h3>${t("esdmWiupSection")}</h3>` +
-      renderWiupCardsHtml(hits) +
-      `<p class="wiup-foot"><a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">${t("esdmModiLink")}</a></p>`;
+    wrap.innerHTML = renderEsdmResultsHtml(groups);
+    body.scrollTop = 0;
   } catch {
     if (ctrl.signal.aborted) return;
-    box.innerHTML =
-      `<h3>${t("esdmWiupSection")}</h3>` +
+    wrap.innerHTML =
+      `<section class="wiup-card wiup-card-muted">` +
+      `<h3>${t("esdmInspectTitle")}</h3>` +
       `<p class="muted">${t("esdmWiupErr")}</p>` +
-      `<p class="wiup-foot"><a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">${t("esdmModiLink")}</a></p>`;
+      `<p class="wiup-foot"><a href="https://geoportal.esdm.go.id/" target="_blank" rel="noopener">${t("esdmGeoportalLink")}</a></p>` +
+      `</section>`;
   } finally {
     window.clearTimeout(timer);
   }
@@ -1529,8 +1549,8 @@ map.on("click", (e) => {
   }
   const ql = queryLayers();
   const f = ql.length ? map.queryRenderedFeatures(e.point, { layers: ql })[0] : undefined;
-  const wiupOn = esdmOverlays.isWiupActive();
-  if (!f && !wiupOn) {
+  const esdmOn = esdmOverlays.isAnyActive();
+  if (!f && !esdmOn) {
     hideDetail();
     highlight(map, null);
     activeFeature = null;
@@ -1546,6 +1566,10 @@ map.on("click", (e) => {
       : [];
     selectFeature(f, nearbyLines);
   } else {
+    transect.hide();
+    wp.close();
+    aiChat?.close(false);
+    collapseLeftPanelOnMediumViewport();
     highlight(map, null);
     activeFeature = null;
     activeIndexUnit = null;
@@ -1555,8 +1579,8 @@ map.on("click", (e) => {
     $("detail").hidden = false;
     $("detail").classList.remove("is-minimized");
   }
-  if (wiupOn) {
-    void appendWiupSectionToDetail(e.lngLat.lng, e.lngLat.lat);
+  if (esdmOn) {
+    void prependEsdmResultsToDetail(e.lngLat.lng, e.lngLat.lat);
   }
 });
 
@@ -1600,7 +1624,8 @@ map.on("mousemove", (e) => {
   }
   const ql = queryLayers();
   const feature = ql.length ? map.queryRenderedFeatures(e.point, { layers: ql })[0] : undefined;
-  map.getCanvas().style.cursor = feature ? "pointer" : "";
+  const esdmOn = esdmOverlays.isAnyActive();
+  map.getCanvas().style.cursor = feature || esdmOn ? "pointer" : "";
   if (!feature || isMobile()) {
     hoverTip.hidden = true;
     return;
@@ -1611,7 +1636,7 @@ map.on("mousemove", (e) => {
     feature.source === "orebit"
       ? [p.interval_base, p.interval_top].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ")
       : [p.b_int_name, p.t_int_name].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ");
-  hoverTip.textContent = title + (age ? "\n" + String(age) : "") + "\n" + t("hoverHint");
+  hoverTip.textContent = title + (age ? "\n" + String(age) : "") + "\n" + t(esdmOn ? "hoverHintEsdm" : "hoverHint");
   hoverTip.hidden = false;
   const bounds = map.getContainer().getBoundingClientRect();
   const x = Math.min(e.point.x + 16, bounds.width - hoverTip.offsetWidth - 8);

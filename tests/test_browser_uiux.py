@@ -272,16 +272,85 @@ class TestBrowserUIUX(unittest.TestCase):
             page.keyboard.press("Escape")
             page.locator("#planView").click()
 
-            # 6b. Verify ESDM overlays (WIUP) toggle cleanly via Layers popover and update badge/attribution
+            # 6b. Verify ESDM overlays (WIUP, WIUP×Hutan legend, WIUP×IPPKH, and click-to-inspect at top of detail)
+            def mock_esdm(route):
+                url = route.request.url
+                if "Join_WIUP_vs_IPPKH/MapServer/0/query" in url:
+                    return route.fulfill(
+                        status=200,
+                        content_type="application/json",
+                        body=json.dumps({
+                            "features": [{
+                                "attributes": {
+                                    "badan_usah": "PT",
+                                    "nama_usaha": "ANEKA TAMBANG TBK",
+                                    "komoditas": "EMAS",
+                                    "kegiatan": "OPERASI PRODUKSI",
+                                    "jenis_izin": "IUP",
+                                    "sk_iup": "171/1/IUP/PMDN/2020",
+                                    "kode_wiup": "3232012062014075",
+                                    "luas_sk": 6047,
+                                    "nama_kab": "BOGOR",
+                                    "nama_prov": "JAWA BARAT",
+                                    "join_count": 1,
+                                    "nama_ppkh": "Aneka Tambang, PT",
+                                    "no_ppkh": "SK.737/MENLHK/2023",
+                                    "luas_ppkh": 520.5,
+                                    "jenis_ppkh": "Tambang",
+                                    "status": "Aktif",
+                                }
+                            }]
+                        }),
+                    )
+                if "Patahan_Aktif_Skala_Besar/MapServer/identify" in url:
+                    return route.fulfill(
+                        status=200,
+                        content_type="application/json",
+                        body=json.dumps({
+                            "results": [{
+                                "attributes": {
+                                    "namobj": "Patahan Normal Lembang",
+                                    "klspthn": "Aktif",
+                                    "pjgpthn": "29",
+                                    "lokasi": "Bandung Barat",
+                                }
+                            }]
+                        }),
+                    )
+                return route.fulfill(status=204, body=b"")
+
+            page.route("https://geoportal.esdm.go.id/**", mock_esdm)
             page.locator("#toolsSummary").click()
             wiup_cb = page.locator('#esdmPopoverList input[data-esdm="wiup"]')
             wiup_cb.wait_for(state="visible")
             wiup_cb.check()
             self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "1")
             self.assertTrue(page.locator("#esdmAttribution").is_visible())
+            # Enabling WIUP×Hutan shows explicit forest-zone color legend
+            page.locator('#esdmPopoverList input[data-esdm="wiup_hutan"]').check()
+            self.assertTrue(page.locator("#esdmPopoverLegend").is_visible())
+            self.assertIn("Kawasan Konservasi", page.locator("#esdmPopoverLegend").inner_text())
+            self.assertIn("Hutan Lindung", page.locator("#esdmPopoverLegend").inner_text())
+            page.locator('#esdmPopoverList input[data-esdm="wiup_hutan"]').uncheck()
+            # Enable a non-WIUP overlay (Patahan Aktif) too, close popover, click map -> both appear at top of #detail
+            page.locator('#esdmPopoverList input[data-esdm="patahan"]').check()
+            page.keyboard.press("Escape")
+            page.mouse.click(700, 380)
+            detail.wait_for(state="visible")
+            page.wait_for_selector("#detailBody .esdm-results .wiup-card[data-overlay='wiup']")
+            first_child_cls = page.locator("#detailBody > *").first.get_attribute("class") or ""
+            self.assertIn("esdm-results", first_child_cls, "ESDM overlay results must appear at top of detail drawer")
+            detail_txt = page.locator("#detailBody .esdm-results").inner_text()
+            self.assertIn("PT ANEKA TAMBANG TBK", detail_txt)
+            self.assertIn("SK.737/MENLHK/2023", detail_txt)
+            self.assertIn("Patahan Normal Lembang", detail_txt)
+            page.keyboard.press("Escape")
+            page.locator("#toolsSummary").click()
             page.locator("#esdmPopoverClear").click()
             self.assertTrue(page.locator("#overlayBadge").is_hidden())
+            self.assertTrue(page.locator("#esdmPopoverLegend").is_hidden())
             page.keyboard.press("Escape")
+            page.unroute("https://geoportal.esdm.go.id/**", mock_esdm)
 
             # 7. Verify Live UTM Coordinate bar & Language toggle ID <-> EN
             self.assertIn("mE", page.locator("#coordBar").inner_text())
