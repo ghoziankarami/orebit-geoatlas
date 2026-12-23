@@ -156,9 +156,17 @@ class TestOfflineGeology(unittest.TestCase):
         page.goto(f"{self.origin}/app/#map=5/-7.5/110.5", wait_until="load")
         page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller", timeout=20000)
         page.reload(wait_until="load")
-        page.evaluate("location.hash = '%s'" % VIEW)
-        page.wait_for_function("document.querySelector('.maplibregl-canvas') && location.hash.startsWith('#map=8/-2.2/106')")
+        # Peta yang belum siap menulis ulang hash lama: ulangi sampai peta sendiri melaporkan z8
+        page.wait_for_function(
+            """(view) => {
+              const moved = document.getElementById('coordBar').textContent.includes('z8.0');
+              if (!moved) location.hash = view;
+              return moved && location.hash.startsWith('#map=8/-2.2/106');
+            }""",
+            arg=VIEW,
+        )
         page.wait_for_timeout(1500)  # biarkan peta berpindah ke tampilan baru sebelum bounds dibaca
+        page.click("#tabField")
         page.click("#offSave")
         page.wait_for_function("document.getElementById('offStatus').textContent.includes('Area saved for offline')", timeout=60000)
         # Buang cache penjelajahan: yang tersisa hanya apa yang disimpan "Simpan area".
@@ -207,6 +215,7 @@ class TestOfflineGeology(unittest.TestCase):
                 self.assertIn("Offline", page.inner_text("#offStatus"))
 
                 # Hapus data offline mengosongkan kedua cache.
+                page.click("#tabField")
                 page.click("#offClear")
                 page.wait_for_function("document.getElementById('offStatus').textContent.includes('Offline data deleted')", timeout=10000)
                 self.assertFalse(page.evaluate("caches.has('geoatlas-pmtiles-v1')"))
@@ -285,6 +294,7 @@ class TestOfflineGeology(unittest.TestCase):
                 self.assertEqual(pong, {"type": "geoatlas-pong", "version": "v4"})
                 # SW lama (v3) tidak menjawab ping: simulasikan dengan postMessage yang tidak pernah dijawab.
                 page.evaluate("navigator.serviceWorker.controller.postMessage = () => {}")
+                page.click("#tabField")
                 page.click("#offSave")
                 page.wait_for_function("document.getElementById('offStatus').textContent.includes('Offline mode is not active')", timeout=10000)
                 self.assertIsNone(page.evaluate("localStorage.getItem('geoatlas.offline.v1')"))

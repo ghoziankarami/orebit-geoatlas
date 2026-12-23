@@ -5,16 +5,33 @@ import { esc } from "./detail";
 import { getLang, t } from "./i18n";
 import { styleReady } from "./layers";
 import type { NationalUnit } from "./search";
+import { loadSession, saveSession } from "./session";
 
 export type EsdmOverlayId =
   | "wiup"
   | "wiup_hutan"
   | "wiup_ippkh"
+  | "ppkh"
   | "hutan"
+  | "karst"
   | "mineral"
+  | "nonlogam"
   | "batubara"
+  | "panasbumi"
   | "patahan"
-  | "gunungapi";
+  | "gunungapi"
+  | "gempa"
+  | "cekungan";
+
+type EsdmGroupId = "izin" | "sumberdaya" | "bahaya" | "regional";
+
+/** Urutan grup di panel; urutan layer di dalam grup mengikuti ESDM_OVERLAYS. */
+const ESDM_GROUPS: Array<{ id: EsdmGroupId; nameId: string; nameEn: string }> = [
+  { id: "izin", nameId: "Izin & kawasan", nameEn: "Permits & zones" },
+  { id: "sumberdaya", nameId: "Sumber daya", nameEn: "Resources" },
+  { id: "bahaya", nameId: "Bahaya geologi", nameEn: "Geological hazards" },
+  { id: "regional", nameId: "Geologi regional", nameEn: "Regional geology" },
+];
 
 export interface EsdmLegendEntry {
   color: string;
@@ -25,6 +42,7 @@ export interface EsdmLegendEntry {
 
 export interface EsdmOverlayDef {
   id: EsdmOverlayId;
+  group: EsdmGroupId;
   serviceUrl: string;
   dot: string;
   nameId: string;
@@ -121,15 +139,45 @@ const WIUP_IPPKH_ONLY_DYNAMIC = [
   },
 ];
 
+const ppkhLayer = (id: number, mapLayerId: number, fill: number[], line: number[], where?: string) => ({
+  id,
+  source: { type: "mapLayer", mapLayerId },
+  ...(where ? { definitionExpression: where } : {}),
+  drawingInfo: {
+    renderer: {
+      type: "simple",
+      symbol: {
+        type: "esriSFS",
+        style: "esriSFSSolid",
+        color: [...fill, 90],
+        outline: { type: "esriSLS", style: "esriSLSSolid", color: [...line, 240], width: 1.6 },
+      },
+    },
+  },
+});
+
+const PPKH_DYNAMIC = [
+  ppkhLayer(0, 1, [37, 99, 235], [30, 64, 175], "jenis_ppkh = 'Tambang'"),
+  ppkhLayer(1, 1, [100, 116, 139], [51, 65, 85], "jenis_ppkh = 'Non Tambang'"),
+  ppkhLayer(2, 0, [6, 182, 212], [14, 116, 144]),
+];
+
+const GEOPORTAL_VERIFY = {
+  verifyUrl: "https://geoportal.esdm.go.id/",
+  verifyLabelId: "Lihat resmi di Geoportal ESDM ↗",
+  verifyLabelEn: "View officially on ESDM Geoportal ↗",
+};
+
 export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
   {
     id: "wiup",
+    group: "izin",
     serviceUrl: "https://geoportal.esdm.go.id/gis1/rest/services/Join_WIUP_vs_IPPKH/MapServer",
     dot: "#d97706",
-    nameId: "WIUP Pertambangan",
-    nameEn: "Mining Permits (WIUP)",
-    tagId: "ESDM · snapshot Sep 2025 · label PT",
-    tagEn: "ESDM · Sep 2025 snapshot · PT labels",
+    nameId: "WIUP (semua izin tambang)",
+    nameEn: "WIUP (all mining permits)",
+    tagId: "Batas semua IUP, satu warna · ESDM, Sep 2025",
+    tagEn: "Every permit boundary, one color · ESDM, Sep 2025",
     sourceNameId: "Geoportal ESDM (publik, snapshot Sep 2025 · bukan sync live MODI)",
     sourceNameEn: "ESDM Geoportal (public, Sep 2025 snapshot · not live MODI sync)",
     snapshotId: "Sep 2025",
@@ -144,12 +192,13 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
   },
   {
     id: "wiup_hutan",
+    group: "izin",
     serviceUrl: "https://geoportal.esdm.go.id/gis1/rest/services/Overlay_WIUP_vs_Kawasan_Hutan/MapServer",
     dot: "#16a34a",
-    nameId: "WIUP × Kawasan Hutan",
-    nameEn: "WIUP × Forest Status",
-    tagId: "ESDM · snapshot Mar 2026 · warna hutan",
-    tagEn: "ESDM · Mar 2026 snapshot · forest colors",
+    nameId: "WIUP menurut fungsi hutan",
+    nameEn: "WIUP by forest function",
+    tagId: "WIUP diwarnai HL/HP/HPT/APL di dalamnya · ESDM, Mar 2026",
+    tagEn: "Permits colored by the forest zone inside · ESDM, Mar 2026",
     sourceNameId: "Geoportal ESDM (publik, snapshot Mar 2026 · bukan sync live MODI)",
     sourceNameEn: "ESDM Geoportal (public, Mar 2026 snapshot · not live MODI sync)",
     snapshotId: "Mar 2026",
@@ -161,12 +210,13 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
   },
   {
     id: "wiup_ippkh",
+    group: "izin",
     serviceUrl: "https://geoportal.esdm.go.id/gis1/rest/services/Join_WIUP_vs_IPPKH/MapServer",
     dot: "#7c3aed",
-    nameId: "WIUP ber-IPPKH / PPKH",
-    nameEn: "WIUP with Forest Permit (PPKH)",
-    tagId: "ESDM/KLHK · snapshot Sep 2025 · 1.122",
-    tagEn: "ESDM/KLHK · Sep 2025 snapshot · 1,122",
+    nameId: "WIUP yang beririsan PPKH",
+    nameEn: "WIUP overlapping a PPKH",
+    tagId: "1.122 WIUP; yang digambar batas WIUP, bukan areal PPKH · Sep 2025",
+    tagEn: "1,122 permits; shows the WIUP boundary, not the PPKH area · Sep 2025",
     sourceNameId: "Geoportal ESDM (publik, Join WIUP×IPPKH snapshot Sep 2025)",
     sourceNameEn: "ESDM Geoportal (public, WIUP×IPPKH Sep 2025 snapshot)",
     snapshotId: "Sep 2025",
@@ -176,17 +226,41 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     verifyLabelEn: "Check live status on MODI & KLHK SIGAP ↗",
     dynamicLayers: WIUP_IPPKH_ONLY_DYNAMIC,
     legend: [
-      { color: "rgba(124,58,237,0.45)", outline: "#5b21b6", labelId: "WIUP beririsan SK IPPKH / PPKH (1.122 izin · snapshot Sep 2025)", labelEn: "WIUP overlapping PPKH permit (1,122 · Sep 2025 snapshot)" },
+      { color: "rgba(124,58,237,0.45)", outline: "#5b21b6", labelId: "Batas WIUP yang menyentuh SK PPKH/IPPKH (1.122 izin · snapshot Sep 2025)", labelEn: "WIUP boundary touching a PPKH permit (1,122 · Sep 2025 snapshot)" },
+    ],
+  },
+  {
+    id: "ppkh",
+    group: "izin",
+    serviceUrl: "https://geoportal.esdm.go.id/gis1/rest/services/Izin_Pinjam_Pakai_Kawasan_Hutan/MapServer",
+    dot: "#2563eb",
+    nameId: "Areal PPKH (izin pakai hutan)",
+    nameEn: "PPKH areas (forest-use permits)",
+    tagId: "Batas izin PPKH/IPPKH itu sendiri, tambang & non-tambang · KLHK, SK s/d Agu 2023",
+    tagEn: "The PPKH/IPPKH boundary itself, mining & non-mining · KLHK, decrees to Aug 2023",
+    sourceNameId: "Kementerian LHK via Geoportal ESDM (SK terbaru dalam data: Agu 2023)",
+    sourceNameEn: "Ministry of Environment & Forestry via ESDM Geoportal (latest decree in data: Aug 2023)",
+    snapshotId: "SK s/d Agu 2023",
+    snapshotEn: "decrees to Aug 2023",
+    verifyUrl: "https://sigap.menlhk.go.id/",
+    verifyLabelId: "Verifikasi resmi di SIGAP KLHK ↗",
+    verifyLabelEn: "Verify officially on KLHK SIGAP ↗",
+    dynamicLayers: PPKH_DYNAMIC,
+    legend: [
+      { color: "rgba(37,99,235,0.45)", outline: "#1e40af", labelId: "PPKH operasi produksi: tambang", labelEn: "Operation permit: mining" },
+      { color: "rgba(100,116,139,0.45)", outline: "#334155", labelId: "PPKH non-tambang (jalan, listrik, dll.)", labelEn: "Non-mining permit (roads, power, etc.)" },
+      { color: "rgba(6,182,212,0.45)", outline: "#0e7490", labelId: "PPKH eksplorasi", labelEn: "Exploration permit" },
     ],
   },
   {
     id: "hutan",
+    group: "izin",
     serviceUrl: "https://geoportal.esdm.go.id/gis1/rest/services/Kawasan_Hutan/MapServer",
     dot: "#15803d",
-    nameId: "Kawasan Hutan",
-    nameEn: "Forest Zones (KLHK)",
-    tagId: "KLHK via ESDM · Okt 2025",
-    tagEn: "KLHK via ESDM · Oct 2025",
+    nameId: "Kawasan hutan",
+    nameEn: "Forest zones",
+    tagId: "Fungsi hutan seluruh wilayah, tanpa batas izin · KLHK, Okt 2025",
+    tagEn: "Forest function everywhere, no permit boundary · KLHK, Oct 2025",
     sourceNameId: "Kementerian LHK via Geoportal ESDM (snapshot Okt 2025)",
     sourceNameEn: "Ministry of Environment & Forestry via ESDM (Oct 2025 snapshot)",
     snapshotId: "Okt 2025",
@@ -197,13 +271,35 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     legend: FOREST_LEGEND,
   },
   {
+    id: "karst",
+    group: "izin",
+    serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGE_GL/Kawasan_Bentang_Alam_Karst/MapServer",
+    dot: "#0070ff",
+    nameId: "Karst & batugamping (KBAK)",
+    nameEn: "Karst & limestone (KBAK)",
+    tagId: "KBAK ketetapan menteri = kelas 4; kelas 1 baru sebaran batugamping · PATGTL, Mei 2018",
+    tagEn: "Decreed karst zones = class 4; class 1 is limestone extent only · PATGTL, May 2018",
+    sourceNameId: "PATGTL, Badan Geologi (Geoportal ESDM · status Mei 2018)",
+    sourceNameEn: "PATGTL, Geological Agency (ESDM Geoportal · status May 2018)",
+    snapshotId: "Mei 2018",
+    snapshotEn: "May 2018",
+    ...GEOPORTAL_VERIFY,
+    legend: [
+      { color: "#004da8", labelId: "4 · KBAK ditetapkan Kepmen ESDM", labelEn: "4 · Designated by ministerial decree" },
+      { color: "#005ce6", labelId: "3 · Terverifikasi", labelEn: "3 · Verified" },
+      { color: "#0070ff", labelId: "2 · Sudah diselidiki", labelEn: "2 · Investigated" },
+      { color: "#73b2ff", labelId: "1 · Sebaran batugamping (bukan KBAK)", labelEn: "1 · Limestone extent (not a KBAK)" },
+    ],
+  },
+  {
     id: "mineral",
+    group: "sumberdaya",
     serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Sumber_Daya_dan_Cadangan_Mineral_Logam/MapServer",
     dot: "#dc2626",
-    nameId: "Potensi Mineral Logam",
-    nameEn: "Metal Mineral Resources",
-    tagId: "PSDMBP · update Jun 2026",
-    tagEn: "PSDMBP · updated Jun 2026",
+    nameId: "Mineral logam",
+    nameEn: "Metallic minerals",
+    tagId: "Titik keterdapatan & sumber daya · PSDMBP, Jun 2026",
+    tagEn: "Occurrence & resource points · PSDMBP, Jun 2026",
     sourceNameId: "PSDMBP, Badan Geologi (publik Geoportal ESDM · Jun 2026)",
     sourceNameEn: "PSDMBP, Geological Agency (ESDM Geoportal · Jun 2026)",
     snapshotId: "Jun 2026",
@@ -216,13 +312,32 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     ],
   },
   {
+    id: "nonlogam",
+    group: "sumberdaya",
+    serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Mineral_Bukan_Logam_dan_Batuan/MapServer",
+    dot: "#a16207",
+    nameId: "Mineral bukan logam & batuan",
+    nameEn: "Non-metallic minerals & rocks",
+    tagId: "Batugamping, kaolin, pasir kuarsa, andesit, dll. · PSDMBP, Mei 2018",
+    tagEn: "Limestone, kaolin, silica sand, andesite, etc. · PSDMBP, May 2018",
+    sourceNameId: "PSDMBP, Badan Geologi (Geoportal ESDM · data PKSP Mei 2018)",
+    sourceNameEn: "PSDMBP, Geological Agency (ESDM Geoportal · PKSP data May 2018)",
+    snapshotId: "Mei 2018",
+    snapshotEn: "May 2018",
+    ...GEOPORTAL_VERIFY,
+    legend: [
+      { color: "#a16207", labelId: "Titik keterdapatan; simbol berbeda per komoditas (klik titik untuk jenis & tonase)", labelEn: "Occurrence point; symbol varies by commodity (click for type & tonnage)" },
+    ],
+  },
+  {
     id: "batubara",
+    group: "sumberdaya",
     serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Batubara/MapServer",
     dot: "#334155",
-    nameId: "Potensi Batubara",
-    nameEn: "Coal Resources",
-    tagId: "Badan Geologi · update Jun 2026",
-    tagEn: "Geological Agency · Jun 2026",
+    nameId: "Batubara",
+    nameEn: "Coal",
+    tagId: "Titik sumber daya & cadangan · Badan Geologi, Jun 2026",
+    tagEn: "Resource & reserve points · Geological Agency, Jun 2026",
     sourceNameId: "Badan Geologi / Kementerian ESDM (update Jun 2026)",
     sourceNameEn: "Geological Agency / Ministry of ESDM (updated Jun 2026)",
     snapshotId: "Jun 2026",
@@ -235,13 +350,36 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
     ],
   },
   {
+    id: "panasbumi",
+    group: "sumberdaya",
+    serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGD_TU/Potensi_Sumber_Daya_dan_Cadangan_Panas_Bumi/MapServer",
+    dot: "#e60000",
+    nameId: "Panas bumi",
+    nameEn: "Geothermal",
+    tagId: "369 lokasi, suhu & potensi MWe · PSDMBP, Des 2020",
+    tagEn: "369 sites, temperature & MWe potential · PSDMBP, Dec 2020",
+    sourceNameId: "PSDMBP, Badan Geologi (Geoportal ESDM · status Des 2020)",
+    sourceNameEn: "PSDMBP, Geological Agency (ESDM Geoportal · status Dec 2020)",
+    snapshotId: "Des 2020",
+    snapshotEn: "Dec 2020",
+    ...GEOPORTAL_VERIFY,
+    legend: [
+      { color: "#e60000", labelId: "Terpasang", labelEn: "Installed" },
+      { color: "#ff7f7f", labelId: "Siap dikembangkan", labelEn: "Ready to develop" },
+      { color: "#ffff00", outline: "#b45309", labelId: "Survei rinci", labelEn: "Detailed survey" },
+      { color: "#aaff00", outline: "#4d7c0f", labelId: "Survei pendahuluan", labelEn: "Preliminary survey" },
+      { color: "#38a800", labelId: "Survei pendahuluan awal", labelEn: "Early reconnaissance" },
+    ],
+  },
+  {
     id: "patahan",
+    group: "bahaya",
     serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGS_PM/Patahan_Aktif_Skala_Besar/MapServer",
     dot: "#be123c",
-    nameId: "Patahan Aktif",
-    nameEn: "Active Faults",
-    tagId: "PSG · 1:1M · update Apr 2026",
-    tagEn: "PSG · 1:1M · updated Apr 2026",
+    nameId: "Patahan aktif",
+    nameEn: "Active faults",
+    tagId: "Garis sesar skala 1:1 juta · PSG, Apr 2026",
+    tagEn: "Fault lines at 1:1M scale · PSG, Apr 2026",
     sourceNameId: "Pusat Survei Geologi (PSG), Badan Geologi (1:1M · Apr 2026)",
     sourceNameEn: "Center for Geological Survey (PSG), Geological Agency (1:1M · Apr 2026)",
     snapshotId: "Apr 2026",
@@ -257,12 +395,13 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
   },
   {
     id: "gunungapi",
+    group: "bahaya",
     serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGV_GA/KRB_Gunung_Api_Area/MapServer",
     dot: "#ea580c",
-    nameId: "KRB Gunung Api",
-    nameEn: "Volcano Hazard Zones",
-    tagId: "PVMBG · update Mar 2026",
-    tagEn: "PVMBG · updated Mar 2026",
+    nameId: "Rawan bencana gunung api (KRB)",
+    nameEn: "Volcanic hazard zones (KRB)",
+    tagId: "KRB I–III per gunung api · PVMBG, Mar 2026",
+    tagEn: "KRB I–III per volcano · PVMBG, Mar 2026",
     sourceNameId: "PVMBG, Badan Geologi (PKSP · update portal Mar 2026)",
     sourceNameEn: "PVMBG, Geological Agency (PKSP · portal update Mar 2026)",
     snapshotId: "Mar 2026",
@@ -274,6 +413,50 @@ export const ESDM_OVERLAYS: EsdmOverlayDef[] = [
       { color: "#e23352", labelId: "KRB III (Sangat Rawan)", labelEn: "KRB III (High Hazard)" },
       { color: "#ff9cbe", outline: "#be185d", labelId: "KRB II (Rawan)", labelEn: "KRB II (Moderate Hazard)" },
       { color: "#ffff00", outline: "#b45309", labelId: "KRB I (Berpotensi)", labelEn: "KRB I (Low / Potential)" },
+    ],
+  },
+  {
+    id: "gempa",
+    group: "bahaya",
+    serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGV_GT/KRB_Gempa_Bumi/MapServer",
+    dot: "#f59e0b",
+    nameId: "Rawan gempa bumi (KRB)",
+    nameEn: "Earthquake hazard zones (KRB)",
+    tagId: "Tingkat goncangan menurut skala MMI · PVMBG",
+    tagEn: "Shaking level on the MMI scale · PVMBG",
+    sourceNameId: "PVMBG, Badan Geologi (Geoportal ESDM · tanggal data tidak dicantumkan sumber)",
+    sourceNameEn: "PVMBG, Geological Agency (ESDM Geoportal · data date not stated by source)",
+    snapshotId: "tanggal tidak dicantumkan sumber",
+    snapshotEn: "date not stated by source",
+    ...GEOPORTAL_VERIFY,
+    legend: [
+      { color: "#febebe", outline: "#be185d", labelId: "Tinggi", labelEn: "High" },
+      { color: "#ffff00", outline: "#b45309", labelId: "Menengah", labelEn: "Moderate" },
+      { color: "#aaff01", outline: "#4d7c0f", labelId: "Rendah", labelEn: "Low" },
+      { color: "#97dbf2", outline: "#0e7490", labelId: "Sangat rendah", labelEn: "Very low" },
+    ],
+  },
+  {
+    id: "cekungan",
+    group: "regional",
+    serviceUrl: "https://geoportal.esdm.go.id/gis4/rest/services/BGS_MG/Cekungan_Sedimen/MapServer",
+    dot: "#267300",
+    nameId: "Cekungan sedimen",
+    nameEn: "Sedimentary basins",
+    tagId: "128 cekungan menurut status eksplorasi migas · PSG, Agu 2020",
+    tagEn: "128 basins by petroleum exploration status · PSG, Aug 2020",
+    sourceNameId: "Pusat Survei Geologi (PSG), Badan Geologi (Geoportal ESDM · status Agu 2020)",
+    sourceNameEn: "Center for Geological Survey (PSG), Geological Agency (ESDM Geoportal · status Aug 2020)",
+    snapshotId: "Agu 2020",
+    snapshotEn: "Aug 2020",
+    ...GEOPORTAL_VERIFY,
+    legend: [
+      { color: "#ff0000", labelId: "Berproduksi", labelEn: "Producing" },
+      { color: "#005ce6", labelId: "Ada penemuan", labelEn: "Discovery" },
+      { color: "#267300", labelId: "Prospek: sistem migas terbukti", labelEn: "Prospect: proven petroleum system" },
+      { color: "#a3ff73", outline: "#4d7c0f", labelId: "Prospek: indikasi sistem migas", labelEn: "Prospect: indicated petroleum system" },
+      { color: "#ffaa00", labelId: "Belum dieksplorasi, data tersedia", labelEn: "Unexplored, data available" },
+      { color: "#e6e600", outline: "#a16207", labelId: "Belum dieksplorasi, data terbatas", labelEn: "Unexplored, limited data" },
     ],
   },
 ];
@@ -362,11 +545,10 @@ export function buildOverlayTileUrl(def: EsdmOverlayDef): string {
   return url;
 }
 
+/** Layer terbawah yang harus tetap di atas overlay: label peta, layer impor, lintasan, GPS, waypoint. */
 function firstOverlayAnchor(map: maplibregl.Map): string | undefined {
-  for (const id of ["sat-labels", "wp-points", "transect-line"]) {
-    if (map.getLayer(id)) return id;
-  }
-  return map.getStyle().layers?.find((l) => l.type === "symbol")?.id;
+  const above = ["sat-labels", "user-import-fill", "transect-line", "gps-acc", "wp-pts"];
+  return map.getStyle().layers?.find((l) => l.type === "symbol" || above.includes(l.id))?.id;
 }
 
 function cleanStr(raw: unknown): string {
@@ -547,6 +729,116 @@ async function queryPointLayer(
     .filter((a) => Object.keys(a).length > 0);
 }
 
+/** ArcGIS identify menulis tanggal sebagai M/D/YYYY; tampilkan ISO supaya tidak terbaca terbalik. */
+function isoDate(raw: unknown): string {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(cleanStr(raw));
+  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : formatEpochDate(raw);
+}
+
+const swatchFor = (id: EsdmOverlayId, labelEn: string) =>
+  ESDM_OVERLAYS.find((d) => d.id === id)?.legend.find((l) => l.labelEn === labelEn)?.color;
+
+const BASIN_STATUS: Array<[RegExp, string]> = [
+  [/producing/i, "Producing"],
+  [/discovery/i, "Discovery"],
+  [/unexplored.*(no|limited)/i, "Unexplored, limited data"],
+  [/unexplored/i, "Unexplored, data available"],
+  [/proven/i, "Prospect: proven petroleum system"],
+  [/indicat/i, "Prospect: indicated petroleum system"],
+];
+
+/** Pembaca atribut layer yang cukup satu kartu per fitur. Baris bernilai kosong dibuang oleh pemanggil. */
+const SIMPLE_INSPECTORS: Partial<
+  Record<EsdmOverlayId, (a: Record<string, unknown>, isEn: boolean) => EsdmOverlayHitItem>
+> = {
+  ppkh: (a, isEn) => {
+    const end = isoDate(a.tgl_berakh);
+    const kind = cleanStr(a.jenis_ppkh) || (isEn ? "Exploration" : "Eksplorasi");
+    return {
+      title: cleanStr(a.nama_ppkh) || cleanStr(a.no_ppkh),
+      subtitle: [kind, cleanStr(a.status)].filter(Boolean).join(" · "),
+      warnBadge: end && end < new Date().toISOString().slice(0, 10) ? (isEn ? "Decree date passed" : "Masa SK lewat") : undefined,
+      swatch: kind === "Tambang" ? "#2563eb" : kind === "Non Tambang" ? "#64748b" : "#06b6d4",
+      rows: [
+        { label: isEn ? "Decree" : "No. SK", value: cleanStr(a.no_ppkh) },
+        { label: isEn ? "Decree date" : "Tanggal SK", value: isoDate(a.tgl_ppkh) },
+        { label: isEn ? "Valid until" : "Berlaku s/d", value: end },
+        { label: isEn ? "Area" : "Luas", value: formatNum(a.luas_ppkh, "ha") },
+      ],
+    };
+  },
+  karst: (a, isEn) => {
+    const cls = cleanStr(a.KLSKBAK ?? a.klskbak);
+    const legend = ESDM_OVERLAYS.find((d) => d.id === "karst")!.legend.find((l) => l.labelId.startsWith(`${cls} `));
+    return {
+      title: cleanStr(a.NAMOBJ ?? a.namobj).replace(/_/g, " "),
+      subtitle: legend ? (isEn ? legend.labelEn : legend.labelId) : undefined,
+      swatch: legend?.color,
+      rows: [{ label: isEn ? "Legal basis" : "Dasar hukum", value: cleanStr(a.SKKBAK ?? a.skkbak) }],
+      note: cleanStr(a.REMARK ?? a.remark) || undefined,
+    };
+  },
+  nonlogam: (a, isEn) => ({
+    title: cleanStr(a.namobj) || cleanStr(a.lokasibl),
+    subtitle: [cleanStr(a.jnskombl), cleanStr(a.kelkombl)].filter(Boolean).join(" · ") || undefined,
+    rows: [
+      { label: isEn ? "Site" : "Lokasi", value: cleanStr(a.lokasibl) },
+      { label: isEn ? "Exploration stage" : "Status penyelidikan", value: cleanStr(a.statdikbl) },
+      { label: isEn ? "Hypothetical" : "Hipotetik", value: formatNum(a.hipbl, "ton") },
+      { label: isEn ? "Inferred" : "Tereka", value: formatNum(a.trekabl, "ton") },
+      { label: isEn ? "Indicated" : "Tertunjuk", value: formatNum(a.tjukbl, "ton") },
+      { label: isEn ? "Measured" : "Terukur", value: formatNum(a.tkurbl, "ton") },
+      { label: isEn ? "Probable reserve" : "Cadangan terkira", value: formatNum(a.tkirabl, "ton") },
+      { label: isEn ? "Proved reserve" : "Cadangan terbukti", value: formatNum(a.tbuktibl, "ton") },
+    ],
+    note: cleanStr(a.remark) || undefined,
+  }),
+  panasbumi: (a, isEn) => ({
+    title: cleanStr(a.namobj),
+    subtitle: cleanStr(a.statdikpb) || undefined,
+    rows: [
+      {
+        label: isEn ? "Reservoir temperature" : "Suhu reservoir",
+        value: [formatNum(a.temprsv, "°C"), cleanStr(a.klstmp)].filter(Boolean).join(" · "),
+      },
+      { label: isEn ? "Speculative" : "Spekulatif", value: formatNum(a.spekpb, "MWe") },
+      { label: isEn ? "Hypothetical" : "Hipotetik", value: formatNum(a.hippb, "MWe") },
+      { label: isEn ? "Possible reserve" : "Cadangan mungkin", value: formatNum(a.mgkinpb, "MWe") },
+      { label: isEn ? "Probable reserve" : "Cadangan terduga", value: formatNum(a.tdugapb, "MWe") },
+      { label: isEn ? "Proven reserve" : "Cadangan terbukti", value: formatNum(a.tbuktipb, "MWe") },
+      { label: isEn ? "Installed" : "Terpasang", value: formatNum(a.tpaspb, "MWe") },
+    ],
+    note: cleanStr(a.remark) || undefined,
+  }),
+  gempa: (a) => {
+    // identify mengembalikan alias kolom, bukan nama kolom
+    const zone = cleanStr(a["Pembagian Kawasan Rawan Bencana"] ?? a.kelas);
+    const level = /sangat rendah/i.test(zone) ? "Very low" : /rendah/i.test(zone) ? "Low" : /menengah/i.test(zone) ? "Moderate" : "High";
+    return {
+      title: zone,
+      swatch: swatchFor("gempa", level),
+      rows: [],
+      note: cleanStr(a["Kawasan Berpotensi Terlanda Goncangan"] ?? a.namobj) || undefined,
+    };
+  },
+  cekungan: (a, isEn) => {
+    const raw = cleanStr(a.stat2022);
+    const legend = ESDM_OVERLAYS.find((d) => d.id === "cekungan")!.legend.find(
+      (l) => l.labelEn === BASIN_STATUS.find(([re]) => re.test(raw))?.[1],
+    );
+    const name = cleanStr(a.basin_name) || cleanStr(a.name);
+    return {
+      title: name && (isEn ? `${name} Basin` : `Cekungan ${name}`),
+      subtitle: legend ? (isEn ? legend.labelEn : legend.labelId) : raw || undefined,
+      swatch: legend?.color,
+      rows: [
+        { label: isEn ? "Tectonic setting" : "Tatanan tektonik", value: cleanStr(a.tec_exp) },
+        { label: isEn ? "Area" : "Luas", value: formatNum(a.area_sqkm, "km²", 0) },
+      ],
+    };
+  },
+};
+
 export async function querySingleOverlayAtPoint(
   def: EsdmOverlayDef,
   lng: number,
@@ -595,6 +887,23 @@ export async function querySingleOverlayAtPoint(
       const fields = "nama_usaha,badan_usah,komoditas,kegiatan,jenis_izin,sk_iup,kode_wiup,luas_sk,nama_prov,nama_kab,pejabat,tgl_akhir,join_count,nama_ppkh,no_ppkh,luas_ppkh,jenis_ppkh,status,tgl_berakh";
       const attrs = await queryPointLayer(def.serviceUrl, lng, lat, fields, "join_count > 0", signal);
       return { ...base, items: parseWiupAttributes(attrs, { isEn, requirePpkh: true, showForest: false }) };
+    }
+
+    const inspect = SIMPLE_INSPECTORS[def.id];
+    if (inspect) {
+      const tolerance = def.id === "nonlogam" || def.id === "panasbumi" ? 12 : 3;
+      const attrs = await identifyArcGis(def.serviceUrl, lng, lat, view, tolerance, signal);
+      const seen = new Set<string>();
+      const items: EsdmOverlayHitItem[] = [];
+      for (const a of attrs) {
+        const item = inspect(a, isEn);
+        item.rows = item.rows.filter((r) => r.value);
+        const key = JSON.stringify(item);
+        if (!item.title || seen.has(key)) continue;
+        seen.add(key);
+        items.push(item);
+      }
+      return { ...base, items: items.slice(0, 8) };
     }
 
     if (def.id === "hutan") {
@@ -1461,8 +1770,23 @@ export function renderActiveLegendHtml(activeIds: EsdmOverlayId[]): string {
 }
 
 export function createEsdmOverlays(map: maplibregl.Map, onChange: () => void) {
+  const DEFAULT_OPACITY = 78;
+  /** Urutan sisipan = urutan tumpukan: yang terakhir dinyalakan ada paling atas. */
   const active = new Set<EsdmOverlayId>();
-  let opacity = 0.78;
+  const opacity = new Map<EsdmOverlayId, number>();
+  const clampPct = (n: number) => Math.max(10, Math.min(100, Math.round(n)));
+  const opacityOf = (id: EsdmOverlayId) => opacity.get(id) ?? DEFAULT_OPACITY;
+
+  // Pilihan overlay kunjungan sebelumnya; id yang tidak dikenal (versi lama) dilewati
+  const saved = loadSession().overlays;
+  for (const o of Array.isArray(saved) ? saved : []) {
+    const def = ESDM_OVERLAYS.find((d) => d.id === o?.id);
+    if (!def) continue;
+    active.add(def.id);
+    if (Number.isFinite(o.opacity)) opacity.set(def.id, clampPct(o.opacity));
+  }
+  const persist = () => saveSession({ overlays: [...active].map((id) => ({ id, opacity: opacityOf(id) })) });
+
   let focusGeojson: EsdmFocusGeoJson | null = null;
   const FOCUS_SRC = "esdm-focus-src";
   const FOCUS_FILL = "esdm-focus-fill";
@@ -1501,91 +1825,118 @@ export function createEsdmOverlays(map: maplibregl.Map, onChange: () => void) {
     if (!styleReady(map)) return;
     const srcId = SRC_PREFIX + def.id;
     const lyrId = LYR_PREFIX + def.id;
-    const on = active.has(def.id);
-    if (on) {
-      if (!map.getSource(srcId)) {
-        map.addSource(srcId, {
-          type: "raster",
-          tiles: [buildOverlayTileUrl(def)],
-          tileSize: 512,
-          attribution: '© <a href="https://geoportal.esdm.go.id/" target="_blank" rel="noopener">Geoportal ESDM</a>',
-        });
-      }
-      if (!map.getLayer(lyrId)) {
-        map.addLayer(
-          {
-            id: lyrId,
-            type: "raster",
-            source: srcId,
-            paint: { "raster-opacity": opacity, "raster-fade-duration": 150 },
-          },
-          firstOverlayAnchor(map),
-        );
-      } else {
-        map.setLayoutProperty(lyrId, "visibility", "visible");
-        map.setPaintProperty(lyrId, "raster-opacity", opacity);
-      }
-    } else if (map.getLayer(lyrId)) {
-      map.setLayoutProperty(lyrId, "visibility", "none");
+    if (!active.has(def.id)) {
+      if (map.getLayer(lyrId)) map.setLayoutProperty(lyrId, "visibility", "none");
+      return;
+    }
+    if (!map.getSource(srcId)) {
+      map.addSource(srcId, {
+        type: "raster",
+        tiles: [buildOverlayTileUrl(def)],
+        tileSize: 512,
+        attribution: '© <a href="https://geoportal.esdm.go.id/" target="_blank" rel="noopener">Geoportal ESDM</a>',
+      });
+    }
+    const alpha = opacityOf(def.id) / 100;
+    if (!map.getLayer(lyrId)) {
+      map.addLayer(
+        { id: lyrId, type: "raster", source: srcId, paint: { "raster-opacity": alpha, "raster-fade-duration": 150 } },
+        firstOverlayAnchor(map),
+      );
+    } else {
+      map.setLayoutProperty(lyrId, "visibility", "visible");
+      map.setPaintProperty(lyrId, "raster-opacity", alpha);
+      map.moveLayer(lyrId, firstOverlayAnchor(map));
     }
   }
 
   function refresh() {
-    for (const def of ESDM_OVERLAYS) applyLayer(def);
+    for (const id of active) applyLayer(ESDM_OVERLAYS.find((d) => d.id === id)!);
     applyFocus();
   }
 
   function toggle(id: EsdmOverlayId, force?: boolean): boolean {
     const next = force !== undefined ? force : !active.has(id);
+    active.delete(id);
     if (next) active.add(id);
-    else active.delete(id);
     const def = ESDM_OVERLAYS.find((d) => d.id === id);
     if (def) applyLayer(def);
+    persist();
     onChange();
     return next;
   }
 
-  function setOpacity(pct: number) {
-    opacity = Math.max(0.1, Math.min(1, pct / 100));
-    if (!styleReady(map)) return;
-    for (const id of active) {
-      const lyrId = LYR_PREFIX + id;
-      if (map.getLayer(lyrId)) map.setPaintProperty(lyrId, "raster-opacity", opacity);
-    }
+  function setOpacity(id: EsdmOverlayId, pct: number) {
+    opacity.set(id, clampPct(pct));
+    const lyrId = LYR_PREFIX + id;
+    if (styleReady(map) && map.getLayer(lyrId)) map.setPaintProperty(lyrId, "raster-opacity", opacityOf(id) / 100);
   }
 
   function clearAll() {
-    for (const id of [...active]) {
-      active.delete(id);
-      const def = ESDM_OVERLAYS.find((d) => d.id === id);
-      if (def) applyLayer(def);
-    }
+    const ids = [...active];
+    active.clear();
+    for (const id of ids) applyLayer(ESDM_OVERLAYS.find((d) => d.id === id)!);
+    persist();
     onChange();
+  }
+
+  function rowHtml(d: EsdmOverlayDef, isEn: boolean): string {
+    const on = active.has(d.id);
+    const name = esc(isEn ? d.nameEn : d.nameId);
+    const slider = on
+      ? `<div class="esdm-row-op">
+          <input type="range" data-esdm-op="${d.id}" min="10" max="100" step="5" value="${opacityOf(d.id)}" aria-label="${esc(t("esdmOpacity"))}: ${name}" title="${esc(t("esdmOpacity"))}" />
+          <output>${opacityOf(d.id)}%</output>
+        </div>`
+      : "";
+    return `<div class="esdm-row${on ? " is-on" : ""}">
+      <label class="esdm-item${on ? " is-on" : ""}">
+        <input type="checkbox" data-esdm="${d.id}" ${on ? "checked" : ""} />
+        <span class="esdm-dot" style="background:${d.dot}" aria-hidden="true"></span>
+        <span class="esdm-meta"><b>${name}</b><small>${esc(isEn ? d.tagEn : d.tagId)}</small></span>
+      </label>${slider}
+    </div>`;
   }
 
   function renderCheckboxes(containers: HTMLElement[]) {
     const isEn = getLang() === "en";
     for (const el of containers) {
-      el.innerHTML = ESDM_OVERLAYS.map((d) => {
-        const checked = active.has(d.id);
-        const name = isEn ? d.nameEn : d.nameId;
-        const tag = isEn ? d.tagEn : d.tagId;
-        return `<label class="esdm-item${checked ? " is-on" : ""}">
-          <input type="checkbox" data-esdm="${d.id}" ${checked ? "checked" : ""} />
-          <span class="esdm-dot" style="background:${d.dot}" aria-hidden="true"></span>
-          <span class="esdm-meta"><b>${esc(name)}</b><small>${esc(tag)}</small></span>
-        </label>`;
+      // Render ulang mengganti isi: pertahankan grup yang terbuka dan fokus keyboard
+      const first = !el.firstElementChild;
+      const open = new Set([...el.querySelectorAll<HTMLElement>("details[open]")].map((d) => d.dataset.esdmGroup));
+      const focused = el.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.esdm : undefined;
+      el.innerHTML = ESDM_GROUPS.map((g) => {
+        const defs = ESDM_OVERLAYS.filter((d) => d.group === g.id);
+        const n = defs.filter((d) => active.has(d.id)).length;
+        const isOpen = first ? n > 0 : open.has(g.id);
+        return `<details class="esdm-group" data-esdm-group="${g.id}"${isOpen ? " open" : ""}>
+          <summary><span>${esc(isEn ? g.nameEn : g.nameId)}</span>${n ? `<b class="overlay-badge">${n}</b>` : `<small>${defs.length}</small>`}</summary>
+          <div class="esdm-group-body">${defs.map((d) => rowHtml(d, isEn)).join("")}</div>
+        </details>`;
       }).join("");
       el.querySelectorAll<HTMLInputElement>("input[data-esdm]").forEach((cb) => {
         cb.addEventListener("change", () => {
           toggle(cb.dataset.esdm as EsdmOverlayId, cb.checked);
         });
       });
+      el.querySelectorAll<HTMLInputElement>("input[data-esdm-op]").forEach((range) => {
+        const id = range.dataset.esdmOp as EsdmOverlayId;
+        range.addEventListener("input", () => {
+          setOpacity(id, Number(range.value));
+          // Slider yang sama ada di sidebar dan popover
+          document.querySelectorAll<HTMLInputElement>(`input[data-esdm-op="${id}"]`).forEach((other) => {
+            other.value = String(opacityOf(id));
+            (other.nextElementSibling as HTMLElement).textContent = `${opacityOf(id)}%`;
+          });
+        });
+        range.addEventListener("change", persist);
+      });
+      if (focused) el.querySelector<HTMLElement>(`input[data-esdm="${focused}"]`)?.focus();
     }
   }
 
   function renderLegends(containers: HTMLElement[]) {
-    const html = renderActiveLegendHtml([...active]);
+    const html = renderActiveLegendHtml([...active].reverse());
     for (const el of containers) {
       el.innerHTML = html;
       el.hidden = !html;
@@ -1596,8 +1947,6 @@ export function createEsdmOverlays(map: maplibregl.Map, onChange: () => void) {
     toggle,
     clearAll,
     refresh,
-    setOpacity,
-    getOpacity: () => Math.round(opacity * 100),
     activeIds: () => [...active],
     count: () => active.size,
     isActive: (id: EsdmOverlayId) => active.has(id),

@@ -3,9 +3,11 @@
 import maplibregl from "maplibre-gl";
 import { esc, safeColor } from "./detail";
 import { getLang, t } from "./i18n";
+import { idbStore } from "./idb";
 import { QUERY_LAYERS, styleReady } from "./layers";
 import { LITH_CLASSES } from "./lithology";
 import type { NationalUnit } from "./search";
+import { WP_LAYER } from "./waypoints";
 import { crc32 } from "./zip";
 
 export interface ImportedFeatureCollection {
@@ -83,10 +85,27 @@ export interface PrjSpec {
   isSouth: boolean;
 }
 
+/** Pesan galat untuk proyeksi yang dikenali tetapi belum didukung. */
+export const CRS_UNSUPPORTED = "unsupported-crs";
+
+/** CRS dari anggota "crs" GeoJSON lama (QGIS menulis urn:ogc:def:crs:EPSG::32748), null bila tidak ada. */
+function geojsonCrsSpec(obj: { crs?: { properties?: { name?: unknown } } }): PrjSpec | null {
+  const m = String(obj.crs?.properties?.name ?? "").match(/EPSG:+(\d+)$/i);
+  const code = Number(m?.[1]);
+  if (code === 3857) return { mode: "mercator", zone: 48, isSouth: true };
+  if ((code >= 32646 && code <= 32654) || (code >= 32746 && code <= 32754)) {
+    return { mode: "utm", zone: code % 100, isSouth: code > 32700 };
+  }
+  return null;
+}
+
 export function detectPrjSpec(prjText: string | null, fallbackZone: number, fallbackSouth: boolean): PrjSpec {
   if (!prjText) return { mode: "wgs84", zone: fallbackZone, isSouth: fallbackSouth };
   const s = prjText.toUpperCase();
-  if (s.includes("MERCATOR") || s.includes("3857") || s.includes("900913")) {
+  // TM-3 (BPN) memakai false easting/skala lain; dibaca sebagai UTM posisinya bergeser ratusan km, jadi ditolak terang-terangan.
+  if (/TM[-_ ]?3[\s_]*ZONE|FALSE_EASTING"\s*,\s*200000(\.0*)?\s*\]/.test(s)) throw new Error(CRS_UNSUPPORTED);
+  // Setiap .prj UTM memuat "Transverse_Mercator": itu bukan Web Mercator.
+  if (s.replace(/TRANSVERSE[\s_]MERCATOR/g, "").includes("MERCATOR") || s.includes("3857") || s.includes("900913")) {
     return { mode: "mercator", zone: fallbackZone, isSouth: fallbackSouth };
   }
   const utmMatch = s.match(/UTM[\s_]*ZONE[\s_]*(\d{2})\s*([NS])?/i) || s.match(/ZONE[\s_]*(\d{2})\s*([NS])?/i);
@@ -246,7 +265,8 @@ function parseShpBuffer(buf: ArrayBuffer): Array<{ type: "Point" | "MultiPoint" 
   return geoms;
 }
 
-function parseDbfBuffer(buf: ArrayBuffer): Record<string, unknown>[] {
+/** Satu entri per record .shp; baris yang ditandai terhapus menjadi null agar atribut tidak bergeser ke fitur lain. */
+function parseDbfBuffer(buf: ArrayBuffer): (Record<string, unknown> | null)[] {
   const dv = new DataView(buf);
   const bytes = new Uint8Array(buf);
   if (buf.byteLength < 32) return [];
@@ -267,10 +287,12 @@ function parseDbfBuffer(buf: ArrayBuffer): Record<string, unknown>[] {
     fOff += 32;
   }
 
-  const rows: Record<string, unknown>[] = [];
+  const rows: (Record<string, unknown> | null)[] = [];
   let rOff = headerLen;
   for (let r = 0; r < numRecords && rOff + recordLen <= buf.byteLength; r++) {
-    if (bytes[rOff] !== 0x2a) {
+    if (bytes[rOff] === 0x2a) {
+      rows.push(null);
+    } else {
       const row: Record<string, unknown> = {};
       let cOff = rOff + 1;
       for (const f of fields) {
@@ -347,109 +369,107 @@ function parseKmlText(text: string): ImportedFeatureCollection {
   const placemarks = Array.from(doc.querySelectorAll("Placemark"));
   const features: ImportedFeatureCollection["features"] = [];
 
+  const tuples = (el: Element | null): [number, number][] =>
+    (el?.textContent ?? "")
+      .trim()
+      .split(/\s+/)
+      .map((tok) => tok.split(",").map(Number))
+      .filter((arr) => arr.length >= 2 && Number.isFinite(arr[0]) && Number.isFinite(arr[1]))
+      .map((arr) => [arr[0], arr[1]]);
+
+  // Satu Placemark bisa memuat MultiGeometry: setiap geometri menjadi fitur sendiri, cincin dalam menjadi lubang.
   for (const pm of placemarks) {
     const name = pm.querySelector("name")?.textContent?.trim() || "KML Feature";
-    const polyCoords = pm.querySelector("Polygon coordinates")?.textContent?.trim();
-    const lineCoords = pm.querySelector("LineString coordinates")?.textContent?.trim();
-    const ptCoords = pm.querySelector("Point coordinates")?.textContent?.trim();
-
-    const parseTuples = (raw: string): [number, number][] =>
-      raw
-        .split(/\s+/)
-        .map((tok) => tok.split(",").map(Number))
-        .filter((arr) => arr.length >= 2 && Number.isFinite(arr[0]) && Number.isFinite(arr[1]))
-        .map((arr) => [arr[0], arr[1]]);
-
-    if (polyCoords) {
-      const ring = parseTuples(polyCoords);
-      if (ring.length >= 3) {
-        features.push({ type: "Feature", properties: { name }, geometry: { type: "Polygon", coordinates: [ring] } });
-      }
-    } else if (lineCoords) {
-      const pts = parseTuples(lineCoords);
-      if (pts.length >= 2) {
-        features.push({ type: "Feature", properties: { name }, geometry: { type: "LineString", coordinates: pts } });
-      }
-    } else if (ptCoords) {
-      const pts = parseTuples(ptCoords);
-      if (pts.length >= 1) {
-        features.push({ type: "Feature", properties: { name }, geometry: { type: "Point", coordinates: pts[0] } });
-      }
-    }
+    const add = (geometry: ImportedFeatureCollection["features"][number]["geometry"]) =>
+      features.push({ type: "Feature", properties: { name }, geometry });
+    pm.querySelectorAll("Polygon").forEach((poly) => {
+      const outer = tuples(poly.querySelector("outerBoundaryIs coordinates") ?? poly.querySelector("coordinates"));
+      const holes = Array.from(poly.querySelectorAll("innerBoundaryIs coordinates")).map(tuples).filter((r) => r.length >= 3);
+      if (outer.length >= 3) add({ type: "Polygon", coordinates: [outer, ...holes] });
+    });
+    pm.querySelectorAll("LineString > coordinates").forEach((el) => {
+      const pts = tuples(el);
+      if (pts.length >= 2) add({ type: "LineString", coordinates: pts });
+    });
+    pm.querySelectorAll("Point > coordinates").forEach((el) => {
+      const pts = tuples(el);
+      if (pts.length) add({ type: "Point", coordinates: pts[0] });
+    });
   }
   return { type: "FeatureCollection", features };
 }
 
+export interface ParsedLayer {
+  name: string;
+  rawFc: ImportedFeatureCollection;
+  prjSpec: PrjSpec;
+}
+
+/** Satu layer per .shp / .geojson / .kml, termasuk beberapa shapefile dalam satu ZIP. Pasangan .dbf/.prj dicocokkan lewat nama dasar. */
 export async function parseImportedFiles(
-  fileList: FileList,
+  fileList: FileList | File[],
   fallbackZone = 48,
   fallbackSouth = true,
-): Promise<{ name: string; rawFc: ImportedFeatureCollection; prjSpec: PrjSpec }> {
+): Promise<ParsedLayer[]> {
   const files = Array.from(fileList);
-  const first = files[0];
-  if (!first) throw new Error("No file selected");
-  const lower = first.name.toLowerCase();
+  if (!files.length) throw new Error("No file selected");
+  const wgs84: PrjSpec = { mode: "wgs84", zone: fallbackZone, isSouth: fallbackSouth };
+  const utf8 = (b: ArrayBuffer) => new TextDecoder("utf-8", { fatal: false }).decode(b);
 
-  if (lower.endsWith(".geojson") || lower.endsWith(".json")) {
-    const text = await first.text();
-    const obj = JSON.parse(text);
-    const rawFc: ImportedFeatureCollection =
-      obj.type === "FeatureCollection"
-        ? obj
-        : obj.type === "Feature"
-          ? { type: "FeatureCollection", features: [obj] }
-          : { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: obj }] };
-    return { name: first.name, rawFc, prjSpec: { mode: "wgs84", zone: fallbackZone, isSouth: fallbackSouth } };
-  }
-
-  if (lower.endsWith(".kml")) {
-    const text = await first.text();
-    return {
-      name: first.name,
-      rawFc: parseKmlText(text),
-      prjSpec: { mode: "wgs84", zone: fallbackZone, isSouth: fallbackSouth },
-    };
-  }
-
-  let shpBuf: ArrayBuffer | null = null;
-  let dbfBuf: ArrayBuffer | null = null;
-  let prjText: string | null = null;
-
-  if (lower.endsWith(".zip")) {
-    const entries = await unzipEntries(await first.arrayBuffer());
-    for (const [k, v] of entries.entries()) {
-      const kl = k.toLowerCase();
-      if (kl.endsWith(".shp") && !shpBuf) shpBuf = v;
-      if (kl.endsWith(".dbf") && !dbfBuf) dbfBuf = v;
-      if (kl.endsWith(".prj") && !prjText) prjText = new TextDecoder("utf-8", { fatal: false }).decode(v);
+  const entries = new Map<string, ArrayBuffer>();
+  for (const f of files) {
+    const buf = await f.arrayBuffer();
+    if (!/\.(zip|kmz)$/i.test(f.name)) {
+      entries.set(f.name, buf);
+      continue;
     }
-  } else {
-    for (const f of files) {
-      const fl = f.name.toLowerCase();
-      if (fl.endsWith(".shp")) shpBuf = await f.arrayBuffer();
-      if (fl.endsWith(".dbf")) dbfBuf = await f.arrayBuffer();
-      if (fl.endsWith(".prj")) prjText = await f.text();
+    const stem = f.name.replace(/\.[^.]+$/, "");
+    const inner = [...(await unzipEntries(buf))].filter(
+      // macOS menyisipkan salinan metadata "__MACOSX/._nama.shp" yang bukan shapefile
+      ([k]) => !k.startsWith("__MACOSX/") && !k.split("/").pop()!.startsWith("._"),
+    );
+    const single = inner.filter(([k]) => /\.(shp|geojson|json|kml)$/i.test(k)).length === 1;
+    for (const [k, v] of inner) {
+      // Arsip berisi satu layer memakai nama arsipnya; selain itu nama tiap layer di dalam arsip
+      entries.set(single ? `${stem}${k.slice(k.lastIndexOf("."))}` : `${stem}/${k}`, v);
     }
   }
-
-  if (!shpBuf) throw new Error("No .shp / .geojson / .kml found");
-  const geoms = parseShpBuffer(shpBuf);
-  const attrs = dbfBuf ? parseDbfBuffer(dbfBuf) : [];
-  const features: ImportedFeatureCollection["features"] = [];
-  geoms.forEach((g, idx) => {
-    if (g) {
-      features.push({
-        type: "Feature",
-        properties: attrs[idx] ?? { FID: idx },
-        geometry: g,
-      });
-    }
-  });
-  return {
-    name: first.name,
-    rawFc: { type: "FeatureCollection", features },
-    prjSpec: detectPrjSpec(prjText, fallbackZone, fallbackSouth),
+  const sibling = (shpName: string, ext: string): ArrayBuffer | null => {
+    const want = shpName.replace(/\.shp$/i, ext).toLowerCase();
+    for (const [k, v] of entries) if (k.toLowerCase() === want) return v;
+    return null;
   };
+
+  const out: ParsedLayer[] = [];
+  for (const [path, buf] of entries) {
+    const name = path.split("/").pop()!;
+    if (/\.(geojson|json)$/i.test(name)) {
+      const obj = JSON.parse(utf8(buf));
+      const feats: ImportedFeatureCollection["features"] =
+        obj.type === "FeatureCollection" ? obj.features : obj.type === "Feature" ? [obj] : [{ type: "Feature", properties: {}, geometry: obj }];
+      out.push({
+        name,
+        // Geometri null sah di GeoJSON, tetapi tidak bisa digambar
+        rawFc: { type: "FeatureCollection", features: feats.filter((f) => Array.isArray(f?.geometry?.coordinates)) },
+        prjSpec: geojsonCrsSpec(obj) ?? wgs84,
+      });
+    } else if (/\.kml$/i.test(name)) {
+      out.push({ name, rawFc: parseKmlText(utf8(buf)), prjSpec: wgs84 });
+    } else if (/\.shp$/i.test(name)) {
+      const dbf = sibling(path, ".dbf");
+      const prj = sibling(path, ".prj");
+      const attrs = dbf ? parseDbfBuffer(dbf) : [];
+      const features: ImportedFeatureCollection["features"] = [];
+      parseShpBuffer(buf).forEach((geometry, idx) => {
+        if (geometry && attrs[idx] !== null) {
+          features.push({ type: "Feature", properties: attrs[idx] ?? { FID: idx }, geometry });
+        }
+      });
+      out.push({ name, rawFc: { type: "FeatureCollection", features }, prjSpec: detectPrjSpec(prj ? utf8(prj) : null, fallbackZone, fallbackSouth) });
+    }
+  }
+  if (!out.length) throw new Error("No .shp / .geojson / .kml found");
+  return out;
 }
 
 export function computeGeojsonBboxAndSamplePoints(fc: ImportedFeatureCollection): {
@@ -499,53 +519,127 @@ export function computeGeojsonBboxAndSamplePoints(fc: ImportedFeatureCollection)
   };
 }
 
+
+// ---------- Layer Saya: daftar layer impor, tersimpan di IndexedDB browser ini ----------
+/** Bentuk tersimpan. rawFc disimpan apa adanya supaya CRS tetap bisa dikoreksi setelah halaman dimuat ulang. */
+interface StoredLayer {
+  id: string;
+  name: string;
+  color: string;
+  visible: boolean;
+  addedAt: number;
+  spec: PrjSpec;
+  rawFc: ImportedFeatureCollection;
+}
+
+interface UnitHit {
+  formation: string;
+  symbol: string;
+  lith: string;
+  age: string;
+  color: string;
+}
+
+interface UserLayer extends StoredLayer {
+  fc: ImportedFeatureCollection;
+  bbox: [[number, number], [number, number]] | null;
+  center: [number, number] | null;
+  samples: [number, number][];
+  /** Unit yang terbaca dari peta saat layer berada di layar; dipakai ulang ketika peta digeser ke tempat lain. */
+  hits: Map<string, UnitHit>;
+}
+
+/** Warna awal bergilir; sengaja di luar palet umur/litologi. */
+const LAYER_COLORS = ["#E11D48", "#2563EB", "#7C3AED", "#C2410C", "#0E7490", "#111827"];
+const P_COLOR = "__obColor";
+const P_LAYER = "__obLayer";
+
+const idb = idbStore("geoatlas-layers", "layers");
+
+const hydrate = (l: StoredLayer): UserLayer => {
+  const { fc, usedSpec } = reprojectFeatureCollection(l.rawFc, l.spec);
+  return { ...l, spec: usedSpec, fc, ...computeGeojsonBboxAndSamplePoints(fc), hits: new Map() };
+};
+
+const crsLabel = (s: PrjSpec) =>
+  s.mode === "utm" ? `UTM ${s.zone}${s.isSouth ? "S" : "N"}` : s.mode === "mercator" ? "Web Mercator" : "WGS84";
+
 export function createShpImportController(
   map: maplibregl.Map,
   onNavigate: () => void,
   toast: (msg: string) => void,
   getNationalUnits?: () => NationalUnit[],
+  opts: {
+    /** Dipanggil saat jumlah atau visibilitas layer berubah. */
+    onChange?: () => void;
+    /** true saat klik peta sedang dipakai alat lain (menggambar lintasan, menempatkan waypoint). */
+    isBusy?: () => boolean;
+  } = {},
 ) {
   const input = document.getElementById("shpFileInput") as HTMLInputElement | null;
-  const triggerBtn = document.getElementById("shpImportBtn") as HTMLButtonElement | null;
-  const focusBtn = document.getElementById("shpFocusBtn") as HTMLButtonElement | null;
   const clearBtn = document.getElementById("shpClearBtn") as HTMLButtonElement | null;
   const summaryEl = document.getElementById("shpImportSummary") as HTMLElement | null;
+  const listEl = document.getElementById("shpLayerList");
 
-  let currentName = "";
-  let currentRawFc: ImportedFeatureCollection | null = null;
-  let currentFc: ImportedFeatureCollection | null = null;
-  let currentSpec: PrjSpec = { mode: "wgs84", zone: 48, isSouth: true };
-  let currentBbox: [[number, number], [number, number]] | null = null;
-  let currentCenter: [number, number] | null = null;
-  let currentSamples: [number, number][] = [];
-  let pinMarker: maplibregl.Marker | null = null;
+  let layers: UserLayer[] = [];
+  let activeId = "";
+  /** false setelah gagal menyimpan (kuota penuh, mode privat): daftar menulis bahwa layer tidak tersimpan. */
+  let stored = true;
+  let pins: maplibregl.Marker[] = [];
 
-  const updatePinMarker = () => {
-    if (pinMarker) {
-      pinMarker.remove();
-      pinMarker = null;
+  const active = () => layers.find((l) => l.id === activeId);
+
+  const save = async (l: UserLayer): Promise<boolean> => {
+    const { id, name, color, visible, addedAt, spec, rawFc } = l;
+    try {
+      await idb("readwrite", (s) => s.put({ id, name, color, visible, addedAt, spec, rawFc } satisfies StoredLayer));
+      return true;
+    } catch (e) {
+      console.warn("[layers] save", e);
+      stored = false;
+      renderList();
+      return false;
     }
-    if (!currentCenter || !currentFc || !currentFc.features.length) return;
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "shp-pin-marker";
-    el.title = currentName;
-    el.innerHTML = `<span class="shp-pin-dot"></span><span class="shp-pin-label">${esc(currentName.replace(/\.(zip|shp|geojson|json|kml)$/i, ""))}</span>`;
-    el.addEventListener("click", (e) => {
-      e.stopPropagation();
-      zoomToLayer();
-    });
-    pinMarker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(currentCenter).addTo(map);
   };
 
-  const ensureLayers = () => {
+  const syncPins = () => {
+    pins.forEach((m) => m.remove());
+    pins = [];
+    for (const l of layers) {
+      if (!l.visible || !l.center) continue;
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "shp-pin-marker";
+      el.title = l.name;
+      el.style.background = safeColor(l.color, LAYER_COLORS[0]);
+      el.innerHTML = `<span class="shp-pin-dot"></span><span class="shp-pin-label">${esc(l.name.replace(/\.[a-z]+$/i, ""))}</span>`;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        focusLayer(l);
+      });
+      pins.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(l.center).addTo(map));
+    }
+  };
+
+  /** Gabungan semua layer yang tampil; warna dan id layer dititipkan sebagai properti fitur. */
+  const visibleData = (): ImportedFeatureCollection => ({
+    type: "FeatureCollection",
+    features: layers
+      .filter((l) => l.visible)
+      .flatMap((l) =>
+        l.fc.features.map((f) => ({
+          ...f,
+          properties: { ...f.properties, [P_COLOR]: safeColor(l.color, LAYER_COLORS[0]), [P_LAYER]: l.id },
+        })),
+      ),
+  });
+
+  const syncSource = () => {
     try {
       if (!styleReady(map)) return;
+      const color: maplibregl.ExpressionSpecification = ["get", P_COLOR];
       if (!map.getSource(IMPORT_SRC)) {
-        map.addSource(IMPORT_SRC, {
-          type: "geojson",
-          data: currentFc ?? { type: "FeatureCollection", features: [] },
-        });
+        map.addSource(IMPORT_SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       }
       if (!map.getLayer(IMPORT_FILL)) {
         map.addLayer({
@@ -553,10 +647,7 @@ export function createShpImportController(
           type: "fill",
           source: IMPORT_SRC,
           filter: ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]],
-          paint: {
-            "fill-color": "#E11D48",
-            "fill-opacity": 0.26,
-          },
+          paint: { "fill-color": color, "fill-opacity": 0.14 },
         });
       }
       if (!map.getLayer(IMPORT_HALO)) {
@@ -564,23 +655,11 @@ export function createShpImportController(
           id: IMPORT_HALO,
           type: "line",
           source: IMPORT_SRC,
-          paint: {
-            "line-color": "#FFFFFF",
-            "line-width": 5.5,
-            "line-opacity": 0.92,
-          },
+          paint: { "line-color": "#FFFFFF", "line-width": 5.5, "line-opacity": 0.92 },
         });
       }
       if (!map.getLayer(IMPORT_LINE)) {
-        map.addLayer({
-          id: IMPORT_LINE,
-          type: "line",
-          source: IMPORT_SRC,
-          paint: {
-            "line-color": "#E11D48",
-            "line-width": 3,
-          },
-        });
+        map.addLayer({ id: IMPORT_LINE, type: "line", source: IMPORT_SRC, paint: { "line-color": color, "line-width": 3 } });
       }
       if (!map.getLayer(IMPORT_PTS)) {
         map.addLayer({
@@ -588,32 +667,28 @@ export function createShpImportController(
           type: "circle",
           source: IMPORT_SRC,
           filter: ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]],
-          paint: {
-            "circle-radius": 7,
-            "circle-color": "#E11D48",
-            "circle-stroke-color": "#FFFFFF",
-            "circle-stroke-width": 2.5,
-          },
+          paint: { "circle-radius": 7, "circle-color": color, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 },
         });
       }
-      // Pastikan layer SHP selalu berada paling atas di atas layer geologi
-      for (const lid of [IMPORT_FILL, IMPORT_HALO, IMPORT_LINE, IMPORT_PTS]) {
-        if (map.getLayer(lid)) map.moveLayer(lid);
-      }
+      // Di atas geologi dan overlay, tetapi di bawah lintasan, GPS, dan waypoint supaya data lapangan tidak tertutup
+      const above = map.getStyle().layers?.find((l) => ["transect-line", "gps-acc", WP_LAYER].includes(l.id))?.id;
+      for (const id of [IMPORT_FILL, IMPORT_HALO, IMPORT_LINE, IMPORT_PTS]) map.moveLayer(id, above);
+      (map.getSource(IMPORT_SRC) as maplibregl.GeoJSONSource).setData(
+        visibleData() as unknown as Parameters<maplibregl.GeoJSONSource["setData"]>[0],
+      );
     } catch {
-      // Style masih dimuat
+      // Style masih dimuat: refresh() dipanggil lagi saat style.load
     }
   };
 
-  const zoomToLayer = () => {
-    if (!currentBbox || !currentCenter) return;
+  const zoomTo = (bbox: UserLayer["bbox"]) => {
+    if (!bbox) return;
     onNavigate();
-    const [[minX, minY], [maxX, maxY]] = currentBbox;
-    const span = Math.max(Math.abs(maxX - minX), Math.abs(maxY - minY));
-    if (span < 0.002) {
-      map.flyTo({ center: currentCenter, zoom: 12.5, duration: 900, essential: true });
+    const [[minX, minY], [maxX, maxY]] = bbox;
+    if (Math.max(maxX - minX, maxY - minY) < 0.002) {
+      map.flyTo({ center: [(minX + maxX) / 2, (minY + maxY) / 2], zoom: 12.5, duration: 900, essential: true });
     } else {
-      map.fitBounds(currentBbox, {
+      map.fitBounds(bbox, {
         padding: { top: 80, right: 80, bottom: 80, left: window.innerWidth > 860 ? 380 : 80 },
         maxZoom: 13,
         duration: 900,
@@ -623,82 +698,118 @@ export function createShpImportController(
     map.once("idle", renderAudit);
   };
 
-  const renderAudit = () => {
-    if (!summaryEl) return;
-    if (!currentFc || !currentFc.features.length) {
-      summaryEl.hidden = true;
-      summaryEl.innerHTML = "";
-      if (focusBtn) focusBtn.hidden = true;
-      if (clearBtn) clearBtn.hidden = true;
-      return;
+  const focusLayer = (l: UserLayer) => {
+    activeId = l.id;
+    if (!l.visible) {
+      l.visible = true;
+      void save(l);
+      syncSource();
+      syncPins();
+      opts.onChange?.();
     }
+    renderList();
+    renderAudit();
+    zoomTo(l.bbox);
+  };
 
-    const lang = getLang();
-    let layers: string[] = [];
+  const renderList = () => {
+    // innerHTML mengganti elemen berfokus: kembalikan fokus keyboard ke kontrol yang sama
+    const focused = (document.activeElement as HTMLElement | null)?.dataset;
+    const hadFocus = Boolean(listEl?.contains(document.activeElement));
+    const rows = layers
+      .map((l) => {
+        const id = esc(l.id);
+        const name = esc(l.name);
+        return `<div class="esdm-item my-layer${l.visible ? " is-on" : ""}${l.id === activeId ? " is-active" : ""}">
+          <input type="checkbox" data-act="toggle" data-id="${id}"${l.visible ? " checked" : ""} aria-label="${esc(t("shpToggle"))}: ${name}" title="${esc(t("shpToggle"))}">
+          <input type="color" data-act="color" data-id="${id}" value="${safeColor(l.color, LAYER_COLORS[0])}" aria-label="${esc(t("shpColor"))}: ${name}" title="${esc(t("shpColor"))}">
+          <button type="button" class="my-layer-main" data-act="focus" data-id="${id}" title="${esc(t("shpFocusBtn"))}: ${name}">
+            <b>${name}</b><small>${l.fc.features.length} ${esc(t("shpFeaturesUnit"))} · ${crsLabel(l.spec)}</small>
+          </button>
+          <button type="button" class="my-layer-del" data-act="delete" data-id="${id}" aria-label="${esc(t("shpDelete"))}: ${name}" title="${esc(t("shpDelete"))}">
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5 H13.5 M6 4.5 V2.5 H10 V4.5 M4 4.5 L4.7 13.5 H11.3 L12 4.5 M6.8 7 V11 M9.2 7 V11" /></svg>
+          </button>
+        </div>`;
+      })
+      .join("");
+    const html = layers.length ? `${rows}<p class="opacity-hint">${esc(t(stored ? "shpStored" : "shpNotSaved"))}</p>` : `<p class="opacity-hint">${esc(t("shpNoLayers"))}</p>`;
+    if (listEl) listEl.innerHTML = html;
+    if (clearBtn) clearBtn.hidden = layers.length < 2;
+    if (hadFocus && focused?.act) {
+      listEl?.querySelector<HTMLElement>(`[data-act="${focused.act}"][data-id="${focused.id}"]`)?.focus();
+    }
+  };
+
+  /** Unit geologi di titik sampel layer, dibaca dari fitur yang sedang tergambar. */
+  const readHits = (l: UserLayer): Map<string, UnitHit> => {
+    const hits = new Map<string, UnitHit>();
+    let ql: string[] = [];
     try {
-      if (styleReady(map)) layers = QUERY_LAYERS.filter((id) => Boolean(map.getLayer(id)));
+      if (styleReady(map)) ql = QUERY_LAYERS.filter((id) => Boolean(map.getLayer(id)));
     } catch {
-      layers = [];
+      /* style masih dimuat */
     }
-    const hits = new Map<string, { formation: string; symbol: string; lith: string; age: string; color: string }>();
-
-    for (const [lng, lat] of currentSamples) {
+    if (!ql.length) return hits;
+    const isId = getLang() === "id";
+    for (const [lng, lat] of l.samples) {
       const pt = map.project([lng, lat]);
       let feat: maplibregl.MapGeoJSONFeature | undefined;
       try {
-        feat = layers.length
-          ? map.queryRenderedFeatures(
-              [
-                [pt.x - 5, pt.y - 5],
-                [pt.x + 5, pt.y + 5],
-              ],
-              { layers },
-            )[0]
-          : undefined;
+        feat = map.queryRenderedFeatures([[pt.x - 5, pt.y - 5], [pt.x + 5, pt.y + 5]], { layers: ql })[0];
       } catch {
         feat = undefined;
       }
-      if (feat) {
-        const p = (feat.properties ?? {}) as Record<string, unknown>;
-        const formation = String(p.formation || p.strat_name || p.name_orig || p.name || "").trim();
-        const symbol = String(p.symbol || "").trim();
-        if (formation || symbol) {
-          const lithId = String(p.lith_class || "");
-          const lithMeta = LITH_CLASSES.find((c) => c.id === lithId);
-          const lith = lithMeta ? (lang === "id" ? lithMeta.id_label : lithMeta.en) : String(p.lith || lithId || "—");
-          const age =
-            feat.source === "orebit"
-              ? [p.interval_base, p.interval_top].filter(Boolean).join("–")
-              : [p.b_int_name, p.t_int_name].filter(Boolean).join("–");
-          const color = String(p.color_hex || p.color || lithMeta?.color || "#D9DEE1");
-          const key = `${symbol}::${formation}`;
-          if (!hits.has(key)) hits.set(key, { formation: formation || symbol, symbol, lith, age, color });
-          continue;
-        }
-      }
-      // Fallback ke katalog unit nasional 8 wilayah bila tile sedang dimuat
-      const natUnits = getNationalUnits ? getNationalUnits() : [];
-      for (const u of natUnits) {
-        const [w, s, e, n] = u.bbox;
-        if (lng >= w && lng <= e && lat >= s && lat <= n) {
-          const lithMeta = LITH_CLASSES.find((c) => c.id === u.lith_class);
-          const lith = lithMeta ? (lang === "id" ? lithMeta.id_label : lithMeta.en) : u.lith_class;
-          const age = [u.interval_base, u.interval_top].filter(Boolean).join("–");
-          const key = `${u.symbol}::${u.formation}`;
-          if (!hits.has(key)) {
-            hits.set(key, {
-              formation: u.formation || u.symbol,
-              symbol: u.symbol,
-              lith,
-              age,
-              color: u.color_hex || lithMeta?.color || "#D9DEE1",
-            });
-          }
-          if (hits.size >= 6) break;
-        }
-      }
+      if (!feat) continue;
+      const p = (feat.properties ?? {}) as Record<string, unknown>;
+      const formation = String(p.formation || p.strat_name || p.name_orig || p.name || "").trim();
+      const symbol = String(p.symbol || "").trim();
+      if (!formation && !symbol) continue;
+      const lithId = String(p.lith_class || "");
+      const meta = LITH_CLASSES.find((c) => c.id === lithId);
+      const ages = feat.source === "orebit" ? [p.interval_base, p.interval_top] : [p.b_int, p.t_int];
+      hits.set(`${symbol}::${formation}`, {
+        formation: formation || symbol,
+        symbol,
+        lith: meta ? (isId ? meta.id_label : meta.en) : String(p.lith || lithId || "—"),
+        age: ages.filter(Boolean).join("–"),
+        color: String(p.color_hex || p.color || meta?.color || "#D9DEE1"),
+      });
     }
+    return hits;
+  };
 
+  /** Perkiraan sebelum peta terbaca: unit katalog yang kotak batasnya memuat titik sampel, bukan irisan sebenarnya. */
+  const catalogHits = (l: UserLayer): Map<string, UnitHit> => {
+    const hits = new Map<string, UnitHit>();
+    const isId = getLang() === "id";
+    for (const u of getNationalUnits?.() ?? []) {
+      const [w, s, e, n] = u.bbox;
+      if (!l.samples.some(([lng, lat]) => lng >= w && lng <= e && lat >= s && lat <= n)) continue;
+      const meta = LITH_CLASSES.find((c) => c.id === u.lith_class);
+      hits.set(`${u.symbol}::${u.formation}`, {
+        formation: u.formation || u.symbol,
+        symbol: u.symbol,
+        lith: meta ? (isId ? meta.id_label : meta.en) : u.lith_class,
+        age: [u.interval_base, u.interval_top].filter(Boolean).join("–"),
+        color: u.color_hex || meta?.color || "#D9DEE1",
+      });
+      if (hits.size >= 6) break;
+    }
+    return hits;
+  };
+
+  const renderAudit = () => {
+    if (!summaryEl) return;
+    const l = active();
+    if (!l) {
+      summaryEl.hidden = true;
+      summaryEl.innerHTML = "";
+      return;
+    }
+    const fresh = readHits(l);
+    if (fresh.size && fresh.size >= l.hits.size) l.hits = fresh;
+    const approx = !l.hits.size;
+    const hits = approx ? catalogHits(l) : l.hits;
     const unitItems = [...hits.values()]
       .slice(0, 8)
       .map(
@@ -712,72 +823,53 @@ export function createShpImportController(
       )
       .join("");
 
-    const crsOptions: { val: string; label: string }[] = [
+    const crsOptions = [
       { val: "wgs84", label: "WGS84 (Lat/Lon)" },
-      ...([46, 47, 48, 49, 50, 51, 52, 53, 54] as const).flatMap((z) => [
+      { val: "mercator", label: "Web Mercator (EPSG:3857)" },
+      ...[46, 47, 48, 49, 50, 51, 52, 53, 54].flatMap((z) => [
         { val: `utm-${z}-S`, label: `UTM ${z}S` },
         { val: `utm-${z}-N`, label: `UTM ${z}N` },
       ]),
     ];
-    const activeCrsVal =
-      currentSpec.mode === "utm" ? `utm-${currentSpec.zone}-${currentSpec.isSouth ? "S" : "N"}` : "wgs84";
-    const coordStr = currentCenter ? `${currentCenter[1].toFixed(4)}°, ${currentCenter[0].toFixed(4)}°` : "—";
+    const crsVal = l.spec.mode === "utm" ? `utm-${l.spec.zone}-${l.spec.isSouth ? "S" : "N"}` : l.spec.mode;
+    const coordStr = l.center ? `${l.center[1].toFixed(4)}°, ${l.center[0].toFixed(4)}°` : "—";
 
     summaryEl.hidden = false;
-    if (focusBtn) focusBtn.hidden = false;
-    if (clearBtn) clearBtn.hidden = false;
     summaryEl.innerHTML = `
+      <summary>${esc(t(approx ? "shpApproxTitle" : "shpIntersectTitle"))} (${hits.size})</summary>
       <div class="shp-audit-head">
-        <strong>📍 ${esc(currentName)}</strong>
-        <span>${currentFc.features.length} ${esc(t("shpFeaturesUnit"))}</span>
+        <strong>${esc(l.name)}</strong>
+        <span>${l.fc.features.length} ${esc(t("shpFeaturesUnit"))}</span>
       </div>
       <div class="shp-crs-row">
-        <span>CRS:</span>
-        <select id="shpCrsSelect" class="shp-crs-select" aria-label="Sistem koordinat SHP">
-          ${crsOptions.map((o) => `<option value="${o.val}"${o.val === activeCrsVal ? " selected" : ""}>${o.label}</option>`).join("")}
+        <label for="shpCrsSelect">CRS:</label>
+        <select id="shpCrsSelect" class="shp-crs-select">
+          ${crsOptions.map((o) => `<option value="${o.val}"${o.val === crsVal ? " selected" : ""}>${o.label}</option>`).join("")}
         </select>
         <span class="shp-coord-tag">${esc(coordStr)}</span>
       </div>
-      <p class="shp-audit-sub">${esc(t("shpIntersectTitle"))} (${hits.size}):</p>
-      ${unitItems ? `<ul class="shp-unit-list">${unitItems}</ul>` : `<p class="muted">${esc(t("shpNoUnitsYet"))}</p>`}
+      ${unitItems ? `<ul class="shp-unit-list">${unitItems}</ul>` : ""}
+      ${approx ? `<p class="opacity-hint">${esc(t("shpNoUnitsYet"))}</p>` : ""}
     `;
 
     const sel = document.getElementById("shpCrsSelect") as HTMLSelectElement | null;
     sel?.addEventListener("change", () => {
-      if (!currentRawFc) return;
-      const v = sel.value;
-      if (v === "wgs84") {
-        currentSpec = { mode: "wgs84", zone: 48, isSouth: true };
-      } else {
-        const [, zStr, hStr] = v.split("-");
-        currentSpec = { mode: "utm", zone: Number(zStr) || 48, isSouth: hStr === "S" };
-      }
-      const { fc } = reprojectFeatureCollection(currentRawFc, currentSpec);
-      currentFc = fc;
-      const { bbox, center, samples } = computeGeojsonBboxAndSamplePoints(fc);
-      currentBbox = bbox;
-      currentCenter = center;
-      currentSamples = samples;
-      syncSource();
-      updatePinMarker();
-      zoomToLayer();
-      renderAudit();
+      const [mode, zStr, hStr] = sel.value.split("-");
+      const spec: PrjSpec = { mode: mode as PrjSpec["mode"], zone: Number(zStr) || 48, isSouth: hStr !== "N" };
+      const next = hydrate({ ...l, spec });
+      layers = layers.map((x) => (x.id === l.id ? next : x));
+      void save(next);
+      renderAll();
+      zoomTo(next.bbox);
     });
   };
 
-  const syncSource = () => {
-    try {
-      if (!styleReady(map)) return;
-      ensureLayers();
-      (map.getSource(IMPORT_SRC) as maplibregl.GeoJSONSource | undefined)?.setData(
-        currentFc ?? { type: "FeatureCollection", features: [] },
-      );
-    } catch {
-      // Style masih dimuat
-    }
+  const renderAll = () => {
+    syncSource();
+    syncPins();
+    renderList();
+    renderAudit();
   };
-
-  triggerBtn?.addEventListener("click", () => input?.click());
 
   // Satu jalur untuk tombol pilih berkas maupun drag-and-drop ke kanvas peta
   const handleFiles = async (files: FileList) => {
@@ -785,36 +877,78 @@ export function createShpImportController(
     try {
       const c = map.getCenter();
       const fallbackZone = Math.max(46, Math.min(54, Math.floor((c.lng + 180) / 6) + 1));
-      const fallbackSouth = c.lat <= 0;
-      const { name, rawFc, prjSpec } = await parseImportedFiles(files, fallbackZone, fallbackSouth);
-      if (!rawFc.features.length) {
+      const parsed = await parseImportedFiles(files, fallbackZone, c.lat <= 0);
+      const now = Date.now();
+      const added = parsed
+        .map((p, i) =>
+          hydrate({
+            id: `ly${(now + i).toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+            name: p.name,
+            color: LAYER_COLORS[(layers.length + i) % LAYER_COLORS.length],
+            visible: true,
+            addedAt: now + i,
+            spec: p.prjSpec,
+            rawFc: p.rawFc,
+          }),
+        )
+        .filter((l) => l.bbox);
+      if (!added.length) {
         toast(t("shpImportEmpty"));
         return;
       }
-      currentName = name;
-      currentRawFc = rawFc;
-      const { fc, usedSpec } = reprojectFeatureCollection(rawFc, prjSpec);
-      currentSpec = usedSpec;
-      currentFc = fc;
-      const { bbox, center, samples } = computeGeojsonBboxAndSamplePoints(fc);
-      currentBbox = bbox;
-      currentCenter = center;
-      currentSamples = samples;
-      syncSource();
-      updatePinMarker();
-      zoomToLayer();
-      renderAudit();
-      toast(t("shpImportSuccess"));
-    } catch {
-      toast(t("shpImportError"));
+      layers.push(...added);
+      activeId = added[0].id;
+      renderAll();
+      zoomTo(computeGeojsonBboxAndSamplePoints({ type: "FeatureCollection", features: added.flatMap((l) => l.fc.features) }).bbox);
+      opts.onChange?.();
+      const saved = (await Promise.all(added.map(save))).every(Boolean);
+      toast(t(saved ? "shpImportSuccess" : "shpNotSaved"));
+    } catch (e) {
+      toast(t(e instanceof Error && e.message === CRS_UNSUPPORTED ? "shpCrsUnsupported" : "shpImportError"));
     }
   };
 
+  const remove = async (ids: string[]) => {
+    layers = layers.filter((l) => !ids.includes(l.id));
+    if (!active()) activeId = layers.at(-1)?.id ?? "";
+    renderAll();
+    opts.onChange?.();
+    try {
+      await idb("readwrite", (s) => ids.forEach((id) => s.delete(id)));
+    } catch (e) {
+      console.warn("[layers] delete", e);
+    }
+  };
+
+  document.getElementById("shpImportBtn")?.addEventListener("click", () => input?.click());
   input?.addEventListener("change", async () => {
     if (!input.files) return;
     await handleFiles(input.files);
     input.value = "";
   });
+  clearBtn?.addEventListener("click", () => {
+    if (window.confirm(t("shpClearConfirm"))) void remove(layers.map((l) => l.id));
+  });
+
+  const onListEvent = (e: Event) => {
+    const el = (e.target as Element | null)?.closest<HTMLElement>("[data-act]");
+    const l = el && layers.find((x) => x.id === el.dataset.id);
+    if (!l) return;
+    const act = el.dataset.act;
+    if (e.type === "click") {
+      if (act === "focus") focusLayer(l);
+      if (act === "delete" && window.confirm(`${l.name}\n\n${t("shpDeleteConfirm")}`)) void remove([l.id]);
+      return;
+    }
+    if (act === "toggle") l.visible = (el as HTMLInputElement).checked;
+    else if (act === "color") l.color = (el as HTMLInputElement).value;
+    else return;
+    void save(l);
+    renderAll();
+    opts.onChange?.();
+  };
+  listEl?.addEventListener("click", onListEvent);
+  listEl?.addEventListener("change", onListEvent);
 
   // Drag-and-drop berkas .zip/.shp/.geojson/.kml langsung ke kanvas peta
   const container = map.getContainer();
@@ -833,45 +967,42 @@ export function createShpImportController(
     void handleFiles(e.dataTransfer.files);
   });
 
-  // Klik fitur impor → popup seluruh atribut .dbf (nilai di-escape sebelum masuk DOM)
-  const showFeatureAttributes = (e: maplibregl.MapLayerMouseEvent) => {
-    const props = Object.entries(e.features?.[0]?.properties ?? {})
-      .filter(([, v]) => v !== null && v !== "" && v !== undefined)
-      .slice(0, 14);
-    if (!props.length) return;
-    const rows = props.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(String(v))}</td></tr>`).join("");
+  // Klik fitur impor → satu popup berisi nama layer dan seluruh atribut .dbf (nilai di-escape sebelum masuk DOM)
+  const clickable = [IMPORT_PTS, IMPORT_LINE, IMPORT_FILL];
+  map.on("click", (e) => {
+    if (opts.isBusy?.() || !layers.some((l) => l.visible)) return;
+    const present = styleReady(map) ? clickable.filter((id) => map.getLayer(id)) : [];
+    const props = present.length ? map.queryRenderedFeatures(e.point, { layers: present })[0]?.properties : undefined;
+    const layer = props && layers.find((l) => l.id === props[P_LAYER]);
+    if (!layer) return;
+    const rows = Object.entries(props)
+      .filter(([k, v]) => k !== P_COLOR && k !== P_LAYER && v !== null && v !== "" && v !== undefined)
+      .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(String(v))}</td></tr>`)
+      .join("");
     new maplibregl.Popup({ maxWidth: "320px" })
       .setLngLat(e.lngLat)
-      .setHTML(`<table class="shp-attr">${rows}</table>`)
+      .setHTML(`<p class="shp-attr-title">${esc(layer.name)}</p><div class="shp-attr-wrap"><table class="shp-attr">${rows}</table></div>`)
       .addTo(map);
-  };
-  for (const layerId of [IMPORT_FILL, IMPORT_LINE, IMPORT_PTS]) {
-    map.on("click", layerId, showFeatureAttributes);
-    map.on("mouseenter", layerId, () => (map.getCanvas().style.cursor = "pointer"));
-    map.on("mouseleave", layerId, () => (map.getCanvas().style.cursor = ""));
-  }
-
-  focusBtn?.addEventListener("click", zoomToLayer);
-
-  clearBtn?.addEventListener("click", () => {
-    currentName = "";
-    currentRawFc = null;
-    currentFc = null;
-    currentBbox = null;
-    currentCenter = null;
-    currentSamples = [];
-    updatePinMarker();
-    syncSource();
-    renderAudit();
   });
 
+  // Pulihkan layer dari kunjungan sebelumnya. Gagal baca (mode privat, IndexedDB diblokir) = mulai kosong.
+  const restored = (async () => {
+    try {
+      const rows = (await idb<StoredLayer[]>("readonly", (s) => s.getAll())) ?? [];
+      if (!rows.length) return;
+      layers = [...rows.sort((a, b) => a.addedAt - b.addedAt).map(hydrate), ...layers];
+      activeId ||= layers.at(-1)!.id;
+      renderAll();
+      opts.onChange?.();
+    } catch (e) {
+      console.warn("[layers] restore", e);
+    }
+  })();
+
   return {
-    refresh: () => {
-      if (currentFc) {
-        syncSource();
-        updatePinMarker();
-        renderAudit();
-      }
-    },
+    refresh: renderAll,
+    /** Selesai saat layer tersimpan sudah dibaca (atau gagal dibaca). */
+    restored,
+    visible: () => layers.filter((l) => l.visible).map((l) => ({ name: l.name, color: safeColor(l.color, LAYER_COLORS[0]) })),
   };
 }

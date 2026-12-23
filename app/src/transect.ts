@@ -748,9 +748,9 @@ export function createTransectController(
         const age =
           feat.source === "orebit"
             ? [p.interval_base, p.interval_top].filter(Boolean).join("–")
-            : [p.b_int_name, p.t_int_name].filter(Boolean).join("–");
-        const ageBaseMa = Number(p.age_base_ma ?? p.best_b_age ?? 25) || 25;
-        const ageTopMa = Number(p.age_top_ma ?? p.best_t_age ?? 0) || 0;
+            : [p.b_int, p.t_int].filter(Boolean).join("–");
+        const ageBaseMa = Number(p.age_base_ma ?? p.best_age_bottom ?? 25) || 25;
+        const ageTopMa = Number(p.age_top_ma ?? p.best_age_top ?? 0) || 0;
         return {
           label: label || symbol,
           symbol,

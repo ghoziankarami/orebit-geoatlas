@@ -51,7 +51,6 @@
     <header class="brand">
       <div>
         <h1><img src="/favicon.svg" width="26" height="26" alt=""> GeoAtlas</h1>
-        <p class="tagline" id="t-tagline"></p>
         <p class="sheet-hint" id="sheetHint"></p>
         <a class="brand-credit" href="https://orebit.id" target="_blank" rel="noopener">orebit.id <span aria-hidden="true">↗</span></a>
       </div>
@@ -73,7 +72,10 @@
       <div id="searchResults" class="search-results" hidden></div>
     </form>
 
-    <nav class="region-bar" id="regionBar" aria-label="Navigasi kepulauan Indonesia"></nav>
+    <details class="drop" id="regionMenu">
+      <summary><span id="t-regionMenu"></span><b id="regionCurrent"></b></summary>
+      <nav class="region-bar" id="regionBar" aria-labelledby="t-regionMenu"></nav>
+    </details>
 
     <div class="active-filter-bar" id="activeFilterBar" hidden>
       <span id="activeFilterText"></span>
@@ -81,7 +83,13 @@
     </div>
 
     <div class="panel-controls" id="panelControls">
-      <section class="block">
+      <div class="panel-tabs" id="panelTabs" role="tablist">
+        <button type="button" role="tab" id="tabLegend" aria-controls="paneLegend" aria-selected="true"></button>
+        <button type="button" role="tab" id="tabField" aria-controls="paneField" aria-selected="false" tabindex="-1"></button>
+      </div>
+
+      <div class="panel-pane" id="paneLegend" role="tabpanel" aria-labelledby="tabLegend">
+      <section class="block color-block">
         <h2 id="t-colorBy"></h2>
         <div class="segmented" role="radiogroup" id="modeGroup">
           <button type="button" role="radio" data-mode="age" id="t-modeAge"></button>
@@ -89,19 +97,18 @@
         </div>
       </section>
 
-      <section class="block">
-        <h2 id="t-ageFilter"></h2>
-        <div class="era-bar" id="eraBar" role="group" aria-label="Preset era geologi"></div>
+      <section class="block legend" id="legend" aria-live="polite"></section>
+
+      <details class="drop" id="ageMenu">
+        <summary><span id="t-ageFilter"></span><b class="age-readout" id="ageReadout"></b></summary>
+        <div class="era-bar" id="eraBar" role="group" aria-labelledby="t-ageFilter"></div>
         <div class="age-range">
           <div class="age-track"></div>
           <div class="age-fill" id="ageFill"></div>
           <input type="range" id="ageMin" min="0" max="600" step="1" aria-labelledby="t-ageFilter" />
           <input type="range" id="ageMax" min="0" max="600" step="1" aria-labelledby="t-ageFilter" />
         </div>
-        <p class="age-readout" id="ageReadout"></p>
-      </section>
-
-      <section class="block legend" id="legend" aria-live="polite"></section>
+      </details>
 
       <section class="block" hidden>
         <h2 id="t-confTitle"></h2>
@@ -112,60 +119,9 @@
         </div>
       </section>
 
-      <section class="block">
-        <label class="toggle"><input type="checkbox" id="geologyToggle" checked /> <span id="t-geologyToggle"></span></label>
-        <label class="toggle"><input type="checkbox" id="linesToggle" checked /> <span id="t-lines"></span></label>
-      </section>
+      </div>
 
-      <section class="block opacity-block">
-        <div class="control-heading"><h2 id="opacityLabel"></h2><output id="opacityValue" for="geologyOpacity">75%</output></div>
-        <input type="range" id="geologyOpacity" min="0" max="100" step="5" value="75" aria-labelledby="opacityLabel" />
-        <p class="opacity-hint" id="opacityHint"></p>
-      </section>
-
-      <section class="block esdm-block" id="esdmBlock">
-        <div class="control-heading">
-          <h2 id="t-esdmTitle"></h2>
-          <button type="button" class="link-btn" id="esdmClearBtn" hidden></button>
-        </div>
-        <p class="opacity-hint" id="t-esdmHint"></p>
-        <div class="esdm-list" id="esdmSidebarList"></div>
-        <div class="esdm-legend" id="esdmSidebarLegend" hidden></div>
-        <div class="esdm-op-row">
-          <label for="esdmOpacity" id="t-esdmOpacity"></label>
-          <output id="esdmOpacityValue" for="esdmOpacity">78%</output>
-        </div>
-        <input type="range" id="esdmOpacity" min="15" max="100" step="5" value="78" aria-labelledby="t-esdmOpacity" />
-        <p class="esdm-disclaimer">
-          <span id="t-esdmDisclaimer"></span> · <a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">MODI ↗</a>
-        </p>
-      </section>
-
-      <section class="block shp-block" id="shpBlock">
-        <h2 id="t-shpTitle"></h2>
-        <p class="opacity-hint" id="t-shpHint"></p>
-        <input type="file" id="shpFileInput" accept=".zip,.shp,.dbf,.geojson,.json,.kml" multiple hidden />
-        <div class="shp-actions">
-          <button type="button" class="btn primary shp-import-btn" id="shpImportBtn"></button>
-          <button type="button" class="btn" id="shpFocusBtn" hidden></button>
-          <button type="button" class="btn" id="shpClearBtn" hidden></button>
-        </div>
-        <div id="shpImportSummary" class="shp-summary" hidden></div>
-      </section>
-
-      <section class="block offline-block" id="offlineBlock">
-        <h2 id="t-offTitle"></h2>
-        <p class="opacity-hint" id="t-offHint"></p>
-        <div class="shp-actions">
-          <button type="button" class="btn primary shp-import-btn" id="offSave"></button>
-          <button type="button" class="btn" id="offCancel" hidden></button>
-          <button type="button" class="btn" id="offClear"></button>
-        </div>
-        <progress id="offProgress" class="off-progress" value="0" max="1" hidden></progress>
-        <div id="offProgText" class="off-status" role="status" hidden></div>
-        <div id="offStatus" class="off-status" aria-live="polite"></div>
-      </section>
-
+      <div class="panel-pane" id="paneField" role="tabpanel" aria-labelledby="tabField" hidden>
       <section class="block wp-block" id="wpBlock">
         <h2><span id="t-wpTitle"></span> <span class="wp-count" id="wpCount">0</span></h2>
         <p class="opacity-hint" id="t-wpHint"></p>
@@ -184,6 +140,20 @@
           <button type="button" class="btn wp-clear" id="wpClearAll"></button>
         </div>
       </section>
+
+      <section class="block offline-block" id="offlineBlock">
+        <h2 id="t-offTitle"></h2>
+        <p class="opacity-hint" id="t-offHint"></p>
+        <div class="shp-actions">
+          <button type="button" class="btn primary shp-import-btn" id="offSave"></button>
+          <button type="button" class="btn" id="offCancel" hidden></button>
+          <button type="button" class="btn" id="offClear"></button>
+        </div>
+        <progress id="offProgress" class="off-progress" value="0" max="1" hidden></progress>
+        <div id="offProgText" class="off-status" role="status" hidden></div>
+        <div id="offStatus" class="off-status" aria-live="polite"></div>
+      </section>
+      </div>
 
       <footer class="panel-foot">
         <p id="t-disclaimer"></p>
@@ -204,11 +174,11 @@
     </div>
     <div id="detailBody"></div>
     <div class="detail-actions" id="detailActions">
-      <a class="btn primary" id="detailSource" target="_blank" rel="noopener" hidden></a>
-      <button class="btn" id="detailFocus" type="button"></button>
+      <button class="btn primary" id="detailFocus" type="button"></button>
       <button class="btn" id="detailGeoJSON" type="button"></button>
       <button class="btn" id="detailCopy" type="button"></button>
-      <a class="btn" id="detailReport" target="_blank" rel="noopener"></a>
+      <a class="btn" id="detailSource" target="_blank" rel="noopener" hidden></a>
+      <a class="link-btn" id="detailReport" target="_blank" rel="noopener"></a>
     </div>
   </aside>
 
@@ -349,7 +319,7 @@
     <details class="tools-menu" id="toolsMenu">
       <summary id="toolsSummary" aria-label="Map layers and export">
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 L18 6.8 L10 11.1 L2 6.8 Z" /><path d="M2 10.4 L10 14.7 L18 10.4" /><path d="M2 13.9 L10 18.2 L18 13.9" /></svg>
-        <span class="tool-lbl" id="toolLayersLabel">Peta &amp; Overlay</span>
+        <span class="tool-lbl" id="toolLayersLabel">Layer</span>
         <span class="overlay-badge" id="overlayBadge" hidden>0</span>
       </summary>
       <div class="tools-popover">
@@ -362,27 +332,36 @@
         </div>
         <button type="button" id="topographyToggle" class="ctrl topo-toggle" aria-pressed="false"></button>
         <div class="popover-sep"></div>
-        <div class="popover-row">
-          <p class="popover-label" id="t-esdmPopoverTitle"></p>
-          <button type="button" class="link-btn" id="esdmPopoverClear" hidden></button>
-        </div>
-        <div class="esdm-list esdm-list-compact" id="esdmPopoverList"></div>
-        <div class="esdm-legend esdm-legend-compact" id="esdmPopoverLegend" hidden></div>
-        <div class="popover-op-row" id="esdmPopoverOpRow" hidden>
-          <div class="esdm-op-row"><label for="esdmOpacityPopover" id="t-esdmOpacityPopover"></label><output id="esdmOpacityPopoverValue" for="esdmOpacityPopover">78%</output></div>
-          <input type="range" id="esdmOpacityPopover" min="15" max="100" step="5" value="78" aria-labelledby="t-esdmOpacityPopover" />
-        </div>
-        <div class="popover-sep"></div>
         <p class="popover-label" id="t-geoPopoverTitle"></p>
         <div class="popover-layer-toggles">
-          <label class="toggle toggle-compact"><input type="checkbox" id="geologyTogglePopover" checked /> <span id="t-geologyTogglePopover"></span></label>
-          <label class="toggle toggle-compact"><input type="checkbox" id="linesTogglePopover" checked /> <span id="t-linesPopover"></span></label>
+          <label class="toggle toggle-compact"><input type="checkbox" id="geologyToggle" checked /> <span id="t-geologyToggle"></span></label>
+          <label class="toggle toggle-compact"><input type="checkbox" id="linesToggle" checked /> <span id="t-lines"></span></label>
         </div>
         <div class="popover-op-row">
-          <div class="esdm-op-row"><label for="geologyOpacityPopover" id="t-geoOpacityPopover"></label><output id="geologyOpacityPopoverValue" for="geologyOpacityPopover">75%</output></div>
-          <input type="range" id="geologyOpacityPopover" min="0" max="100" step="5" value="75" aria-labelledby="t-geoOpacityPopover" />
+          <div class="esdm-op-row"><label for="geologyOpacity" id="opacityLabel"></label><output id="opacityValue" for="geologyOpacity">75%</output></div>
+          <input type="range" id="geologyOpacity" min="0" max="100" step="5" value="75" aria-labelledby="opacityLabel" />
         </div>
         <div class="popover-sep"></div>
+        <div class="popover-row">
+          <p class="popover-label" id="t-shpTitle"></p>
+          <button type="button" class="link-btn" id="shpClearBtn" hidden></button>
+        </div>
+        <input type="file" id="shpFileInput" accept=".zip,.kmz,.shp,.dbf,.prj,.geojson,.json,.kml" multiple hidden />
+        <div class="esdm-list esdm-list-compact" id="shpLayerList"></div>
+        <button type="button" class="btn shp-import-btn" id="shpImportBtn"></button>
+        <details id="shpImportSummary" class="shp-summary" hidden></details>
+        <div class="popover-sep"></div>
+        <div class="popover-row">
+          <p class="popover-label" id="t-esdmTitle"></p>
+          <button type="button" class="link-btn" id="esdmClearBtn" hidden></button>
+        </div>
+        <div class="esdm-list esdm-list-compact" id="esdmLayerList"></div>
+        <div class="esdm-legend esdm-legend-compact" id="esdmLegend" hidden></div>
+        <p class="esdm-disclaimer">
+          <span id="t-esdmDisclaimer"></span> · <a href="https://modi.esdm.go.id/" target="_blank" rel="noopener">MODI ↗</a>
+        </p>
+        <div class="popover-sep"></div>
+        <p class="popover-label" id="t-exportTitle"></p>
         <div class="export-group" role="group" aria-label="Export peta">
           <button type="button" id="exportPNG" class="export-btn">PNG</button>
           <button type="button" id="exportPDF" class="export-btn">PDF</button>

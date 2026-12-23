@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 import type maplibregl from "maplibre-gl";
-import { CONFIG } from "./config";
+import { CONFIG, REGIONS } from "./config";
 import { getLang, t } from "./i18n";
 import { LITH_CLASSES } from "./lithology";
 import type { NationalUnit } from "./search";
-import { periodName } from "./timescale";
+import { intervalName, periodName } from "./timescale";
 
 export const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -188,7 +188,7 @@ function renderOrebit(p: Record<string, unknown>, lines?: NearbyStructure[]) {
   const lith = LITH_CLASSES.find((c) => c.id === p.lith_class);
   const lithLabel = lith ? (getLang() === "id" ? lith.id_label : lith.en) : "";
   const ageText =
-    [p.interval_base, p.interval_top].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ") ||
+    [p.interval_base, p.interval_top].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map((v) => intervalName(v, getLang())).join(" – ") ||
     periodName(base, getLang());
   const name = p.formation || p.name_orig || t("unnamed");
   const rawDescription = String(p.description ?? "");
@@ -202,12 +202,13 @@ function renderOrebit(p: Record<string, unknown>, lines?: NearbyStructure[]) {
     : /kluet/i.test(String(name))
       ? t("kluetWarning")
       : "";
+  const region = REGIONS.find((r) => r.id === String(p.region ?? "").toLowerCase());
   const formattedSheet = formatSheetSource(p.sheet_name, p.region);
   const srcUrl = safeHttpUrl(p.source_url) && !/MapServer/i.test(String(p.source_url))
     ? safeHttpUrl(p.source_url)
     : "https://geologi.esdm.go.id/geomap";
   return `
-    <p class="detail-kicker">${esc(nameKind(name))} · ${esc(t("sourceOrebit"))}</p>
+    <p class="detail-kicker">${esc(nameKind(name))}</p>
     <h2>${swatch(p.color_hex)}${esc(name)}</h2>
     ${p.symbol ? `<p class="symbol">${esc(t("unitSymbol"))}: <code>${esc(p.symbol)}</code></p>` : ""}
     <div class="detail-badges">${unitScaleBadge(conf)}</div>
@@ -216,9 +217,9 @@ function renderOrebit(p: Record<string, unknown>, lines?: NearbyStructure[]) {
       ${row(t("age"), `${esc(ageText)}<br><span class="muted">${esc(fmtMa(top, base))}</span>${stratPositionBar(top, base, String(p.color_hex || ""))}`)}
       ${row(t("lith"), esc([lithLabel, p.lith_detail].filter(Boolean).join(" — ") || t("notInSource")))}
       ${area !== undefined && area > 0 ? row(t("areaLabel"), `${area.toLocaleString(getLang(), { maximumFractionDigits: 1 })} km²`) : ""}
-      ${p.region ? row(t("regionLabel"), esc(String(p.region).toUpperCase())) : ""}
-      ${row(t("unitCode"), esc(p.unit_id))}
-      ${row(t("description"), esc(description || lithLabel || t("notInSource")))}
+      ${row(t("regionLabel"), esc(region ? (getLang() === "id" ? region.labelId : region.labelEn) : p.region))}
+      ${p.unit_id !== p.symbol ? row(t("unitCode"), esc(p.unit_id)) : ""}
+      ${description && description !== name ? row(t("description"), esc(description)) : ""}
       ${row(t("source"), `${esc(formattedSheet)}<br><span class="muted">Puslitbang Geologi (P3G) / Pusat Survei Geologi · Badan Geologi</span>${srcUrl ? `<br><a class="inline-src" href="${esc(srcUrl)}" target="_blank" rel="noopener">${esc(t("openSourceService"))}</a>` : ""}`)}
     </dl>
     ${structures(lines)}
@@ -226,13 +227,14 @@ function renderOrebit(p: Record<string, unknown>, lines?: NearbyStructure[]) {
 }
 
 function renderMacrostrat(p: Record<string, unknown>, lines?: NearbyStructure[]) {
-  const top = num(p.best_t_age);
-  const base = num(p.best_b_age);
-  const ageText = [p.b_int_name, p.t_int_name].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ") || String(p.age ?? "");
+  const top = num(p.best_age_top);
+  const base = num(p.best_age_bottom);
+  const ageText = [p.b_int, p.t_int].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ") || String(p.age ?? "");
   const name = p.strat_name || p.name || t("unnamed");
   return `
     <p class="detail-kicker">${esc(t("stratigraphicUnit"))} · ${esc(t("sourceMacrostrat"))}</p>
     <h2>${swatch(p.color)}${esc(name)}</h2>
+    ${CONFIG.orebitTiles ? `<p class="detail-note">${esc(t("globalMapNote"))}</p>` : ""}
     <dl>
       ${row(t("age"), `${esc(ageText)}<br><span class="muted">${esc(fmtMa(top, base))}</span>${stratPositionBar(top, base, String(p.color || ""))}`)}
       ${row(t("lith"), esc(p.lith || t("notInSource")))}

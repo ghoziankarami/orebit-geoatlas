@@ -31,7 +31,7 @@ if (!globalThis.history) globalThis.history = { replaceState: () => {} };
 const keepDir = Boolean(process.env.GEOATLAS_COMPILE_DIR);
 const tempDir = keepDir ? resolve(ROOT, process.env.GEOATLAS_COMPILE_DIR) : mkdtempSync(join(tmpdir(), "geoatlas-contracts-"));
 if (keepDir) mkdirSync(tempDir, { recursive: true });
-const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays", "field_mode"];
+const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "idb", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays", "field_mode"];
 
 for (const name of modulesToCompile) {
   let src = readFileSync(resolve(ROOT, `app/src/${name}.ts`), "utf-8");
@@ -618,7 +618,7 @@ try {
       [{ name: "NAME", type: "C", len: 10 }, { name: "VAL", type: "N", len: 6 }],
       [{ NAME: "A", VAL: 12 }, { NAME: "B", VAL: 3 }, { NAME: "C", VAL: 7 }],
     );
-    const r1 = await imp.parseImportedFiles(
+    const [r1] = await imp.parseImportedFiles(
       [fileOf("pts.shp", shpOf(1, [pointC(105.5, -6.2), nullC, pointC(105.6, -6.3)])), fileOf("pts.dbf", ptsDbf), fileOf("pts.prj", PRJ_48S)],
       50,
       false,
@@ -631,7 +631,7 @@ try {
     assert.deepEqual(r1.prjSpec, { mode: "utm", zone: 48, isSouth: true });
 
     // Garis (1 bagian -> LineString, 2 bagian -> MultiLineString) dan poligon (2 cincin); tanpa .prj -> fallback
-    const rl = await imp.parseImportedFiles([
+    const [rl] = await imp.parseImportedFiles([
       fileOf("roads.shp", shpOf(3, [
         partsC(3, [0], [[105, -6], [105.1, -6.1], [105.2, -6.1]]),
         partsC(3, [0, 2], [[105, -6], [105.1, -6.1], [105.2, -6.2], [105.3, -6.3]]),
@@ -643,16 +643,16 @@ try {
     assert.equal(rl.rawFc.features[1].geometry.coordinates.length, 2);
     assert.deepEqual(rl.prjSpec, { mode: "wgs84", zone: 48, isSouth: true });
 
-    const rpoly = await imp.parseImportedFiles([
+    const [rpoly] = await imp.parseImportedFiles([
       fileOf("blok.shp", shpOf(5, [partsC(5, [0, 3], [[1, 1], [2, 1], [2, 2], [1, 1], [3, 3], [4, 3]])])),
     ]);
     assert.equal(rpoly.rawFc.features[0].geometry.type, "Polygon");
     assert.equal(rpoly.rawFc.features[0].geometry.coordinates.length, 2);
     assert.equal(rpoly.rawFc.features[0].properties.FID, 0, "tanpa DBF: atribut FID = indeks");
 
-    const rmulti = await imp.parseImportedFiles([fileOf("titik.shp", shpOf(8, [multiC([[1, 2], [3, 4]])]))]);
+    const [rmulti] = await imp.parseImportedFiles([fileOf("titik.shp", shpOf(8, [multiC([[1, 2], [3, 4]])]))]);
     assert.deepEqual(rmulti.rawFc.features[0].geometry, { type: "MultiPoint", coordinates: [[1, 2], [3, 4]] });
-    const runknown = await imp.parseImportedFiles([fileOf("kubus.shp", shpOf(31, [partsC(31, [0], [[0, 0]])]))]);
+    const [runknown] = await imp.parseImportedFiles([fileOf("kubus.shp", shpOf(31, [partsC(31, [0], [[0, 0]])]))]);
     assert.equal(runknown.rawFc.features.length, 0, "tipe bentuk tak dikenal dilewati");
 
     // ZIP: entri stored dan deflate, entri folder dilewati
@@ -662,19 +662,19 @@ try {
       { name: "kawasan/tanah.prj", data: Buffer.from(PRJ_48S), method: 0 },
       { name: "kawasan/", data: Buffer.alloc(0), method: 0 },
     ]);
-    const rz = await imp.parseImportedFiles([fileOf("kawasan.zip", zipBytes)], 50, false);
+    const [rz] = await imp.parseImportedFiles([fileOf("kawasan.zip", zipBytes)], 50, false);
     assert.equal(rz.rawFc.features.length, 1);
     assert.equal(rz.rawFc.features[0].properties.KODE, "T-01", "entri deflate harus terbaca");
     assert.deepEqual(rz.prjSpec, { mode: "utm", zone: 48, isSouth: true });
 
     // GeoJSON: FeatureCollection, Feature tunggal, dan geometri polos
     const gj = { type: "FeatureCollection", features: [{ type: "Feature", properties: { n: 1 }, geometry: { type: "Point", coordinates: [120, -1] } }] };
-    const g1 = await imp.parseImportedFiles([fileOf("data.geojson", JSON.stringify(gj))]);
+    const [g1] = await imp.parseImportedFiles([fileOf("data.geojson", JSON.stringify(gj))]);
     assert.deepEqual(g1.rawFc, gj);
-    const g2 = await imp.parseImportedFiles([fileOf("satu.json", JSON.stringify(gj.features[0]))]);
+    const [g2] = await imp.parseImportedFiles([fileOf("satu.json", JSON.stringify(gj.features[0]))]);
     assert.equal(g2.rawFc.type, "FeatureCollection");
     assert.equal(g2.rawFc.features.length, 1);
-    const g3 = await imp.parseImportedFiles([fileOf("geom.json", JSON.stringify({ type: "Point", coordinates: [120, -1] }))]);
+    const [g3] = await imp.parseImportedFiles([fileOf("geom.json", JSON.stringify({ type: "Point", coordinates: [120, -1] }))]);
     assert.deepEqual(g3.rawFc.features[0], { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [120, -1] } });
 
     // Kesalahan masukan
@@ -691,10 +691,39 @@ try {
       imp.detectPrjSpec('PROJCS["X",PROJECTION["Gauss_Kruger"],PARAMETER["central_meridian",105],PARAMETER["false_northing",10000000]]', 50, false),
       { mode: "utm", zone: 48, isSouth: true },
     );
-    // SKIP (temuan WP-32, bug app/src/shp_import.ts detectPrjSpec): .prj ESRI UTM 48S yang memuat
-    // "Transverse_Mercator" terdeteksi sebagai mercator karena cek includes("MERCATOR") mendahului cabang UTM.
-    // Diharapkan: { mode: "utm", zone: 48, isSouth: true }. Perbaikan masuk WP lain, bukan WP-32.
-    console.log("SKIP known-bug: detectPrjSpec(ESRI UTM 48S, Transverse_Mercator) -> expected utm/48/S, see WP-32 finding");
+    // .prj ESRI UTM memuat "Transverse_Mercator": tidak boleh terbaca sebagai Web Mercator
+    assert.deepEqual(
+      imp.detectPrjSpec('PROJCS["WGS_1984_UTM_Zone_48S",GEOGCS["GCS_WGS_1984"],PROJECTION["Transverse_Mercator"],PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",105.0],PARAMETER["Scale_Factor",0.9996]]', 50, false),
+      { mode: "utm", zone: 48, isSouth: true },
+    );
+    // TM-3 (BPN) ditolak, bukan digambar di tempat yang salah
+    assert.throws(
+      () => imp.detectPrjSpec('PROJCS["DGN_1995_Indonesia_TM-3_Zone_48.2",PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",200000.0],PARAMETER["False_Northing",1500000.0],PARAMETER["Central_Meridian",106.5],PARAMETER["Scale_Factor",0.9999]]', 50, false),
+      new RegExp(imp.CRS_UNSUPPORTED),
+    );
+    // Baris DBF yang ditandai terhapus tidak menggeser atribut baris berikutnya
+    const delDbf = Buffer.from(ptsDbf);
+    delDbf[delDbf.readUInt16LE(8)] = 0x2a;
+    const [rdel] = await imp.parseImportedFiles([
+      fileOf("pts.shp", shpOf(1, [pointC(105.5, -6.2), pointC(105.6, -6.3), pointC(105.7, -6.4)])),
+      fileOf("pts.dbf", delDbf),
+    ]);
+    assert.deepEqual(rdel.rawFc.features.map((f) => f.properties.NAME), ["B", "C"], "atribut tetap sejajar dengan geometri");
+    // ZIP berisi beberapa shapefile: tiap layer memakai .dbf/.prj miliknya; metadata macOS diabaikan
+    const multiZip = await imp.parseImportedFiles([fileOf("proyek.zip", zipOf([
+      { name: "__MACOSX/._bor.shp", data: Buffer.from("bukan shapefile"), method: 0 },
+      { name: "blok.shp", data: shpOf(5, [partsC(5, [0], [[1, 1], [2, 1], [2, 2], [1, 1]])]), method: 0 },
+      { name: "bor.dbf", data: dbfOf([{ name: "KODE", type: "C", len: 8 }], [{ KODE: "DH-1" }]), method: 0 },
+      { name: "bor.shp", data: shpOf(1, [pointC(105.5, -6.2)]), method: 0 },
+      { name: "bor.prj", data: Buffer.from(PRJ_48S), method: 0 },
+    ]))]);
+    assert.deepEqual(multiZip.map((l) => l.name), ["blok.shp", "bor.shp"]);
+    assert.equal(multiZip[0].prjSpec.mode, "wgs84");
+    assert.equal(multiZip[1].prjSpec.mode, "utm");
+    assert.equal(multiZip[1].rawFc.features[0].properties.KODE, "DH-1");
+    // Anggota "crs" GeoJSON lama dihormati
+    const [gcrs] = await imp.parseImportedFiles([fileOf("utm.geojson", JSON.stringify({ ...gj, crs: { type: "name", properties: { name: "urn:ogc:def:crs:EPSG::32750" } } }))]);
+    assert.deepEqual(gcrs.prjSpec, { mode: "utm", zone: 50, isSouth: true });
     assert.deepEqual(imp.detectPrjSpec('PROJCS["Foo",PROJECTION["Other"]]', 50, false), { mode: "utm", zone: 50, isSouth: false });
     assert.equal(imp.detectPrjSpec('GEOGCS["WGS 84"]', 50, false).mode, "wgs84");
 
@@ -768,6 +797,32 @@ try {
     assert.ok($("shpImportSummary").innerHTML.includes("Formasi Nasional"), "fallback katalog nasional");
 
     $("shpImportBtn").__ls.click[0]();
+
+    // Layer Saya: dua impor = dua layer di daftar; nama berkas di-escape; toggle dan hapus lewat daftar
+    const changes = [];
+    const mapL = mkMap(["ob-units"], [], []);
+    const ctl = imp.createShpImportController(mapL, () => {}, () => {}, () => [], { onChange: () => changes.push(ctl.visible().length) });
+    await ctl.restored;
+    const drop = $("mapContainer").__ls.drop.at(-1);
+    const gjFile = (name) => fileOf(name, JSON.stringify(gj));
+    drop({ dataTransfer: { files: [gjFile("a.geojson")] }, preventDefault() {} });
+    await new Promise((r) => setTimeout(r, 5));
+    drop({ dataTransfer: { files: [gjFile("<img src=x>.geojson")] }, preventDefault() {} });
+    await new Promise((r) => setTimeout(r, 5));
+    const listHtml = $("shpLayerList").innerHTML;
+    assert.equal(ctl.visible().length, 2, "impor kedua menambah layer, tidak menimpa");
+    assert.ok(listHtml.includes("a.geojson") && !listHtml.includes("<img src=x>"), "nama berkas tampil dan ter-escape");
+    assert.ok(/tidak bisa disimpan|could not be saved/.test(listHtml), "tanpa IndexedDB daftar tidak boleh mengaku tersimpan");
+    const firstId = /data-id="([^"]+)"/.exec(listHtml)[1];
+    const fire = (type, dataset, extra = {}) => {
+      const el = { dataset, ...extra };
+      $("shpLayerList").__ls[type].at(-1)({ type, target: { closest: () => el } });
+    };
+    fire("change", { act: "toggle", id: firstId }, { checked: false });
+    assert.equal(ctl.visible().length, 1, "layer disembunyikan");
+    fire("click", { act: "delete", id: firstId });
+    assert.ok(!$("shpLayerList").innerHTML.includes("a.geojson"), "layer terhapus dari daftar");
+    assert.deepEqual(changes, [1, 2, 1, 1]);
     globalThis.document = prevDoc9;
     globalThis.window = prevWin9;
   }
@@ -977,7 +1032,7 @@ try {
     ly.applyGeologyFilters(m1, { ageMin: 2.5, ageMax: 66, lithFilter: "sedimentary", confFilter: "curated", opacity: 1 });
     const obExpr = JSON.stringify(m1.calls.find((c) => c[1] === "ob-units")[3]);
     assert.ok(obExpr.includes('"lith_parent"') && obExpr.includes('"curated"'), "filter grup litologi + konfidensi curated");
-    assert.ok(JSON.stringify(m1.calls.find((c) => c[1] === "ms-units")[3]).includes('"best_b_age"'));
+    assert.ok(JSON.stringify(m1.calls.find((c) => c[1] === "ms-units")[3]).includes('"best_age_bottom"'), "nama field umur mengikuti tile carto Macrostrat");
 
     const m2 = fakeMap(both);
     ly.applyGeologyFilters(m2, { ageMin: 0, ageMax: 100, lithFilter: "volcanic", confFilter: "review", opacity: 0.5 });
@@ -989,6 +1044,27 @@ try {
     const madd = fakeMap([]);
     ly.addGeologyLayers(madd);
     assert.ok(madd.calls.some((c) => c[0] === "addSource") && madd.calls.some((c) => c[0] === "addLayer"), "sumber & lapisan geologi ditambahkan");
+
+    // Macrostrat memakai warna periode yang sama dengan legenda; batas ICS lama tidak bergeser ke periode lebih tua
+    const step = ly.msAgeColor[2];
+    const msColor = (base) => { let c = step[2]; for (let i = 3; i < step.length; i += 2) if (base * step[1][1] >= step[i]) c = step[i + 1]; return c; };
+    const { PERIODS, intervalName } = await import(join(tempDir, "timescale.mjs"));
+    const periodColor = (id) => PERIODS.find((p) => p.id === id).color;
+    for (const [base, id] of [[2.588, "Kuarter"], [23.03, "Neogen"], [66, "Paleogen"], [145, "Kapur"], [201.3, "Jura"], [541, "Kambrium"], [3200, "Prakambrium"]]) {
+      assert.equal(msColor(base), periodColor(id), `${base} Ma = ${id}`);
+    }
+    assert.equal(intervalName("Miosen Awal", "en"), "Early Miocene");
+    assert.equal(intervalName("Plio-Plistosen", "en"), "Plio-Pleistocene");
+    assert.equal(intervalName("Kuarter", "id"), "Kuarter");
+
+    // Sorotan hover: satu unit pada satu waktu, dan dilepas saat kursor keluar
+    const mhov = fakeMap([]);
+    const hovOf = (id) => ({ source: "orebit", id });
+    ly.hoverUnit(mhov, hovOf("a"));
+    ly.hoverUnit(mhov, hovOf("a"));
+    ly.hoverUnit(mhov, hovOf("b"));
+    ly.hoverUnit(mhov, null);
+    assert.deepEqual(mhov.calls.filter((c) => c[0] === "setFeatureState").map((c) => [c[1].id, c[2].hover]), [["a", true], ["b", true]], "sumber yang sudah hilang dilewati");
 
     const mc = fakeMap(both);
     ly.setColorMode(mc, "lith");
@@ -1497,7 +1573,8 @@ try {
     i18nEsdm.setLang("id");
     const esdmMod = await import(join(tempDir, "esdm_overlays.mjs"));
     const ids = esdmMod.ESDM_OVERLAYS.map((d) => d.id);
-    assert.deepEqual(ids, ["wiup", "wiup_hutan", "wiup_ippkh", "hutan", "mineral", "batubara", "patahan", "gunungapi"]);
+    assert.deepEqual(ids, ["wiup", "wiup_hutan", "wiup_ippkh", "ppkh", "hutan", "karst", "mineral", "nonlogam", "batubara", "panasbumi", "patahan", "gunungapi", "gempa", "cekungan"]);
+    assert.equal(new Set(esdmMod.ESDM_OVERLAYS.map((d) => d.nameId)).size, ids.length, "nama layer harus unik");
     for (const def of esdmMod.ESDM_OVERLAYS) {
       assert.ok(def.legend.length >= 1, `missing legend for ${def.id}`);
       assert.ok(def.snapshotId && def.snapshotEn, `missing honest snapshot date for ${def.id}`);
@@ -1517,7 +1594,7 @@ try {
     assert.ok(legHtmlEn.includes("Conservation Forest") && legHtmlEn.includes("Protection Forest"));
     i18nEsdm.setLang("id");
 
-    // Mock fetch across all 8 layers (including XSS payload & join_count=0 filtering)
+    // Mock fetch across all 14 layers (including XSS payload & join_count=0 filtering)
     const prevFetch = globalThis.fetch;
     globalThis.fetch = async (url) => {
       const u = String(url);
@@ -1535,7 +1612,7 @@ try {
             { attributes: { badan_usah: "PT", nama_usaha: "ANEKA TAMBANG TBK", komoditas: "EMAS", sk_iup: "171/1/IUP/PMDN/2020", kode_wiup: "3232012062014075", deskripsi: "Hutan Lindung", noskkws: "195/Kpts-II/2003" } },
           ],
         };
-      } else if (u.includes("Kawasan_Hutan")) {
+      } else if (u.includes("/Kawasan_Hutan/")) {
         body = { results: [{ attributes: { deskripsi: "Kawasan Konservasi", noskkws: "195/Kpts-II/2003", tglskkws: "2003-07-04" } }] };
       } else if (u.includes("Mineral_Logam")) {
         const rec = { attributes: { objectid: 1, namobj: "Besi Laterit Mengandung Sari", jnskom: "Besi Laterit", lbunsur: "Fe", statdiklgm: "Survei Tinjau", bjhhip: "1956562", remark: "Kadar Fe 11-12%" }, geometry: { x: 105.2, y: -5.3 } };
@@ -1549,16 +1626,38 @@ try {
       } else if (u.includes("KRB_Gunung_Api")) {
         const rec = { attributes: { objectid: 436, namobj: "SALAK", lcode: "0703", thterbit: "2018", remark: "Aliran piroklastik" } };
         body = { results: [rec], features: [rec] };
+      } else if (u.includes("Izin_Pinjam_Pakai")) {
+        body = { results: [{ attributes: { nama_ppkh: "Adidaya Tangguh, PT", no_ppkh: "SK.6132/2021", tgl_ppkh: "10/13/2021", luas_ppkh: "45.1", jenis_ppkh: "Tambang", status: "Aktif", tgl_berakh: "11/8/2024" } }] };
+      } else if (u.includes("Bentang_Alam_Karst")) {
+        body = { results: [{ attributes: { NAMOBJ: "KBAK_Tapin", KLSKBAK: "1", SKKBAK: "Permen ESDM No. 17 Tahun 2012" } }] };
+      } else if (u.includes("Bukan_Logam")) {
+        body = { results: [{ attributes: { namobj: "Kaolin Bukitlayang", jnskombl: "Kaolin", trekabl: "5824000", hipbl: "0" } }] };
+      } else if (u.includes("Panas_Bumi")) {
+        body = { results: [{ attributes: { namobj: "Alue Calong", klstmp: "Sedang", temprsv: "170", spekpb: "49", tdugapb: "-" } }] };
+      } else if (u.includes("KRB_Gempa_Bumi")) {
+        body = { results: [{ attributes: { "Pembagian Kawasan Rawan Bencana": "Kawasan Rawan Bencana Gempabumi Menengah", "Kawasan Berpotensi Terlanda Goncangan": "VII-VIII MMI" } }] };
+      } else if (u.includes("Cekungan_Sedimen")) {
+        body = { results: [{ attributes: { basin_name: "Woyla", stat2022: "Unexplored basin with no and/or limited data available", tec_exp: "Fore Arc", area_sqkm: "7070.4" } }] };
       }
       return { ok: true, status: 200, json: async () => body };
     };
     try {
       const view = { west: 106.4, south: -6.8, east: 106.8, north: -6.4, width: 1000, height: 700 };
       const groups = await esdmMod.queryActiveEsdmOverlays(106.56, -6.65, ids, view);
-      assert.equal(groups.length, 8);
+      assert.equal(groups.length, 14);
       const ippkhGroup = groups.find((g) => g.overlayId === "wiup_ippkh");
       assert.equal(ippkhGroup.items.length, 1, "WIUP×IPPKH must exclude join_count=0 permits");
       assert.ok(ippkhGroup.items[0].rows.some((r) => r.value === "SK.123/MENLHK/2023"));
+      const hit = (id) => groups.find((g) => g.overlayId === id).items[0];
+      const val = (id, label) => hit(id).rows.find((r) => r.label === label)?.value;
+      assert.equal(val("ppkh", "Tanggal SK"), "2021-10-13", "tanggal M/D/YYYY dibaca sebagai ISO");
+      assert.ok(hit("ppkh").warnBadge, "SK PPKH kedaluwarsa ditandai");
+      assert.ok(hit("karst").subtitle.includes("bukan KBAK"), "kelas 1 tidak boleh terbaca sebagai KBAK");
+      assert.equal(val("nonlogam", "Hipotetik"), undefined, "nilai nol tidak ditampilkan");
+      assert.ok(val("nonlogam", "Tereka").endsWith("ton"));
+      assert.ok(val("panasbumi", "Suhu reservoir").includes("170 °C"));
+      assert.equal(hit("gempa").swatch, "#ffff00");
+      assert.equal(hit("cekungan").subtitle, "Belum dieksplorasi, data terbatas");
       const html = esdmMod.renderEsdmResultsHtml(groups);
       assert.ok(!html.includes("<script>"), "ESDM overlay HTML must escape untrusted attributes");
       assert.ok(html.includes("SK.123/MENLHK/2023"));
@@ -1606,6 +1705,21 @@ try {
       assert.ok(dossier.polygon && dossier.bbox);
       const dHtml = esdmMod.renderWiupDossierHtml(dossier);
       assert.ok(dHtml.includes("PT ANEKA TAMBANG TBK") && dHtml.includes("Hutan Lindung") && dHtml.includes("Gunungapi Endut"));
+
+      // Tumpukan & sesi: yang terakhir dinyalakan paling atas; opasitas per layer; pulih setelah muat ulang
+      localStorage.setItem("geoatlas.session.v1", JSON.stringify({ overlays: [{ id: "hutan", opacity: 40 }, { id: "layer-lama", opacity: 50 }] }));
+      const mapO = mkMap([], [], []);
+      const ov = esdmMod.createEsdmOverlays(mapO, () => {});
+      assert.deepEqual(ov.activeIds(), ["hutan"], "overlay tersimpan dipulihkan, id asing dilewati");
+      ov.toggle("wiup", true);
+      ov.toggle("hutan", true);
+      assert.deepEqual(ov.activeIds(), ["wiup", "hutan"]);
+      const savedOv = JSON.parse(localStorage.getItem("geoatlas.session.v1")).overlays;
+      assert.deepEqual(savedOv, [{ id: "wiup", opacity: 78 }, { id: "hutan", opacity: 40 }]);
+      ov.clearAll();
+      assert.equal(ov.count(), 0);
+      assert.deepEqual(JSON.parse(localStorage.getItem("geoatlas.session.v1")).overlays, []);
+      localStorage.removeItem("geoatlas.session.v1");
     } finally {
       globalThis.fetch = prevFetch;
       i18nEsdm.setLang(prevEsdmLang);
@@ -1644,6 +1758,9 @@ try {
     assert.ok(gpx.includes("<ele>50.0</ele>"));
   }
 
+  // Ukuran huruf hanya lewat token --fs-*, supaya skala tidak pecah lagi
+  const rawSizes = readFileSync(new URL("../app/src/style.css", import.meta.url), "utf8").match(/font-size: *[\d.]+px/g);
+  assert.equal(rawSizes, null, "font-size harus memakai token --fs-*");
   console.log("✓ app contracts PASS (real module imports: UTM, i18n parity, searchNationalIndex, transect math, state roundtrip, field package, SHP/ZIP parsing, waypoints, layers, session, PWA install, OrebitCommands, AIChat, ESDM overlays, FieldMode)");
 } finally {
   if (!keepDir) rmSync(tempDir, { recursive: true, force: true });

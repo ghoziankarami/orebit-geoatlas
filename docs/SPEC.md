@@ -140,18 +140,20 @@ Aturan validasi (`pipeline/validate_reference.py`):
 ### 3.1 Arsitektur Ruang Layar Desktop (`> 760px`)
 
 Untuk mencegah tabrakan antara `.detail` dan `.map-ctrls`:
-1. **Zona Kiri (`left: 12px; top: 12px; bottom: 12px; width: 336px`)**: Panel kontrol utama (`.panel`) berisi Header Brand, Kotak Pencarian Nasional, Chip Pulau Quick-Jump, Segmented Mode Warna, Chip Preset Era + Slider Rentang Umur, Filter Tingkat Kurasi & Struktur, Slider Opasitas, dan Legenda Interaktif (Stratigrafi / Litologi).
-2. **Zona Kanan Atas (`right: 14px; top: 14px`)**: Toolbar navigasi peta (`.map-ctrls`) yang ramping dan terorganisasi (Zoom `+/-`, Locate, 2D/3D, Kompas/Rotasi 3D, Pemilih Basemap & Ekspor).
+1. **Zona Kiri (`left: 12px; top: 12px; bottom: 12px; width: 336px`)**: Panel kontrol utama (`.panel`) berisi Header Brand, Kotak Pencarian Nasional, baris lipat *Lompat ke wilayah* (chip pulau), dan dua tab: **Legenda** (mode warna, legenda interaktif stratigrafi/litologi, baris lipat *Rentang umur* berisi chip era + slider) dan **Lapangan** (waypoint, paket lapangan, simpan offline). Kontrol layer tidak ada di panel ini. Kolom stratigrafi penuh harus terlihat tanpa gulir di 1366×768.
+2. **Zona Kanan Atas (`right: 14px; top: 14px`)**: Toolbar navigasi peta (`.map-ctrls`) yang ramping dan terorganisasi (Zoom `+/-`, Locate, 2D/3D, Kompas/Rotasi 3D) dan menu **Layer**, satu-satunya tempat mengatur layer: peta dasar, peta geologi & struktur beserta opasitas, *Layer Saya*, overlay ESDM per grup, dan ekspor PNG/PDF. Menu tidak menutupi panel kiri maupun kaki peta.
 3. **Zona Kanan Bawah Toolbar (`right: 14px; top: 64px` atau `top: 104px` saat 3D aktif; `bottom: 44px; width: 356px`)**: Drawer detail unit (`.detail`) dan panel hasil Transek Geologi **selalu muncul di bawah `.map-ctrls` (`top: var(--detail-top, 64px)`)**, tidak pernah berada pada koordinat Y yang sama dengan `.map-ctrls`!
 4. **Zona Bawah Tengah–Kanan (`right: 14px; bottom: 10px`)**: Bar status koordinat live (`Lat/Lon · UTM · Zoom · Skala`) dan atribusi ringkas.
+
+5. **Token gaya (`:root` di `app/src/style.css`)**: ukuran huruf hanya `--fs-xs` 11, `--fs-sm` 12, `--fs-md` 13, `--fs-lg` 14, `--fs-xl` 16, dan `--fs-2xl` 20 px; tinggi kontrol `--h-ctl` 40 px (tombol aksi, input) dan `--h-sm` 34 px (kontrol ringkas), minimal 44 px untuk target sentuh utama di seluler; radius `--r-ctl` 8 px (kontrol) dan `--radius` 12 px (panel); warna makna `--danger`, `--accent`, `--info`, `--warn`.
 
 ### 3.2 Arsitektur Ruang Layar Seluler (`≤ 760px`)
 
 1. **Bottom Sheet 3-Snap-Point (`peek` = 116px, `half` = 48vh, `full` = 82vh)**:
    - Saat **Peek (`116px`)**: Handle geser + baris Brand/Bahasa + **Kotak Pencarian Nasional** + **Strip Horizontal Chip Pulau / Filter Aktif** tetap terlihat dan langsung bisa dipakai tanpa harus menarik sheet ke atas terlebih dahulu.
-   - Saat **Half (`48vh`)**: Menampilkan mode warna, chip preset era, slider umur, filter struktur/opasitas.
-   - Saat **Full (`82vh`)**: Menampilkan kolom stratigrafi ICS dan kelas litologi interaktif secara penuh.
-2. **Kartu Detail Seluler**: Muncul sebagai sheet kontekstual yang rapi dengan tombol aksi sticky di bagian bawah (*Fokus*, *GeoJSON*, *Salin*, *Koreksi*).
+   - Saat **Half (`48vh`)**: Menampilkan pencarian, baris wilayah, dua tab, dan awal isi tab aktif.
+   - Saat **Full (`82vh`)**: Menampilkan isi tab aktif secara penuh (legenda atau alat lapangan).
+2. **Kartu Detail Seluler**: Muncul sebagai sheet kontekstual setinggi maksimal 52% layar agar unit yang diklik tetap terlihat; tombol aksi (*Fokus*, *GeoJSON*, *Salin*, *Sumber*, *Koreksi*) berada di akhir isi kartu.
 
 ### 3.3 Matriks 11 State Aplikasi Wajib
 

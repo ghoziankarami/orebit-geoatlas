@@ -16,6 +16,7 @@ import {
   addGeologyLayers,
   applyGeologyFilters,
   highlight,
+  hoverUnit,
   isFineZoom,
   QUERY_LAYERS,
   setColorMode,
@@ -25,7 +26,7 @@ import {
 import { renderLegend } from "./legend";
 import { getLoadedNationalUnits, initSearch, loadNationalIndex, type NationalUnit } from "./search";
 import { readState, writeState, type ConfidenceFilter } from "./state";
-import { ERA_PRESETS } from "./timescale";
+import { ERA_PRESETS, intervalName } from "./timescale";
 import { createTransectController } from "./transect";
 import { createGps } from "./gps";
 import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, KIND_COLOR, kindOf, STRUCT_COLOR, WP_LAYER } from "./waypoints";
@@ -346,6 +347,8 @@ function setupGeologyOnMap() {
   setColorMode(map, state.mode);
   applyFiltersToMap();
   setLinesVisible(map, state.lines);
+  // Naikkan label satelit dulu: overlay memakai layer di atasnya sebagai patokan posisi
+  if (map.getLayer("sat-labels")) map.moveLayer("sat-labels");
   transect.refresh();
   shpImport.refresh();
   esdmOverlays.refresh();
@@ -404,6 +407,7 @@ function composeExport(): HTMLCanvasElement {
   const items = geoOn ? [...legend.querySelectorAll("li")] : [];
   const activeEsdmDefs = esdmOverlays
     .activeIds()
+    .reverse() // legenda mengikuti tumpukan: teratas dulu
     .map((id) => ESDM_OVERLAYS.find((d) => d.id === id))
     .filter((d): d is (typeof ESDM_OVERLAYS)[number] => Boolean(d));
 
@@ -437,6 +441,7 @@ function composeExport(): HTMLCanvasElement {
   ctx.fillText(`${isEn ? "Exported" : "Tanggal"}: ${niceDate} (${isoDate})`, layoutWidth - 22, 28);
   ctx.textAlign = "left";
 
+  const userLayers = shpImport.visible();
   const activeDataLabels: string[] = [];
   if (geoOn) {
     const mode = state.mode === "age" ? (isEn ? "Geologic Age" : "Umur Geologi") : isEn ? "Lithology" : "Litologi";
@@ -446,6 +451,7 @@ function composeExport(): HTMLCanvasElement {
   }
   if (state.lines) activeDataLabels.push(isEn ? "Faults & Folds" : "Struktur Sesar/Lipatan");
   for (const d of activeEsdmDefs) activeDataLabels.push(`${isEn ? d.nameEn : d.nameId} (${isEn ? d.snapshotEn : d.snapshotId})`);
+  if (userLayers.length) activeDataLabels.push(`${t("shpTitle")}: ${userLayers.map((l) => l.name).join(", ")}`);
   const baseLabel =
     state.basemap === "satellite"
       ? isEn ? "Esri Satellite" : "Satelit Esri"
@@ -572,6 +578,24 @@ function composeExport(): HTMLCanvasElement {
   const wpRows = Math.min(visibleWps.length, 10);
   const wpBlockH = visibleWps.length ? Math.min(mapHeight * 0.36, 46 + wpRows * 16) : 0;
   const legendLimitY = headerHeight + mapHeight - wpBlockH - 8;
+
+  if (userLayers.length) {
+    ctx.fillStyle = "#102f37";
+    ctx.font = "700 13px Barlow, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(t("shpTitle"), legendX + 18, curY, legendWidth - 34);
+    curY += 18;
+    for (const l of userLayers) {
+      if (curY > legendLimitY - 18) break;
+      ctx.fillStyle = l.color;
+      ctx.fillRect(legendX + 20, curY - 9, 11, 11);
+      ctx.fillStyle = "#263942";
+      ctx.font = "500 10.5px Barlow, sans-serif";
+      ctx.fillText(l.name, legendX + 37, curY, legendWidth - 54);
+      curY += 14;
+    }
+    curY += 10;
+  }
 
   if (activeEsdmDefs.length) {
     ctx.fillStyle = "#102f37";
@@ -867,6 +891,8 @@ function renderRegionBar() {
   const lang = getLang();
   const activeRegion = state.region ?? "all";
   bar.innerHTML = "";
+  const current = REGIONS.find((r) => r.id === activeRegion) ?? REGIONS[0];
+  $("regionCurrent").textContent = lang === "id" ? current.labelId : current.labelEn;
   for (const r of REGIONS) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -879,6 +905,7 @@ function renderRegionBar() {
       state.region = r.id;
       writeState(state);
       renderRegionBar();
+      $<HTMLDetailsElement>("regionMenu").open = false;
       map.fitBounds(r.bbox, { padding: isMobile() ? 24 : 48, duration: 900 });
     });
     bar.append(btn);
@@ -961,7 +988,9 @@ $("resetFiltersBtn").addEventListener("click", resetAllFilters);
 
 // ---------- Teks antarmuka ----------
 const TEXT_IDS: Record<string, Key> = {
-  "t-tagline": "tagline",
+  "t-regionMenu": "regionMenu",
+  tabLegend: "tabLegend",
+  tabField: "tabField",
   "t-searchLabel": "searchLabel",
   "t-colorBy": "colorBy",
   "t-modeAge": "modeAge",
@@ -1015,9 +1044,7 @@ const TEXT_IDS: Record<string, Key> = {
   snapHalf: "sheetSnapHalf",
   snapFull: "sheetSnapFull",
   "t-shpTitle": "shpTitle",
-  "t-shpHint": "shpHint",
   shpImportBtn: "shpImportBtn",
-  shpFocusBtn: "shpFocusBtn",
   shpClearBtn: "shpClearBtn",
 };
 const LABEL_IDS: Record<string, Key> = {
@@ -1085,24 +1112,16 @@ function applyText() {
   $("transectBtn").title = t("transectBtn");
   $("coordBar").title = t("copyCoordHint");
   updatePanelToggleLabel();
-  $("opacityLabel").textContent = t("opacity");
-  $("opacityHint").textContent = t("opacityHint");
+  $("opacityLabel").textContent = t("geoOpacityShort");
+  $("t-exportTitle").textContent = t("exportTitle");
   $("toolPinLabel").textContent = t("toolPin");
   $("toolSectionLabel").textContent = t("toolSection");
   $("toolLayersLabel").textContent = t("toolLayers");
   $("t-esdmTitle").textContent = t("esdmTitle");
-  $("t-esdmHint").textContent = t("esdmHint");
-  $("t-esdmPopoverTitle").textContent = t("esdmPopoverTitle");
   $("t-geoPopoverTitle").textContent = t("geoPopoverTitle");
   $("t-geologyToggle").textContent = t("geologyToggle");
-  $("t-geologyTogglePopover").textContent = t("geologyToggle");
-  $("t-linesPopover").textContent = t("lines");
-  $("t-geoOpacityPopover").textContent = t("geoOpacityShort");
-  $("t-esdmOpacity").textContent = t("esdmOpacity");
-  $("t-esdmOpacityPopover").textContent = t("esdmOpacity");
   $("t-esdmDisclaimer").textContent = t("esdmDisclaimer");
   $("esdmClearBtn").textContent = t("esdmClear");
-  $("esdmPopoverClear").textContent = t("esdmClear");
   syncEsdmUi();
   renderRegionBar();
   renderEraBar();
@@ -1209,20 +1228,15 @@ ageMin.addEventListener("input", onAgeInput);
 ageMax.addEventListener("input", onAgeInput);
 
 const geologyOpacity = $<HTMLInputElement>("geologyOpacity");
-const geologyOpacityPopover = $<HTMLInputElement>("geologyOpacityPopover");
 const geologyToggle = $<HTMLInputElement>("geologyToggle");
-const geologyTogglePopover = $<HTMLInputElement>("geologyTogglePopover");
 let lastNonZeroGeoOpacity = state.geologyOpacity > 0 ? state.geologyOpacity : 75;
 
 function syncGeologyControls() {
   const pct = state.geologyOpacity;
   const visible = pct > 0;
   geologyOpacity.value = String(pct);
-  geologyOpacityPopover.value = String(pct);
   $("opacityValue").textContent = `${pct}%`;
-  $("geologyOpacityPopoverValue").textContent = `${pct}%`;
   geologyToggle.checked = visible;
-  geologyTogglePopover.checked = visible;
 }
 
 function setGeologyOpacityValue(pct: number, persist = true) {
@@ -1243,16 +1257,10 @@ geologyOpacity.addEventListener("input", () => {
   preSatGeologyOpacity = null;
   setGeologyOpacityValue(Number(geologyOpacity.value));
 });
-geologyOpacityPopover.addEventListener("input", () => {
+geologyToggle.addEventListener("change", () => {
   preSatGeologyOpacity = null;
-  setGeologyOpacityValue(Number(geologyOpacityPopover.value));
+  setGeologyOpacityValue(geologyToggle.checked ? lastNonZeroGeoOpacity : 0);
 });
-for (const cb of [geologyToggle, geologyTogglePopover]) {
-  cb.addEventListener("change", () => {
-    preSatGeologyOpacity = null;
-    setGeologyOpacityValue(cb.checked ? lastNonZeroGeoOpacity : 0);
-  });
-}
 
 // ---------- Filter confidence ----------
 function syncConfButtons() {
@@ -1307,20 +1315,12 @@ modeButtons.forEach((b, index) =>
 
 // ---------- Layer struktur ----------
 const linesToggle = $<HTMLInputElement>("linesToggle");
-const linesTogglePopover = $<HTMLInputElement>("linesTogglePopover");
-function syncLinesToggle() {
-  linesToggle.checked = state.lines;
-  linesTogglePopover.checked = state.lines;
-}
-syncLinesToggle();
-for (const cb of [linesToggle, linesTogglePopover]) {
-  cb.addEventListener("change", () => {
-    state.lines = cb.checked;
-    syncLinesToggle();
-    setLinesVisible(map, state.lines);
-    writeState(state);
-  });
-}
+linesToggle.checked = state.lines;
+linesToggle.addEventListener("change", () => {
+  state.lines = linesToggle.checked;
+  setLinesVisible(map, state.lines);
+  writeState(state);
+});
 
 // ---------- Bahasa ----------
 $("langBtn").addEventListener("click", () => {
@@ -1328,6 +1328,28 @@ $("langBtn").addEventListener("click", () => {
   setLang(state.lang);
   applyText();
   writeState(state);
+});
+
+// ---------- Tab panel kiri: Legenda / Lapangan ----------
+const tabs = [...document.querySelectorAll<HTMLButtonElement>("#panelTabs [role=tab]")];
+function showTab(tab: HTMLButtonElement) {
+  for (const b of tabs) {
+    const on = b === tab;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+    $(b.getAttribute("aria-controls")!).hidden = !on;
+  }
+  $("panel").scrollTop = 0;
+}
+tabs.forEach((b, i) => {
+  b.addEventListener("click", () => showTab(b));
+  b.addEventListener("keydown", (e) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    showTab(next);
+    next.focus();
+  });
 });
 
 // ---------- Panel seluler 3-snap-point (peek / half / full) ----------
@@ -1471,7 +1493,12 @@ $("detailFocus").addEventListener("click", () => {
     }
     value.forEach(visit);
   };
-  visit((activeFeature.geometry as { coordinates?: unknown }).coordinates);
+  // Geometri hasil klik terpotong di batas tile: gabungkan semua potongan unit yang sudah dimuat
+  const key = activeFeature.source === "orebit" ? "poly_id" : "map_id";
+  const pieces = map.getSource(activeFeature.source)
+    ? map.querySourceFeatures(activeFeature.source, { sourceLayer: "units", filter: ["==", ["get", key], activeFeature.properties[key]] })
+    : [];
+  for (const f of [activeFeature, ...pieces]) visit((f.geometry as { coordinates?: unknown }).coordinates);
   if (!points.length) return;
   const bounds = new maplibregl.LngLatBounds();
   points.forEach((point) => bounds.extend(point));
@@ -1595,49 +1622,33 @@ const fieldPkg = createFieldPackage({
   saveBlob,
 });
 
-// ---------- Impor SHP / GeoJSON (Cek Lokasi) ----------
-const shpImport = createShpImportController(map, pushViewHistory, toast, getLoadedNationalUnits);
+// ---------- Layer Saya (impor SHP / GeoJSON / KML) ----------
+const shpImport = createShpImportController(map, pushViewHistory, toast, getLoadedNationalUnits, {
+  onChange: syncOverlayBadge,
+  isBusy: () => wp.isPlacing() || transect.isActive(),
+});
+
+/** Angka di tombol Layer: overlay ESDM ditambah layer impor yang tampil. */
+function syncOverlayBadge() {
+  const count = esdmOverlays.count() + shpImport.visible().length;
+  $("overlayBadge").textContent = String(count);
+  $("overlayBadge").hidden = count === 0;
+}
 
 // ---------- Overlay Live Geoportal ESDM (WIUP, Hutan, Mineral, Bahaya) ----------
 let esdmInspectAbort: AbortController | null = null;
 function syncEsdmUi() {
-  const sidebarList = document.getElementById("esdmSidebarList");
-  const popList = document.getElementById("esdmPopoverList");
-  const targets = [sidebarList, popList].filter((el): el is HTMLElement => Boolean(el));
-  esdmOverlays.renderCheckboxes(targets);
-  const legTargets = [
-    document.getElementById("esdmSidebarLegend"),
-    document.getElementById("esdmPopoverLegend"),
-  ].filter((el): el is HTMLElement => Boolean(el));
-  esdmOverlays.renderLegends(legTargets);
+  esdmOverlays.renderCheckboxes([$("esdmLayerList")]);
+  esdmOverlays.renderLegends([$("esdmLegend")]);
   const count = esdmOverlays.count();
-  const badge = document.getElementById("overlayBadge");
-  if (badge) {
-    badge.textContent = String(count);
-    badge.hidden = count === 0;
-  }
+  syncOverlayBadge();
   const attr = document.getElementById("esdmAttribution");
   if (attr) attr.hidden = count === 0;
-  const clear1 = document.getElementById("esdmClearBtn");
-  const clear2 = document.getElementById("esdmPopoverClear");
-  const popOp = document.getElementById("esdmPopoverOpRow");
-  if (clear1) clear1.hidden = count === 0;
-  if (clear2) clear2.hidden = count === 0;
-  if (popOp) popOp.hidden = count === 0;
+  $("esdmClearBtn").hidden = count === 0;
 }
 
 const esdmOverlays = createEsdmOverlays(map, syncEsdmUi);
 $("esdmClearBtn").addEventListener("click", () => esdmOverlays.clearAll());
-$("esdmPopoverClear").addEventListener("click", () => esdmOverlays.clearAll());
-function syncEsdmOpacity(pct: number) {
-  $<HTMLInputElement>("esdmOpacity").value = String(pct);
-  $<HTMLInputElement>("esdmOpacityPopover").value = String(pct);
-  $("esdmOpacityValue").textContent = `${pct}%`;
-  $("esdmOpacityPopoverValue").textContent = `${pct}%`;
-  esdmOverlays.setOpacity(pct);
-}
-$<HTMLInputElement>("esdmOpacity").addEventListener("input", (ev) => syncEsdmOpacity(Number((ev.target as HTMLInputElement).value)));
-$<HTMLInputElement>("esdmOpacityPopover").addEventListener("input", (ev) => syncEsdmOpacity(Number((ev.target as HTMLInputElement).value)));
 
 function openEsdmDetailShell(loadingHtml: string) {
   transect.hide();
@@ -1882,6 +1893,16 @@ const queryLayers = () => {
   }
 };
 showExplainSite(map,queryLayers);
+/** Geser peta bila titik yang baru diklik tertutup panel detail. */
+function keepVisible(point: { x: number; y: number }) {
+  const r = $("detail").getBoundingClientRect();
+  const m = map.getContainer().getBoundingClientRect();
+  const x = point.x + m.left;
+  const y = point.y + m.top;
+  if (!r.width || x < r.left - 20 || x > r.right || y < r.top - 20 || y > r.bottom) return;
+  map.panBy(isMobile() ? [0, y - r.top + 60] : [x - r.left + 60, 0], { duration: 350 });
+}
+
 map.on("click", (e) => {
   if (wp.isPlacing()) {
     wp.place(e.lngLat.lng, e.lngLat.lat);
@@ -1917,12 +1938,13 @@ map.on("click", (e) => {
   }
   if (esdmOn) {
     // Prioritas lapisan atas: periksa overlay ESDM dulu tanpa menyorot geologi di bawahnya.
-    void inspectTopEsdmThenFallback(e.lngLat.lng, e.lngLat.lat, f, nearbyLines);
+    void inspectTopEsdmThenFallback(e.lngLat.lng, e.lngLat.lat, f, nearbyLines).then(() => keepVisible(map.project(e.lngLat)));
     return;
   }
   if (f) {
     $("detailActions").hidden = false;
     selectFeature(f, nearbyLines);
+    keepVisible(e.point);
   }
 });
 
@@ -1960,7 +1982,8 @@ map.on("zoomend", () => {
 const hoverTip = $<HTMLDivElement>("hoverTip");
 map.on("mousemove", (e) => {
   if (!gps.isTracking()) updateCoordBar(e.lngLat.lat, e.lngLat.lng);
-  if (transect.isActive()) {
+  // Selama peta digeser atau di-zoom, kueri fitur per gerakan kursor membuat animasi tersendat
+  if (transect.isActive() || map.isMoving()) {
     hoverTip.hidden = true;
     return;
   }
@@ -1968,6 +1991,7 @@ map.on("mousemove", (e) => {
   const feature = ql.length ? map.queryRenderedFeatures(e.point, { layers: ql })[0] : undefined;
   const esdmOn = esdmOverlays.isAnyActive();
   map.getCanvas().style.cursor = feature || esdmOn ? "pointer" : "";
+  if (!isMobile()) hoverUnit(map, feature ?? null);
   if (!feature || isMobile()) {
     hoverTip.hidden = true;
     return;
@@ -1976,8 +2000,8 @@ map.on("mousemove", (e) => {
   const title = String(p.formation || p.strat_name || p.name_orig || p.name || t("unnamed"));
   const age =
     feature.source === "orebit"
-      ? [p.interval_base, p.interval_top].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ")
-      : [p.b_int_name, p.t_int_name].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ");
+      ? [p.interval_base, p.interval_top].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map((v) => intervalName(v, getLang())).join(" – ")
+      : [p.b_int, p.t_int].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" – ");
   hoverTip.textContent = title + (age ? "\n" + String(age) : "") + "\n" + t(esdmOn ? "hoverHintEsdm" : "hoverHint");
   hoverTip.hidden = false;
   const bounds = map.getContainer().getBoundingClientRect();
@@ -1988,6 +2012,7 @@ map.on("mousemove", (e) => {
 });
 map.on("mouseout", () => {
   hoverTip.hidden = true;
+  hoverUnit(map, null);
   if (!transect.isActive()) map.getCanvas().style.cursor = "";
 });
 

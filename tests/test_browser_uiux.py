@@ -161,9 +161,10 @@ class TestBrowserUIUX(unittest.TestCase):
             page.on("pageerror", lambda err: errors.append(str(err)))
 
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
 
             # 1. Verify 9 region chips (Nasional + 8 regions) are all visible & unclipped inside #panel on desktop
+            page.locator("#regionMenu > summary").click()
             chips = page.locator("#regionBar .region-chip")
             self.assertEqual(chips.count(), 9)
             panel_box_init = page.locator("#panel").bounding_box()
@@ -178,6 +179,16 @@ class TestBrowserUIUX(unittest.TestCase):
                 )
             chips.filter(has_text="Papua").click()
             self.assertEqual(chips.filter(has_text="Papua").get_attribute("aria-pressed"), "true")
+            self.assertEqual(page.locator("#regionCurrent").inner_text(), "Papua")
+
+            # 1b. Tiap tab muat tanpa gulir panjang: legenda utuh terlihat di 1366x768
+            last_row = page.locator("#legend .timescale .legend-btn").last.bounding_box()
+            assert last_row
+            self.assertLessEqual(last_row["y"] + last_row["height"], panel_box_init["y"] + panel_box_init["height"])
+            for tab, pane in (("#tabField", "#paneField"), ("#tabLegend", "#paneLegend")):
+                page.locator(tab).click()
+                self.assertEqual(page.locator("#panel .panel-pane:visible").count(), 1)
+                self.assertTrue(page.locator(pane).is_visible())
 
             # 2. Verify live national search from zoom 4.2 -> opens detail without overlapping .map-ctrls
             search = page.locator("#searchInput")
@@ -213,6 +224,7 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertTrue(detail.is_hidden())
 
             # 3. Verify Era Preset Chips & Reset Filter
+            page.locator("#ageMenu > summary").click()
             page.locator("#eraBar .era-chip[data-era='cenozoic']").click()
             self.assertFalse(page.locator("#activeFilterBar").is_hidden())
             self.assertIn("0–66", page.locator("#ageReadout").inner_text())
@@ -322,19 +334,30 @@ class TestBrowserUIUX(unittest.TestCase):
 
             page.route("https://geoportal.esdm.go.id/**", mock_esdm)
             page.locator("#toolsSummary").click()
-            wiup_cb = page.locator('#esdmPopoverList input[data-esdm="wiup"]')
+            # Semua kontrol layer hanya ada di menu kanan, dan menu tidak menabrak panel kiri atau kaki peta
+            self.assertEqual(page.locator(".tools-popover #shpLayerList, .tools-popover #esdmLayerList, .tools-popover #geologyToggle").count(), 3)
+            self.assertEqual(page.locator("#panel [data-esdm], #panel #shpImportBtn").count(), 0)
+            menu_box = page.locator(".tools-popover").bounding_box()
+            assert menu_box
+            self.assertGreater(menu_box["x"], panel_box_init["x"] + panel_box_init["width"])
+            foot_box = page.locator(".map-foot").bounding_box()
+            assert foot_box
+            self.assertLessEqual(menu_box["y"] + menu_box["height"], foot_box["y"])
+            page.locator('#esdmLayerList [data-esdm-group="izin"] > summary').click()
+            wiup_cb = page.locator('#esdmLayerList input[data-esdm="wiup"]')
             wiup_cb.wait_for(state="visible")
             wiup_cb.check()
             self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "1")
             self.assertTrue(page.locator("#esdmAttribution").is_visible())
             # Enabling WIUP×Hutan shows explicit forest-zone color legend
-            page.locator('#esdmPopoverList input[data-esdm="wiup_hutan"]').check()
-            self.assertTrue(page.locator("#esdmPopoverLegend").is_visible())
-            self.assertIn("Kawasan Konservasi", page.locator("#esdmPopoverLegend").inner_text())
-            self.assertIn("Hutan Lindung", page.locator("#esdmPopoverLegend").inner_text())
-            page.locator('#esdmPopoverList input[data-esdm="wiup_hutan"]').uncheck()
+            page.locator('#esdmLayerList input[data-esdm="wiup_hutan"]').check()
+            self.assertTrue(page.locator("#esdmLegend").is_visible())
+            self.assertIn("Kawasan Konservasi", page.locator("#esdmLegend").inner_text())
+            self.assertIn("Hutan Lindung", page.locator("#esdmLegend").inner_text())
+            page.locator('#esdmLayerList input[data-esdm="wiup_hutan"]').uncheck()
             # Enable a non-WIUP overlay (Patahan Aktif) too, close popover, click map -> both appear at top of #detail
-            page.locator('#esdmPopoverList input[data-esdm="patahan"]').check()
+            page.locator('#esdmLayerList [data-esdm-group="bahaya"] > summary').click()
+            page.locator('#esdmLayerList input[data-esdm="patahan"]').check()
             page.keyboard.press("Escape")
             page.mouse.click(700, 380)
             detail.wait_for(state="visible")
@@ -347,23 +370,22 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertIn("Patahan Normal Lembang", detail_txt)
             page.keyboard.press("Escape")
             page.locator("#toolsSummary").click()
-            page.locator("#esdmPopoverClear").click()
+            page.locator("#esdmClearBtn").click()
             self.assertTrue(page.locator("#overlayBadge").is_hidden())
-            self.assertTrue(page.locator("#esdmPopoverLegend").is_hidden())
+            self.assertTrue(page.locator("#esdmLegend").is_hidden())
             # 6c. Verify Geology Layer toggle OFF/ON & Opacity slider inside Layers popover, plus Satellite auto-clarity
-            geo_pop_cb = page.locator("#geologyTogglePopover")
+            geo_pop_cb = page.locator("#geologyToggle")
             self.assertTrue(geo_pop_cb.is_checked())
             geo_pop_cb.uncheck()
-            self.assertEqual(page.locator("#geologyOpacityPopoverValue").inner_text().strip(), "0%")
-            self.assertFalse(page.locator("#geologyToggle").is_checked())
+            self.assertEqual(page.locator("#opacityValue").inner_text().strip(), "0%")
+            self.assertFalse(geo_pop_cb.is_checked())
             geo_pop_cb.check()
-            self.assertEqual(page.locator("#geologyOpacityPopoverValue").inner_text().strip(), "75%")
+            self.assertEqual(page.locator("#opacityValue").inner_text().strip(), "75%")
             page.locator("#t-baseSat").click()
-            self.assertEqual(page.locator("#opacityValue").inner_text().strip(), "35%")
-            self.assertEqual((page.locator("#geologyOpacityPopoverValue").text_content() or "").strip(), "35%")
+            self.assertEqual((page.locator("#opacityValue").text_content() or "").strip(), "35%")
             page.locator("#toolsSummary").click()
             page.locator("#t-baseLight").click()
-            self.assertEqual(page.locator("#opacityValue").inner_text().strip(), "75%")
+            self.assertEqual((page.locator("#opacityValue").text_content() or "").strip(), "75%")
             # 6d. Verify unified search by PT name opens full WIUP cross-layer dossier (IUP + Forest + Geology)
             page.locator("#searchInput").fill("ANEKA TAMBANG")
             page.locator("#searchForm").evaluate("f => f.requestSubmit()")
@@ -378,7 +400,7 @@ class TestBrowserUIUX(unittest.TestCase):
             page.keyboard.press("Escape")
             page.locator("#searchClear").click()
             page.locator("#toolsSummary").click()
-            page.locator("#esdmPopoverClear").click()
+            page.locator("#esdmClearBtn").click()
             page.keyboard.press("Escape")
             page.unroute("https://geoportal.esdm.go.id/**", mock_esdm)
 
@@ -397,7 +419,7 @@ class TestBrowserUIUX(unittest.TestCase):
             context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="en-US")
             page = context.new_page()
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             # Tombol navigasi kamera & kompas, impor SHP
             for sel in ("#navBack", "#compassNorthBtn", "#shpImportBtn"):
                 self.assertEqual(page.locator(sel).count(), 1, sel)
@@ -420,7 +442,7 @@ class TestBrowserUIUX(unittest.TestCase):
             errors: list[str] = []
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(self.app_url + "#map=9/-0.95/119.9", wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             # Tanpa GPS: tombol masuk mode tempatkan, ketukan peta membuat WP-001 dan membuka editor
             page.locator("#wpBtn").click()
             self.assertEqual(page.locator("#wpBtn").get_attribute("aria-pressed"), "true")
@@ -441,6 +463,7 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertTrue(panel.is_hidden())
             self.assertEqual(page.locator("#wpCount").inner_text(), "1")
             self.assertIn("030/45", page.locator("#wpList").inner_text())
+            page.locator("#tabField").click()
             with page.expect_download() as dl:
                 page.locator("#wpExportGpx").click()
             self.assertTrue(dl.value.suggested_filename.endswith(".gpx"))
@@ -462,7 +485,7 @@ class TestBrowserUIUX(unittest.TestCase):
             page.evaluate("window.dispatchEvent(new Event('pagehide'))")
             # Buka ulang tanpa hash: sesi (tampilan) dan waypoint pulih
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             self.assertIn("map=", page.evaluate("location.hash"))
             self.assertEqual(page.locator("#wpCount").inner_text(), "1")
             self.assertIn("Singkapan 1", page.locator("#wpList").inner_text())
@@ -497,7 +520,7 @@ class TestBrowserUIUX(unittest.TestCase):
             errors: list[str] = []
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(self.app_url + "#map=9/-0.95/119.9", wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             page.locator("#wpBtn").click()
             page.mouse.click(800, 400)
             page.locator("#wpPanel").wait_for(state="visible")
@@ -530,7 +553,8 @@ class TestBrowserUIUX(unittest.TestCase):
 
             # Reload: tiga thumbnail, keterangan, dan arah tetap ada
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
+            page.locator("#tabField").click()
             page.locator("#wpList .wp-item").first.click()
             page.locator("#wpPanel").wait_for(state="visible")
             page.wait_for_function("document.querySelectorAll('#wpPhotoGrid li.wp-photo').length === 3")
@@ -552,6 +576,7 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertIn("030/45", page.locator("#wpList").inner_text())
 
             # L1: strike 400 ditolak dengan pesan; M1: isian tak terbaca (badInput) ditolak dan nilai lama tidak tertimpa
+            page.locator("#tabField").click()
             page.locator("#wpList .wp-item").first.click()
             page.locator("#wpPanel").wait_for(state="visible")
             page.locator("#wpStrike").fill("400")
@@ -573,6 +598,7 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertTrue(page.locator("#wpDipErr").is_visible())
             # Tutup tanpa simpan lalu buka lagi: nilai lama 030/45 harus masih ada
             page.locator("#wpClose").click()
+            page.locator("#tabField").click()
             page.locator("#wpList .wp-item").first.click()
             page.locator("#wpPanel").wait_for(state="visible")
             self.assertEqual(page.locator("#wpStrike").input_value(), "30")
@@ -581,6 +607,7 @@ class TestBrowserUIUX(unittest.TestCase):
 
             # Hapus waypoint: dibatalkan di dialog -> data tetap; dikonfirmasi -> foto ikut terhapus
             page.locator("#wpClose").click()
+            page.locator("#tabField").click()
             page.locator("#wpList .wp-item").first.click()
             page.locator("#wpPanel").wait_for(state="visible")
             page.once("dialog", lambda d: d.dismiss())
@@ -615,6 +642,7 @@ class TestBrowserUIUX(unittest.TestCase):
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID", accept_downloads=True)
+            route_external_hermetic(context, self.base_url)
             page = context.new_page()
             errors: list[str] = []
             dialogs: list[str] = []
@@ -630,7 +658,7 @@ class TestBrowserUIUX(unittest.TestCase):
             page.on("dialog", on_dialog)
 
             page.goto(self.app_url + "#map=9/-0.95/119.9", wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             add_wp(page, 800, 400, "S-1", kind="structure", strike="30", dip="45", photos=[big, small])
             add_wp(page, 600, 300, "O-2", note="Catatan, dengan koma")
             add_wp(page, 700, 500, "P-3", kind="sample")
@@ -639,9 +667,9 @@ class TestBrowserUIUX(unittest.TestCase):
             # Lintasan dipasang lewat sesi lalu app dibuka ulang, supaya ikut terekspor
             page.evaluate("localStorage.setItem('geoatlas.session.v1', JSON.stringify({transect:[{lng:119.8,lat:-0.9},{lng:119.9,lat:-0.95}]}))")
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
-            # Lintasan dipulihkan di style.load bersama toast "sesi dipulihkan"; tunggu toast agar ekspor tidak mendahului pemulihan
-            page.wait_for_function("!document.getElementById('toast').hidden")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
+            # Lintasan dipulihkan di style.load bersama toast "sesi dipulihkan"; tunggu teksnya (menetap setelah toast hilang) agar ekspor tidak mendahului pemulihan
+            page.wait_for_function("document.getElementById('toast').textContent.includes('dipulihkan')")
             snap1 = page.evaluate(SNAPSHOT_JS)
             self.assertEqual(len(snap1["wps"]), 3)
             self.assertEqual(len(snap1["photos"]), 2)
@@ -649,6 +677,7 @@ class TestBrowserUIUX(unittest.TestCase):
 
             # Ekspor: zip valid, GeoJSON/GPX terbaca, lalu tanda cadangan hilang
             self.assertIn("wp-due", page.locator("#wpExportPkg").get_attribute("class") or "")
+            page.locator("#tabField").click()
             with page.expect_download() as dl:
                 page.locator("#wpExportPkg").click()
             self.assertRegex(dl.value.suggested_filename, r"^orebit-lapangan-\d{4}-\d{2}-\d{2}\.zip$")
@@ -667,6 +696,7 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertEqual(sorted(links), ["photos/S-1_1.jpg", "photos/S-1_2.jpg"])
             self.assertNotIn("wp-due", page.locator("#wpExportPkg").get_attribute("class") or "")
 
+            page.locator("#tabField").click()
             with page.expect_download() as kdl:
                 page.locator("#wpExportKmz").click()
             kmz = tmp / "pkg.kmz"
@@ -674,11 +704,12 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertEqual(subprocess.run(["unzip", "-t", str(kmz)], capture_output=True).returncode, 0)
 
             # Hapus semua (dikonfirmasi), lalu impor paket: data harus kembali identik
+            page.locator("#tabField").click()
             page.locator("#wpClearAll").click()
             page.wait_for_function("document.getElementById('wpCount').textContent === '0'")
             page.evaluate("localStorage.removeItem('geoatlas.session.v1')")
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             self.assertEqual(page.evaluate(SNAPSHOT_JS)["photos"], [])
 
             page.locator("#wpImportFile").set_input_files(str(pkg))
@@ -746,6 +777,7 @@ class TestBrowserUIUX(unittest.TestCase):
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(viewport={"width": 1366, "height": 768}, locale="id-ID", accept_downloads=True)
+            route_external_hermetic(context, self.base_url)
             page = context.new_page()
             errors: list[str] = []
             dialogs: list[str] = []
@@ -765,6 +797,7 @@ class TestBrowserUIUX(unittest.TestCase):
             page.on("dialog", on_dialog)
 
             def export(name: str) -> Path:
+                page.locator("#tabField").click()
                 with page.expect_download() as dl:
                     page.locator("#wpExportPkg").click()
                 out = tmp / name
@@ -784,22 +817,24 @@ class TestBrowserUIUX(unittest.TestCase):
                 self.assertEqual(len(dialogs), expect_dialogs, f"dialogs after toast {marker!r}: {dialogs}")
 
             page.goto(self.app_url + "#map=9/-0.95/119.9", wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             add_wp(page, 800, 400, "S-1", kind="structure", strike="30", dip="45", photos=[photo])
             add_wp(page, 600, 300, "O-2", note="Awal")
             page.evaluate("localStorage.setItem('geoatlas.session.v1', JSON.stringify({transect:[{lng:119.8,lat:-0.9},{lng:119.9,lat:-0.95}]}))")
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
-            page.wait_for_function("!document.getElementById('toast').hidden")  # lintasan sudah dipulihkan
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
+            page.wait_for_function("document.getElementById('toast').textContent.includes('dipulihkan')")  # lintasan sudah dipulihkan
 
             pkg_a = export("a.zip")  # paket lama
 
             # Edit keterangan O-2 dan keterangan foto S-1 (tanpa mengubah teks waypoint lain)
+            page.locator("#tabField").click()
             page.locator("#wpList .wp-item", has_text="O-2").click()
             page.locator("#wpPanel").wait_for(state="visible")
             page.locator("#wpNote").fill("Diubah")
             page.locator("#wpSave").click()
             page.locator("#wpPanel").wait_for(state="hidden")
+            page.locator("#tabField").click()
             page.locator("#wpList .wp-item", has_text="S-1").click()
             page.locator("#wpPanel").wait_for(state="visible")
             page.wait_for_function("document.querySelectorAll('#wpPhotoGrid li.wp-photo').length === 1")
@@ -923,6 +958,7 @@ class TestBrowserUIUX(unittest.TestCase):
             # Handle tap cycles peek -> half -> full -> peek
             page.locator("#sheetHandle").click()
             self.assertEqual(page.locator("#panel").get_attribute("data-snap"), "half")
+            page.locator("#regionMenu > summary").click()
             reg_half = page.locator("#regionBar").bounding_box()
             assert reg_half
             self.assertGreaterEqual(reg_half["height"], 30, f"regionBar squashed in half: {reg_half}")
@@ -1069,6 +1105,7 @@ class TestBrowserUIUX(unittest.TestCase):
                 snap1 = page.evaluate(SNAPSHOT_JS)
                 self.assertEqual(len(snap1["photos"]), 2)
 
+                page.locator("#tabField").click()
                 with page.expect_download() as dl:
                     page.locator("#wpExportPkg").click()
                 pkg = tmp / "pixel7-pkg.zip"
@@ -1077,6 +1114,7 @@ class TestBrowserUIUX(unittest.TestCase):
                     photo_files = [n for n in zf.namelist() if n.startswith("photos/")]
                     self.assertEqual(len(photo_files), 2)
 
+                page.locator("#tabField").click()
                 page.locator("#wpClearAll").click()
                 page.wait_for_function("document.getElementById('wpCount').textContent === '0'")
                 page.goto(self.app_url, wait_until="domcontentloaded")
@@ -1165,6 +1203,74 @@ class TestBrowserUIUX(unittest.TestCase):
                 ctx_st.close()
             browser.close()
 
+    def test_my_layers_and_overlays_survive_reload(self) -> None:
+        """Layer impor dan overlay ESDM: terlihat di daftar, bertahan setelah reload, bisa disembunyikan dan dihapus."""
+        geojson = {
+            "type": "FeatureCollection",
+            "features": [{
+                "type": "Feature",
+                "properties": {"BLOK": "Blok Uji"},
+                "geometry": {"type": "Polygon", "coordinates": [[[107.5, -7.0], [107.7, -7.0], [107.7, -6.8], [107.5, -6.8], [107.5, -7.0]]]},
+            }],
+        }
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            for size in ({"width": 1366, "height": 768}, {"width": 375, "height": 812}):
+                with self.subTest(viewport=size):
+                    context = browser.new_context(viewport=size, locale="id-ID")
+                    route_external_hermetic(context, self.base_url)
+                    page = context.new_page()
+                    perr, _ = attach_error_guards(page)
+                    page.on("dialog", lambda d: d.accept())
+                    page.goto(self.app_url, wait_until="domcontentloaded")
+                    page.wait_for_selector("#regionBar .region-chip", state="attached")
+
+                    page.locator("#shpFileInput").set_input_files(
+                        {"name": "blok.geojson", "mimeType": "application/json", "buffer": json.dumps(geojson).encode()}
+                    )
+                    page.locator("#toolsSummary").click()
+                    row = page.locator("#shpLayerList .my-layer")
+                    row.wait_for(state="visible")
+                    self.assertIn("blok.geojson", row.inner_text())
+                    page.locator('#esdmLayerList [data-esdm-group="izin"] > summary').click()
+                    page.locator('#esdmLayerList input[data-esdm="ppkh"]').check()
+                    slider = page.locator('#esdmLayerList input[data-esdm-op="ppkh"]')
+                    slider.fill("40")
+                    slider.dispatch_event("change")
+                    self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "2")
+
+                    page.reload(wait_until="domcontentloaded")
+                    page.locator("#toolsSummary").click()
+                    row.wait_for(state="visible")
+                    self.assertIn("blok.geojson", row.inner_text())
+                    self.assertTrue(page.locator('#esdmLayerList input[data-esdm="ppkh"]').is_checked())
+                    self.assertEqual(slider.input_value(), "40")
+                    self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "2")
+
+                    row.locator('input[data-act="toggle"]').uncheck()
+                    self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "1")
+                    row.locator('[data-act="delete"]').click()
+                    self.assertEqual(row.count(), 0)
+                    # Transaksi hapus harus selesai di IndexedDB sebelum halaman dimuat ulang
+                    page.wait_for_function(
+                        """() => new Promise((res) => {
+                          const q = indexedDB.open("geoatlas-layers");
+                          q.onsuccess = () => {
+                            const c = q.result.transaction("layers").objectStore("layers").count();
+                            c.onsuccess = () => { q.result.close(); res(c.result === 0); };
+                          };
+                        })""",
+                        timeout=5000,
+                    )
+
+                    page.reload(wait_until="domcontentloaded")
+                    page.locator("#toolsSummary").click()
+                    page.locator("#shpLayerList .opacity-hint").wait_for(state="visible")
+                    self.assertEqual(row.count(), 0, "layer yang dihapus tidak boleh kembali")
+                    self.assertEqual(perr, [])
+                    context.close()
+            browser.close()
+
     def test_corrupt_storage_and_blocked_indexeddb(self) -> None:
         """TEST-05: localStorage rusak & IndexedDB diblokir tidak menjatuhkan aplikasi; pencarian & waypoint dasar tetap jalan."""
         with sync_playwright() as p:
@@ -1189,7 +1295,7 @@ class TestBrowserUIUX(unittest.TestCase):
             perr, cerr = attach_error_guards(page)
 
             page.goto(self.app_url, wait_until="domcontentloaded")
-            page.wait_for_selector("#regionBar .region-chip")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
             self.assertEqual(page.locator("#regionBar .region-chip").count(), 9)
 
             page.locator("#searchInput").fill("Klabat")

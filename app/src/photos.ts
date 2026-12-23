@@ -3,6 +3,7 @@
 // Foto lapangan per waypoint: dikompres ke JPEG (sisi terpanjang <= 1600 px) dan disimpan di IndexedDB,
 // bukan localStorage (kuota ~5 MB). Galat IndexedDB ditangkap dan dilaporkan lewat notifier, tidak pernah melempar ke UI.
 import { t, type Key } from "./i18n";
+import { idbStore } from "./idb";
 
 export interface PhotoMeta {
   id: string;
@@ -70,34 +71,7 @@ export async function compressImage(file: Blob): Promise<{ blob: Blob; w: number
 
 export const newPhotoId = (): string => `ph${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-let dbPromise: Promise<IDBDatabase> | null = null;
-function openDb(): Promise<IDBDatabase> {
-  dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const store = req.result.createObjectStore(STORE, { keyPath: "id" });
-      store.createIndex("wpId", "wpId");
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error("IndexedDB blocked"));
-  }).catch((e) => {
-    dbPromise = null; // coba lagi pada panggilan berikutnya
-    throw e;
-  });
-  return dbPromise;
-}
-
-async function run<T>(mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
-  const db = await openDb();
-  return new Promise<T | undefined>((resolve, reject) => {
-    const tx = db.transaction(STORE, mode);
-    const req = op(tx.objectStore(STORE));
-    tx.oncomplete = () => resolve(req ? req.result : undefined);
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error ?? new Error("IndexedDB transaction aborted"));
-  });
-}
+const run = idbStore(DB_NAME, STORE, (s) => s.createIndex("wpId", "wpId"));
 
 async function safe<T>(label: string, fallback: T, fn: () => Promise<T>): Promise<T> {
   try {

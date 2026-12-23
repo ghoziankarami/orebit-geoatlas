@@ -58,3 +58,28 @@ export function periodName(ma: number | undefined, lang: "id" | "en"): string {
   const p = PERIODS.find((x) => ma >= x.top && ma <= x.base);
   return p ? (lang === "id" ? p.id : p.en) : "";
 }
+
+const INTERVAL_EN: Record<string, string> = {
+  ...Object.fromEntries([...ERA_PRESETS.map((e) => [e.labelId, e.labelEn]), ...EPOCHS.map((p) => [p.id, p.en]), ...PERIODS.map((p) => [p.id, p.en])]),
+  Pleistosen: "Pleistocene",
+  Tersier: "Tertiary",
+  "Pra Tersier": "Pre-Tertiary",
+  "Permo Karbon": "Permo-Carboniferous",
+  Plio: "Plio",
+  Meso: "Mesozoic",
+  Paleo: "Paleozoic",
+};
+const PART_EN: Record<string, string> = { Awal: "Early", Tengah: "Middle", Akhir: "Late" };
+
+/** Nama interval pada data ditulis dalam bahasa Indonesia; terjemahkan untuk antarmuka Inggris. */
+export function intervalName(raw: unknown, lang: "id" | "en"): string {
+  const name = String(raw ?? "").trim();
+  if (lang === "id" || !name) return name;
+  return name
+    .split(/\s*-\s*/)
+    .map((part) => {
+      const m = /^(.+) (Awal|Tengah|Akhir)$/.exec(part);
+      return INTERVAL_EN[part] ?? (m && INTERVAL_EN[m[1]] ? `${PART_EN[m[2]]} ${INTERVAL_EN[m[1]]}` : part);
+    })
+    .join("-");
+}

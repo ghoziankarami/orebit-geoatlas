@@ -66,7 +66,7 @@ FITUR UTAMA
 • Peta Geologi 1:250.000 & 1:1.000.000: filter interaktif berdasarkan skala waktu ICS (Kuarter hingga Prakambrium) dan 8 kelas litologi.
 • Penampang Geologi (Cross-Section): tarik garis lintasan di peta untuk membuat profil topografi DTM & perlapisan batuan lengkap dengan perbesaran vertikal (VE 1×–10×) serta ekspor PNG/SVG.
 • Mode Lapangan & Offline: GPS live (Lat/Lon + UTM), waypoint singkapan/sampel/struktur (strike/dip + foto), ekspor GPX/CSV/Paket Lapangan (.zip), dan simpan area peta offline.
-• Overlay Publik Geoportal ESDM (Live View): referensi visual WIUP Pertambangan, WIUP × Kawasan Hutan, WIUP ber-IPPKH/PPKH, Kawasan Hutan, Potensi Mineral Logam, Batubara, Patahan Aktif 1:1M, dan KRB Gunung Api — dilengkapi pencarian perusahaan/WIUP dan ekspor PDF/PNG kartografis.
+• Overlay Publik Geoportal ESDM (Live View): 14 layer dalam 4 grup: izin & kawasan (WIUP, WIUP menurut fungsi hutan, WIUP yang beririsan PPKH, areal PPKH, kawasan hutan, karst), sumber daya (mineral logam, mineral bukan logam, batubara, panas bumi), bahaya geologi (patahan aktif, KRB gunung api, KRB gempa bumi), dan cekungan sedimen — dilengkapi pencarian perusahaan/WIUP dan ekspor PDF/PNG kartografis.
 • Impor SHP / GeoJSON / KML langsung di perangkat (tanpa unggah ke server).
 • Mode Peta Terang, Gelap, Topografi 3D, dan Satelit.
 

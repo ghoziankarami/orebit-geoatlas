@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
-// Sesi otomatis: tampilan peta + filter (hash URL) dan lintasan terakhir, dipulihkan saat app dibuka tanpa tautan.
+// Sesi otomatis: tampilan peta + filter (hash URL), lintasan terakhir, dan overlay ESDM yang menyala, dipulihkan saat app dibuka tanpa tautan.
 export interface Session {
   hash?: string;
   transect?: { lng: number; lat: number }[];
+  /** Overlay ESDM yang menyala, urut dari bawah ke atas. */
+  overlays?: { id: string; opacity: number }[];
 }
 
 const KEY = "geoatlas.session.v1";
