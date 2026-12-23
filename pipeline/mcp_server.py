@@ -18,6 +18,7 @@ import csv
 import io
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -43,6 +44,211 @@ INDEX_JSON = (
 
 _INDEX_CACHE: list[dict] | None = None
 _UNITS_CSV_CACHE: dict[str, dict[str, str]] | None = None
+
+INDONESIA_BBOX: tuple[float, float, float, float] = (
+    min(b[0] for b in REGION_BBOX.values()),
+    min(b[1] for b in REGION_BBOX.values()),
+    max(b[2] for b in REGION_BBOX.values()),
+    max(b[3] for b in REGION_BBOX.values()),
+)
+
+_WEATHERING_LATERITE_TERMS = frozenset({
+    "laterite", "laterit", "nikel", "nickel", "saprolite", "saprolit",
+    "limonite", "limonit", "garnierite", "garnierit",
+})
+_MAFIC_ENGLISH_TERMS = frozenset({
+    "peridotite", "serpentinite", "ophiolite", "dunite", "harzburgite", "gabbro",
+})
+_ENGLISH_ROCK_MAP: dict[str, tuple[str, ...]] = {
+    "limestone": ("batugamping", "gamping", "carbonate"),
+    "sandstone": ("batupasir", "siliciclastic"),
+    "mudstone": ("batulempung", "siliciclastic"),
+    "claystone": ("batulempung", "lempung", "siliciclastic"),
+    "shale": ("serpih", "batulempung", "siliciclastic"),
+    "granite": ("granit", "granodiorit", "plutonic_felsic"),
+    "andesite": ("andesit", "volcanic"),
+    "alluvium": ("aluvium", "unconsolidated"),
+    "schist": ("sekis", "metamorphic"),
+    "tuff": ("tufa", "volcanic"),
+}
+_COMMODITY_BEDROCK_MAP: dict[str, tuple[str, ...]] = {
+    "bauksit": ("plutonic_felsic", "granit", "volcanic"),
+    "bauxite": ("plutonic_felsic", "granit", "volcanic"),
+    "timah": ("granit", "plutonic_felsic", "aluvium"),
+    "tin": ("granit", "plutonic_felsic", "aluvium"),
+    "emas": ("volcanic", "andesit", "diorit", "plutonic_felsic"),
+    "gold": ("volcanic", "andesit", "diorit", "plutonic_felsic"),
+    "tembaga": ("volcanic", "andesit", "diorit", "plutonic_felsic"),
+    "copper": ("volcanic", "andesit", "diorit", "plutonic_felsic"),
+    "batubara": ("siliciclastic", "batupasir", "batulempung"),
+    "coal": ("siliciclastic", "batupasir", "batulempung"),
+}
+
+
+def _coverage_summary() -> str:
+    w, s, e, n = INDONESIA_BBOX
+    return (
+        f"WGS84 approx. lat {s:.1f} to +{n:.1f}, lon {w:.1f} to {e:.1f} "
+        f"across {len(REGION_ORDER)} Indonesian archipelago regions: {', '.join(REGION_ORDER)}"
+    )
+
+
+def _score_unit_match(u: dict, needle: str) -> int:
+    uid = str(u.get("unit_id") or "").lower()
+    sym = str(u.get("symbol") or "").lower()
+    form = str(u.get("formation") or "").lower()
+    lith = f"{u.get('lith_class', '')} {u.get('lith_detail', '')}".lower()
+    desc = str(u.get("description") or "").lower()
+    score = 0
+    if uid == needle or sym == needle:
+        score = 100
+    elif form == needle:
+        score = 95
+    elif sym.startswith(needle) or uid.startswith(needle):
+        score = 80
+    elif form.startswith(needle):
+        score = 75
+    elif needle in form:
+        score = 60
+    elif needle in sym or needle in uid:
+        score = 55
+    elif needle in lith or needle in desc:
+        score = 40
+    if score > 0 and u.get("confidence") == "curated":
+        score += 5
+    return score
+
+
+def _available_terms_for_units(units: list[dict]) -> dict:
+    lith_classes = sorted({str(u.get("lith_class") or "").strip() for u in units if str(u.get("lith_class") or "").strip()})
+    kw_counts: Counter[str] = Counter()
+    for u in units:
+        for raw_tok in re.split(r"[,;/()]+", str(u.get("lith_detail") or "").lower()):
+            tok = raw_tok.strip()
+            if len(tok) >= 4:
+                kw_counts[tok] += 1
+    lithology_keywords = [k for k, _ in kw_counts.most_common(12)]
+    seen_forms: set[str] = set()
+    sample_formations: list[str] = []
+    for u in sorted(units, key=lambda item: -float(item.get("area_km2") or 0.0)):
+        form = str(u.get("formation") or "").strip()
+        if form and form not in seen_forms:
+            seen_forms.add(form)
+            sample_formations.append(form)
+            if len(sample_formations) >= 8:
+                break
+    return {
+        "lith_classes": lith_classes,
+        "lithology_keywords": lithology_keywords,
+        "sample_formations": sample_formations,
+    }
+
+
+def _empty_search_guidance(
+    query: str,
+    needle: str,
+    scoped_units: list[dict],
+    reg_filter: str,
+    conf_filter: str,
+) -> dict:
+    available_terms = _available_terms_for_units(scoped_units)
+
+    def existing(candidates: tuple[str, ...]) -> list[str]:
+        found: list[str] = []
+        for term in candidates:
+            if term not in found and any(_score_unit_match(u, term.lower()) > 0 for u in scoped_units):
+                found.append(term)
+        return found
+
+    scope_label = f"region '{reg_filter}'" if reg_filter else "the national index"
+    suggested: list[str] = []
+    note = ""
+    hint = ""
+
+    if needle in _WEATHERING_LATERITE_TERMS or any(t in needle for t in ("laterit", "nikel", "nickel", "saprolit", "limonit")):
+        suggested = existing(("ultramafic", "ultramafik", "peridotit", "serpentinit", "ofiolit", "plutonic_mafic"))
+        note = (
+            "GeoAtlas maps regional bedrock formations (1:250,000 PSG/P3G map sheets), not weathered "
+            "laterite soil profiles or nickel ore deposits directly. Laterite is not equivalent to "
+            "ultramafic bedrock: it is a tropical weathering profile that can develop over ultramafic "
+            "or mafic protoliths."
+        )
+        if suggested:
+            hint = (
+                f"To inspect potential host bedrock in {scope_label}, search real terms present in the data: "
+                f"{', '.join(suggested)}."
+            )
+        else:
+            fallback_terms = available_terms["lith_classes"][:5] or available_terms["lithology_keywords"][:5]
+            hint = (
+                f"No ultramafic/mafic host terms matched in {scope_label}. "
+                f"Available terms in this scope include: {', '.join(fallback_terms)}."
+            )
+    elif needle in _MAFIC_ENGLISH_TERMS:
+        suggested = existing(("peridotit", "serpentinit", "ultramafik", "ultramafic", "ofiolit", "dunit", "harzburgit", "gabro", "plutonic_mafic"))
+        note = (
+            "GeoAtlas unit descriptions mostly follow Indonesian PSG/P3G geological spelling "
+            "(e.g. 'peridotit', 'serpentinit', 'ofiolit', 'ultramafik') alongside English lith_class codes "
+            "(e.g. 'plutonic_mafic')."
+        )
+        if suggested:
+            hint = f"Try real bedrock terms present in {scope_label}: {', '.join(suggested)}."
+        else:
+            hint = f"Try available terms in {scope_label}: {', '.join(available_terms['lith_classes'][:6])}."
+    elif needle in _ENGLISH_ROCK_MAP:
+        suggested = existing(_ENGLISH_ROCK_MAP[needle])
+        note = (
+            "GeoAtlas unit descriptions mainly use Indonesian rock terminology alongside standardized "
+            "English lith_class values."
+        )
+        if suggested:
+            hint = f"Try real terms present in {scope_label}: {', '.join(suggested)}."
+        else:
+            hint = f"Try available terms in {scope_label}: {', '.join(available_terms['lith_classes'][:6])}."
+    elif needle in _COMMODITY_BEDROCK_MAP:
+        suggested = existing(_COMMODITY_BEDROCK_MAP[needle])
+        note = (
+            f"GeoAtlas maps regional bedrock and stratigraphic units rather than mineral commodities "
+            f"('{query}') directly. Do not equate a bedrock formation with an ore deposit without field "
+            f"and assay verification."
+        )
+        if suggested:
+            hint = f"To inspect associated bedrock classes in {scope_label}, try: {', '.join(suggested)}."
+        else:
+            hint = f"Try available terms in {scope_label}: {', '.join(available_terms['lith_classes'][:6])}."
+
+    # Check whether matches exist outside the active region/confidence filter
+    other_regions: list[str] = []
+    if reg_filter or conf_filter:
+        other_regions = sorted({
+            str(u.get("region") or "").strip()
+            for u in _load_national_index()
+            if _score_unit_match(u, needle) > 0 and str(u.get("region") or "").strip()
+        })
+
+    if not note:
+        note = (
+            f"No geological units matched '{query}' in {scope_label}. Searches match unit_id, symbol, "
+            f"formation name, lith_class, lith_detail, and description present in the GeoAtlas index."
+        )
+    if other_regions:
+        extra = f" Matches for '{query}' exist in region(s): {', '.join(other_regions)} (omit or change the region/confidence filter)."
+        hint = (hint + extra).strip()
+    if not suggested:
+        suggested = list(dict.fromkeys(available_terms["lith_classes"][:5] + available_terms["lithology_keywords"][:5]))
+    if not hint:
+        hint = (
+            f"Try real terms present in {scope_label} such as lith_class values "
+            f"({', '.join(available_terms['lith_classes'][:6])}) or lithology keywords "
+            f"({', '.join(available_terms['lithology_keywords'][:6])})."
+        )
+
+    return {
+        "available_terms": available_terms,
+        "suggested_terms": suggested,
+        "hint": hint,
+        "note": note,
+    }
 
 
 def _load_national_index() -> list[dict]:
@@ -97,46 +303,30 @@ def search_geology_units(query: str, region: str = "", confidence: str = "", lim
         raise ValueError("confidence must be 'curated', 'auto', 'flagged', or empty")
     lim = max(1, min(50, int(limit)))
 
+    scoped_units: list[dict] = []
     scored: list[tuple[int, float, dict]] = []
     for u in _load_national_index():
         if reg_filter and str(u.get("region") or "").lower() != reg_filter:
             continue
         if conf_filter and str(u.get("confidence") or "").lower() != conf_filter:
             continue
-        uid = str(u.get("unit_id") or "").lower()
-        sym = str(u.get("symbol") or "").lower()
-        form = str(u.get("formation") or "").lower()
-        lith = f"{u.get('lith_class', '')} {u.get('lith_detail', '')}".lower()
-        desc = str(u.get("description") or "").lower()
-        score = 0
-        if uid == needle or sym == needle:
-            score = 100
-        elif form == needle:
-            score = 95
-        elif sym.startswith(needle) or uid.startswith(needle):
-            score = 80
-        elif form.startswith(needle):
-            score = 75
-        elif needle in form:
-            score = 60
-        elif needle in sym or needle in uid:
-            score = 55
-        elif needle in lith or needle in desc:
-            score = 40
+        scoped_units.append(u)
+        score = _score_unit_match(u, needle)
         if score > 0:
-            if u.get("confidence") == "curated":
-                score += 5
             scored.append((score, float(u.get("area_km2") or 0.0), u))
 
     scored.sort(key=lambda t: (-t[0], -t[1]))
     hits = [t[2] for t in scored[:lim]]
-    return {
+    result: dict = {
         "query": query,
         "region": reg_filter or None,
         "confidence": conf_filter or None,
         "count": len(hits),
         "units": hits,
     }
+    if not hits:
+        result.update(_empty_search_guidance(query, needle, scoped_units, reg_filter, conf_filter))
+    return result
 
 
 def get_unit_detail(unit_id: str) -> dict:
@@ -199,10 +389,12 @@ def point_geology_lookup(lat: float, lon: float, limit: int = 15) -> dict:
         if _contains_point(u, la, lo):
             hits.append(u)
     hits.sort(key=lambda u: float(u.get("area_km2") or 1e12))
-    return {
+    in_coverage = bool(matched_regions or hits)
+    res: dict = {
         "schema": "orebit-point-handoff-v1",
         "source_app": SERVER_NAME,
         "coordinate": {"lat": la, "lon": lo},
+        "in_coverage": in_coverage,
         "recommended_metric_crs": _utm_info_for_lonlat(lo, la),
         "equal_area_crs": EQUAL_AREA_CRS,
         "regions": matched_regions,
@@ -210,6 +402,17 @@ def point_geology_lookup(lat: float, lon: float, limit: int = 15) -> dict:
         "lithology_counts": dict(Counter(u.get("lith_class") or "unknown" for u in hits)),
         "candidate_units": hits[:lim],
     }
+    if not in_coverage:
+        res["coverage_note"] = (
+            f"Coordinate (lat={la:.4f}, lon={lo:.4f}) is outside Orebit GeoAtlas Indonesia data coverage "
+            f"({_coverage_summary()}). Zero candidates means this coordinate lies outside Indonesia coverage."
+        )
+    elif not hits:
+        res["coverage_note"] = (
+            f"Coordinate lies within Indonesian region bounding box ({', '.join(matched_regions)}) but "
+            f"intersects no mapped onshore geology unit bounding boxes (likely offshore/ocean)."
+        )
+    return res
 
 
 def query_units_in_bbox(
@@ -221,9 +424,16 @@ def query_units_in_bbox(
 ) -> dict:
     """Return geological formations intersecting a WGS84 bounding box for GeoSuite / PitOpt handoff."""
     w, s, e, n = float(lon_min), float(lat_min), float(lon_max), float(lat_max)
+    if not (-180.0 <= w <= 180.0 and -180.0 <= e <= 180.0 and -90.0 <= s <= 90.0 and -90.0 <= n <= 90.0):
+        raise ValueError("Invalid bbox: lon must be [-180, 180] and lat must be [-90, 90]")
     if w > e or s > n:
         raise ValueError("Invalid bbox: lon_min must be <= lon_max and lat_min <= lat_max")
     lim = max(1, min(100, int(limit)))
+    matched_regions = [
+        reg for reg in REGION_ORDER
+        if REGION_BBOX[reg][0] <= e and REGION_BBOX[reg][2] >= w
+        and REGION_BBOX[reg][1] <= n and REGION_BBOX[reg][3] >= s
+    ]
     matches = []
     for u in _load_national_index():
         b = u.get("bbox")
@@ -231,16 +441,25 @@ def query_units_in_bbox(
             if b[0] <= e and b[2] >= w and b[1] <= n and b[3] >= s:
                 matches.append(u)
     matches.sort(key=lambda u: -float(u.get("area_km2") or 0.0))
-    return {
+    in_coverage = bool(matched_regions or matches)
+    res: dict = {
         "schema": "orebit-handoff-v1",
         "source_app": SERVER_NAME,
         "crs": "EPSG:4326",
+        "in_coverage": in_coverage,
         "equal_area_crs": EQUAL_AREA_CRS,
         "recommended_metric_crs": _utm_info_for_lonlat((w + e) / 2.0, (s + n) / 2.0),
+        "regions": matched_regions,
         "bbox": [w, s, e, n],
         "total_matching": len(matches),
         "units": matches[:lim],
     }
+    if not in_coverage:
+        res["coverage_note"] = (
+            f"Bounding box [{w:.4f}, {s:.4f}, {e:.4f}, {n:.4f}] is outside Orebit GeoAtlas Indonesia data coverage "
+            f"({_coverage_summary()}). Zero matches means this bounding box lies outside Indonesia coverage."
+        )
+    return res
 
 
 def point_figure(args: dict, pdf: bool) -> tuple[dict, dict]:
@@ -273,7 +492,10 @@ def point_figure(args: dict, pdf: bool) -> tuple[dict, dict]:
         ax.spines[:].set_visible(False)
     else:
         ax.axis("off")
-        ax.text(.1, .5, "No matching unit bounding boxes in the index.")
+        if not point["in_coverage"]:
+            ax.text(.05, .5, f"Outside GeoAtlas Indonesia coverage ({_coverage_summary()}).", wrap=True)
+        else:
+            ax.text(.1, .5, "No matching unit bounding boxes in the index.")
     fig.text(.05, .11, "Counts by lithology class use bounding boxes. Verify the actual polygon on the map.", fontsize=12)
     fig.text(.05, .05, "Source: GeoAtlas national unit index  /  Geological Agency of Indonesia, GeoMap")
     return {**point, "scope": "bounding-box candidates only"}, _attachment(fig, pdf)
@@ -335,24 +557,34 @@ TOOL_SPECS = [
         "name": "plot_custom",
         "description": custom_plot.__doc__,
         "inputSchema": {"type": "object", "properties": {
-            "type": {"type": "string", "enum": ["line", "bar", "scatter"]},
-            "x": {"type": "array", "maxItems": 500, "items": {"type": ["string", "number"]}},
-            **{k: {"type": "array", "items": {"type": "number"}} for k in ("y", "y2")},
-            **{k: {"type": "string", "maxLength": 120} for k in ("title", "xLabel", "yLabel", "y2Label")},
+            "type": {"type": "string", "enum": ["line", "bar", "scatter"], "description": "Chart type: line, bar, or scatter."},
+            "x": {"type": "array", "maxItems": 500, "items": {"type": ["string", "number"]}, "description": "1-500 category labels or numeric x values."},
+            **{k: {"type": "array", "items": {"type": "number"}, "description": "Numeric series matching x length."} for k in ("y", "y2")},
+            **{k: {"type": "string", "maxLength": 120, "description": f"Text label ({k}, max 120 chars)."} for k in ("title", "xLabel", "yLabel", "y2Label")},
         }, "required": ["title", "type", "x", "y"]},
+        "example": {"title": "Lamonto", "type": "bar", "x": ["siliciclastic", "carbonate"], "y": [15, 3]},
         "fn": custom_plot,
     },
     *[{
         "name": name,
         "description": f"Return a {fmt} lithology count chart for WGS84 bounding-box candidates, not confirmed intersections.",
-        "inputSchema": {"type": "object", "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}},
-                        "required": ["lat", "lon"], "additionalProperties": False},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number", "description": "Latitude WGS84 (-11 to +6 for Indonesia)."},
+                "lon": {"type": "number", "description": "Longitude WGS84 (95 to 141 for Indonesia)."},
+            },
+            "required": ["lat", "lon"],
+            "additionalProperties": False,
+        },
+        "example": {"lat": -4.18, "lon": 121.65},
         "fn": lambda a, pdf=fmt == "PDF": point_figure(a, pdf),
     } for name, fmt in (("plot_capture", "PNG"), ("report_sharePdf", "PDF"))],
     {
         "name": "list_regions",
         "description": list_regions.__doc__,
         "inputSchema": {"type": "object", "properties": {}},
+        "example": {},
         "fn": lambda _args: list_regions(),
     },
     {
@@ -368,6 +600,7 @@ TOOL_SPECS = [
             },
             "required": ["query"],
         },
+        "example": {"query": "ultramafik", "region": "sulawesi"},
         "fn": lambda a: search_geology_units(
             query=str(a.get("query", "")),
             region=str(a.get("region", "")),
@@ -383,6 +616,7 @@ TOOL_SPECS = [
             "properties": {"unit_id": {"type": "string", "description": "Unit ID, e.g. TRJKG, PUK, PCKS1."}},
             "required": ["unit_id"],
         },
+        "example": {"unit_id": "TRJKG"},
         "fn": lambda a: get_unit_detail(unit_id=str(a.get("unit_id", ""))),
     },
     {
@@ -395,6 +629,7 @@ TOOL_SPECS = [
                 "lith_text": {"type": "string", "description": "Indonesian or English rock description."},
             },
         },
+        "example": {"age_text": "Miosen - Pliosen", "lith_text": "Batugamping terumbu"},
         "fn": lambda a: classify_crosswalk_term(
             age_text=str(a.get("age_text", "")),
             lith_text=str(a.get("lith_text", "")),
@@ -406,14 +641,15 @@ TOOL_SPECS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "lon_min": {"type": "number"},
-                "lat_min": {"type": "number"},
-                "lon_max": {"type": "number"},
-                "lat_max": {"type": "number"},
-                "limit": {"type": "integer"},
+                "lon_min": {"type": "number", "description": "West WGS84 longitude (95 to 141 for Indonesia)."},
+                "lat_min": {"type": "number", "description": "South WGS84 latitude (-11 to +6 for Indonesia)."},
+                "lon_max": {"type": "number", "description": "East WGS84 longitude (95 to 141 for Indonesia)."},
+                "lat_max": {"type": "number", "description": "North WGS84 latitude (-11 to +6 for Indonesia)."},
+                "limit": {"type": "integer", "description": "Max matching units (1-100, default 25)."},
             },
             "required": ["lon_min", "lat_min", "lon_max", "lat_max"],
         },
+        "example": {"lon_min": 121.2, "lat_min": -4.5, "lon_max": 122.0, "lat_max": -3.9},
         "fn": lambda a: query_units_in_bbox(
             lon_min=float(a["lon_min"]),
             lat_min=float(a["lat_min"]),
@@ -434,6 +670,7 @@ TOOL_SPECS = [
             },
             "required": ["lat", "lon"],
         },
+        "example": {"lat": -4.18, "lon": 121.65},
         "fn": lambda a: point_geology_lookup(
             lat=float(a["lat"]),
             lon=float(a["lon"]),
@@ -441,6 +678,95 @@ TOOL_SPECS = [
         ),
     },
 ]
+
+
+def _matches_schema_type(value: object, expected: str | list[str]) -> bool:
+    allowed = expected if isinstance(expected, list) else [expected]
+    for kind in allowed:
+        if kind == "number" and type(value) in (int, float) and math.isfinite(float(value)):
+            return True
+        if kind == "integer" and type(value) is int:
+            return True
+        if kind == "string" and isinstance(value, str):
+            return True
+        if kind == "array" and isinstance(value, list):
+            return True
+        if kind == "object" and isinstance(value, dict):
+            return True
+        if kind == "boolean" and isinstance(value, bool):
+            return True
+    return False
+
+
+def _describe_prop(name: str, prop: dict) -> str:
+    expected = prop.get("type", "value")
+    kind = "/".join(expected) if isinstance(expected, list) else str(expected)
+    desc = str(prop.get("description") or "").strip().rstrip(".")
+    if prop.get("enum"):
+        enum_str = ", ".join(repr(v) for v in prop["enum"])
+        desc = f"{desc}; allowed: {enum_str}" if desc else f"allowed: {enum_str}"
+    return f"'{name}' ({kind}: {desc})" if desc else f"'{name}' ({kind})"
+
+
+def _validate_tool_arguments(spec: dict, targs: object) -> dict | None:
+    """Validate required fields and JSON Schema types before executing a tool.
+
+    Returns a JSON-RPC -32602 error dict on validation failure, or None if valid.
+    """
+    tname = spec["name"]
+    schema = spec.get("inputSchema") or {}
+    props = schema.get("properties") or {}
+    required = list(schema.get("required") or [])
+    example = spec.get("example")
+    example_txt = f" Example arguments: {json.dumps(example, ensure_ascii=False)}" if example is not None else ""
+
+    if not isinstance(targs, dict):
+        return {
+            "code": -32602,
+            "message": f"Invalid arguments for {tname}: expected a JSON object, got {type(targs).__name__}.{example_txt}",
+            "data": {"tool": tname, "example": example},
+        }
+
+    missing: list[str] = []
+    invalid: list[str] = []
+    details: list[str] = []
+
+    for key in required:
+        prop = props.get(key) or {}
+        if key not in targs or targs[key] is None:
+            missing.append(key)
+            details.append(f"missing required argument {_describe_prop(key, prop)}")
+            continue
+        expected_type = prop.get("type")
+        if expected_type and not _matches_schema_type(targs[key], expected_type):
+            invalid.append(key)
+            details.append(
+                f"invalid type for required argument {_describe_prop(key, prop)} — got {type(targs[key]).__name__}"
+            )
+
+    for key, val in targs.items():
+        if key in required or val is None or key not in props:
+            continue
+        prop = props[key]
+        expected_type = prop.get("type")
+        if expected_type and not _matches_schema_type(val, expected_type):
+            invalid.append(key)
+            details.append(
+                f"invalid type for argument {_describe_prop(key, prop)} — got {type(val).__name__}"
+            )
+
+    if details:
+        return {
+            "code": -32602,
+            "message": f"Invalid arguments for {tname}: {'; '.join(details)}.{example_txt}",
+            "data": {
+                "tool": tname,
+                "missing": missing,
+                "invalid": invalid,
+                "example": example,
+            },
+        }
+    return None
 
 
 def handle_jsonrpc_message(payload: dict) -> dict | None:
@@ -484,10 +810,15 @@ def handle_jsonrpc_message(payload: dict) -> dict | None:
         }
     if method == "tools/call":
         tname = params.get("name")
-        targs = params.get("arguments") or {}
+        targs = params.get("arguments")
+        if targs is None:
+            targs = {}
         spec = next((s for s in TOOL_SPECS if s["name"] == tname), None)
         if spec is None:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": f"Unknown tool: {tname}"}}
+        arg_err = _validate_tool_arguments(spec, targs)
+        if arg_err is not None:
+            return {"jsonrpc": "2.0", "id": req_id, "error": arg_err}
         try:
             res = spec["fn"](targs)
             attachments = []
