@@ -27,6 +27,8 @@ sudo rsync -av --delete dist/ /var/www/atlas.orebit.id/html/
 sudo ls -lh /var/www/atlas.orebit.id/tiles/
 ```
 
+> **Sebelum mengalihkan `current`:** cocokkan checksum semua berkas rilis baru dengan `app/dist` (`sha256sum -c`), dan hentikan deploy bila ada yang gagal. Jalankan langkahnya sebagai berkas `bash` dengan `set -euo pipefail`. `rsync` bawaan macOS tidak mendukung `--chmod=D755,F644`; atur izin lewat `chmod` di server.
+
 ## 3. Verifikasi Pasca-Deploy
 
 1. Wajib jalankan `python3 ops/scripts/ci/prod-smoke.py https://atlas.orebit.id` segera setelah symlink `current` dialihkan; bila ada cek `FAIL`, segera kembalikan `current` ke rilis sebelumnya (rollback).
