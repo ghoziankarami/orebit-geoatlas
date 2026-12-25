@@ -65,13 +65,21 @@ html[data-theme="dark"] .ob-header,[data-theme="dark"] .ob-header{--ob-cta-bg:#1
 .ob-akun>button{padding:0 10px 0 5px}
 .ob-akun>button>span{max-width:96px;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .ob-akun i{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--ob-cta-bg);color:#fff;font:700 13px/1 Barlow,system-ui,sans-serif}
-.ob-akun-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:61;width:212px;padding:8px;border:1px solid var(--ob-line);border-radius:10px;background:var(--ob-bg);box-shadow:0 16px 36px -12px rgba(11,34,41,.35);display:grid}
+.ob-akun-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:61;width:min(292px,100vw - 24px);max-height:calc(100dvh - 80px);overflow:auto;padding:8px;border:1px solid var(--ob-line);border-radius:10px;background:var(--ob-bg);box-shadow:0 16px 36px -12px rgba(11,34,41,.35);display:grid}
 .ob-akun-menu[hidden]{display:none}
-.ob-akun-menu b,.ob-akun-menu small{padding:4px 10px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px/1.35 Barlow,system-ui,sans-serif}
+.ob-akun-menu>div{display:flex;align-items:center;gap:12px;padding:10px 10px 16px;border-bottom:1px solid var(--ob-line);margin-bottom:4px}
+.ob-akun-menu>div div{min-width:0}
+.ob-akun-menu i{width:44px;height:44px;flex:none;font-size:20px}
+.ob-akun-menu b,.ob-akun-menu small{display:block;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px/1.35 Barlow,system-ui,sans-serif}
 .ob-akun-menu small{padding-top:0;font-weight:500;font-size:13px;color:var(--ob-muted)}
-.ob-akun-menu a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:7px;color:var(--ob-ink);font:600 14.5px/1 Barlow,system-ui,sans-serif;text-decoration:none}
+.ob-akun-menu a{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 10px;border-radius:7px;color:var(--ob-ink);font:600 14.5px/1 Barlow,system-ui,sans-serif;text-decoration:none}
 .ob-akun-menu a:hover{background:color-mix(in srgb,var(--ob-accent) 12%,transparent);color:var(--ob-accent)}
-.ob-akun-menu small+a,.ob-akun-menu b+a{margin-top:7px}
+.ob-akun-menu>a{justify-content:flex-start;gap:12px}
+.ob-akun-menu>a:nth-of-type(4){border-top:1px solid var(--ob-line);border-radius:0;margin-top:4px;padding-top:4px;min-height:48px}
+.ob-akun-menu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ob-akun-menu nav{display:flex;justify-content:space-between;border-block:1px solid var(--ob-line);margin:4px 0}
+.ob-akun-menu nav a,.ob-akun-menu>a:last-child{font-size:14px;font-weight:500;color:var(--ob-muted)}
+.ob-akun-menu a:focus-visible{outline:2px solid var(--ob-accent);outline-offset:-2px}
 .ob-top a:hover{text-decoration:none}
 .ob-top a:focus-visible,.ob-top button:focus-visible{outline:3px solid var(--ob-accent);outline-offset:2px}
 @media(max-width:1080px){
@@ -108,12 +116,15 @@ html[data-theme="dark"] .ob-header,[data-theme="dark"] .ob-header{--ob-cta-bg:#1
   .ob-akun>button>span,.ob-brand:has(.ob-product)~.ob-akun>a>span{display:none}
   .ob-akun>a{padding:0 9px}
 }
+@media(max-width:410px){
+  .ob-product{display:none}
+}
 @media(max-width:360px){
   .ob-bar{padding:0 10px;gap:6px}
   .ob-brand{gap:6px}
   .ob-brand img{width:23px;height:23px}
   .ob-wordmark{font-size:17.5px}
-  .ob-product{display:none}
+  .ob-akun>a>span{display:none}
   .ob-cta{height:32px;padding:0 10px;font-size:12.5px}
   .ob-burger{width:34px;height:34px}
 }
@@ -225,11 +236,26 @@ body.ob-type .field-opening h1+p{font-size:clamp(17px,1.4vw,20px);line-height:1.
   b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', name);
   add('i', b, Array.from(name)[0].toUpperCase()); add('span', b, name.split(/\s+/)[0]);
   menu.className = 'ob-akun-menu'; menu.hidden = true;
-  add('b', menu, name); if (who.r) add('small', menu, String(who.r).slice(0, 40));
-  [[page, 'Profil saya', 'My profile'], ['https://geosuite.orebit.id/GeoSuite.html', 'GeoSuite'], ['https://atlas.orebit.id/app/', 'GeoAtlas'], ['https://pitopt.orebit.id/demo', 'PitOpt'],
-    ['https://orebit.id/explain/open-world.html', 'Orebit Explore'], [page + '?keluar=1', 'Keluar', 'Sign out']].forEach(function (l) { add('a', menu, l[1], l[2]).href = l[0]; });
+  var identity = add('div', menu), initial = add('i', identity, Array.from(name)[0].toUpperCase()), title = add('div', identity);
+  initial.setAttribute('aria-hidden', 'true'); add('b', title, name);
+  if (who.r) add('small', title, String(who.r).slice(0, 40));
+  var world = page.replace(/akun\/$/, 'explain/open-world.html');
+  function item(href, id, en, path) {
+    var a = add('a', menu, id, en), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS(svg.namespaceURI, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    line.setAttribute('d', path); svg.append(line); a.prepend(svg); a.href = href;
+  }
+  item(page, 'Profil saya', 'My profile', 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0');
+  item(page + '#kelola', 'Pengaturan akun', 'Account settings', 'M3 7h4m6 0h8M3 17h9m6 0h3M13 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0');
+  item(page + '#belajar', 'Pelatihan saya', 'My courses', 'M2 9l10-5 10 5-10 5zM6 11v6l6 3 6-3v-6M22 9v7');
+  item(world, 'Orebit Explore', 'Orebit Explore', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-2.5 5.5L8 16l2.5-5.5z');
+  item(world + '?bareng=1', 'Main bareng', 'Play together', 'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a7 6 0 0 1 14 0M16 5a3 3 0 0 1 0 6M18 14q4 1 4 6');
+  var tools = add('nav', menu);
+  [['https://geosuite.orebit.id/GeoSuite.html', 'GeoSuite'], ['https://atlas.orebit.id/app/', 'GeoAtlas'], ['https://pitopt.orebit.id/demo', 'PitOpt']].forEach(function (l) { add('a', tools, l[1]).href = l[0]; });
+  item(page + '?keluar=1', 'Keluar', 'Sign out', 'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5');
   function show(v) { menu.hidden = !v; b.setAttribute('aria-expanded', String(v)); }
   b.onclick = function () { show(menu.hidden); };
+  box.addEventListener('focusout', function (e) { if (e.relatedTarget && !box.contains(e.relatedTarget)) show(false); });
   document.addEventListener('click', function (e) { if (!box.contains(e.target)) show(false); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { show(false); b.focus(); } });
   box.replaceChildren(b, menu);
@@ -243,20 +269,14 @@ body.ob-type .field-opening h1+p{font-size:clamp(17px,1.4vw,20px);line-height:1.
         <div class="terrain-copy">
           <p class="kicker" data-en="GeoAtlas · Desktop GIS &amp; Field">GeoAtlas · GIS Desktop &amp; Lapangan</p>
           <h1><span data-en="Indonesia’s geology map,">Peta geologi Indonesia,</span> <em data-en="from desktop GIS to the field.">dari meja kerja ke lapangan.</em></h1>
-          <p class="ob-lead" data-en="Inspect 2,130 P3G/PSG geological units across 8 regions, overlay live ESDM mining permits (WIUP), forest zones, minerals, and your own SHP/KML files, draw DEM cross-sections in 2D/3D, or log outcrops offline on your phone.">
-            Periksa 2.130 unit geologi P3G/PSG di 8 wilayah, tampilkan overlay langsung WIUP ESDM, kawasan hutan, potensi mineral, dan SHP/KML Anda, buat penampang DEM 2D/3D di desktop, atau catat singkapan offline di lapangan.
+          <p class="ob-lead" data-en="Pick a location to see the age and type of rock. Compare map layers, draw a cross-section or record outcrops offline in the field.">
+            Pilih lokasi untuk melihat umur dan jenis batuan. Bandingkan lapisan peta, buat penampang, atau catat singkapan di lapangan tanpa internet.
           </p>
           <div class="hero-actions">
-            <a class="btn-solid btn primary" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
+            <a class="btn-solid btn primary" href="/app/" data-en="Open map">Buka peta</a>
             <a class="text-link" href="https://orebit.id/mcp" data-en="Connect via MCP →">Sambungkan MCP →</a>
           </div>
-          <ul class="hero-pills" aria-label="Key capabilities">
-            <li data-en="2,130 P3G/PSG units · 8 regions">2.130 unit P3G/PSG · 8 wilayah</li>
-            <li data-en="Live ESDM WIUP, Forest &amp; Minerals">Overlay WIUP ESDM, Hutan &amp; Mineral</li>
-            <li data-en="DEM Cross-sections &amp; 3D Terrain">Penampang DEM &amp; Medan 3D</li>
-            <li data-en="SHP/KML · AI Chat · Local MCP">SHP/KML · AI Chat · Local MCP</li>
-            <li>AGPL-3.0</li>
-          </ul>
+          <p class="coverage" data-en="2,130 P3G/PSG geological units across 8 regions">2.130 satuan geologi P3G/PSG di 8 wilayah</p>
         </div>
         <figure class="model">
           <div class="map-key">
@@ -357,7 +377,7 @@ body.ob-type .field-opening h1+p{font-size:clamp(17px,1.4vw,20px);line-height:1.
             <p data-en="No app store needed. Open atlas.orebit.id/app in Chrome/Edge (Android/Desktop) or Safari (iPhone) and pick Install app / Add to Home Screen. Waypoints, photos, and sections stay on your device with zero server.">Tanpa app store. Buka atlas.orebit.id/app di Chrome/Edge (Android/Desktop) atau Safari (iPhone) lalu pilih Instal aplikasi / Tambahkan ke Layar Utama. Waypoint, foto, dan penampang tersimpan di perangkat Anda tanpa server.</p>
           </div>
           <div class="learn-actions">
-            <a class="btn-solid btn primary" href="/app/" data-en="Open GeoAtlas">Buka GeoAtlas</a>
+            <a class="btn-solid btn primary" href="/app/" data-en="Open map">Buka peta</a>
             <a class="text-link" href="/docs/" data-en="Install &amp; offline guide →">Panduan instalasi offline →</a>
           </div>
         </div>

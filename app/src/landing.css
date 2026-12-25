@@ -124,21 +124,10 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   gap: 14px 24px;
 }
-.hero-pills {
-  list-style: none;
-  margin: 24px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.hero-pills li {
-  font: 600 13px/1.25 Barlow, system-ui, sans-serif;
-  color: #d6efea;
-  background: rgba(140, 231, 195, 0.1);
-  border: 1px solid rgba(140, 231, 195, 0.28);
-  border-radius: 999px;
-  padding: 6px 12px;
+.coverage { margin: 20px 0 0; font-size: 15px; color: #d6efea; }
+@media (prefers-reduced-motion: no-preference) {
+  .terrain h1 { animation: field-title .45s ease-out; }
+  @keyframes field-title { from { transform: translateY(8px); opacity: .68; } }
 }
 
 .model { margin: 0; }
