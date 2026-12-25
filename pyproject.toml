@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "orebit-geoatlas-mcp"
-version = "1.1.0"
+version = "1.1.1"
 description = "Local stdio MCP server for Orebit GeoAtlas: Indonesian regional geology units, with confidence flags"
 readme = "docs/MCP.md"
 dependencies = ["matplotlib>=3.8"]
