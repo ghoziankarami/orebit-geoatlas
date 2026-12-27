@@ -1,0 +1,2177 @@
+region,symbol,name_en,name_id,age,polygons
+babel,CPp,Pemali Complex,Komplek Malihan Pemali,Perm,18
+babel,Gr4,Palu Granite,Batuan Terobosan,Jura,71
+babel,JKb,Bunguran Formation,Formasi Bunguran,Jura,40
+babel,JKb,Bunguran Formation,Formasi Bunguran,Kapur,42
+babel,JKm,Telen-Kelinjau Molange,Bancuh Telen-Kelinjau,Jura,5
+babel,JKm,Telen-Kelinjau Molange,Bancuh Telen-Kelinjau,Kapur,137
+babel,JKs,Seraya Complex,Komplek Seraya,Jura,2
+babel,Jgr,Granite,Granit,Jura,2
+babel,Jkb,Balau Formation,Formasi Balau,Jura,8
+babel,Jma,Baginda Adamelite,Adamelit Baginda,Jura,3
+babel,Jum,Ultramafic/Mafic Rock,Batuan Mafik/Ultramafik,Jura,78
+babel,Kag,Anambas Granite,Granit Anambas,Kapur,204
+babel,Kbd,Batubesi Quartz Diorite,Diorit Kuarsa Batubesi,Kapur,2
+babel,Kbg,Burung Mandi Granodiorite,Granodiorit Burung Mandi,Kapur,2
+babel,Kgr,Late Cretaceous Granite,Granit Kapur Akhir,Kapur,9
+babel,Kgs,Raya Volcanic,Batuan Gunungapi Raya,Kapur,1
+babel,Kgs,Sukadana Granite Suite,Kerabat Granit Sukadana,Kapur,67
+babel,Klm,Mensibau Granodiorite,Granodiorit Mensibau,Kapur,7
+babel,Klr,Gunungapi Raya Rock Unit,Batuan Gunungapi Raya,Kapur,19
+babel,Ksp,Pancur Formation,Formasi Pancur,Kapur,1
+babel,Kt,Tebeian Volcanic Rock,Batuan Gunungapi Tebeian,Kapur,1
+babel,Kts,Tengkis Formation,Formasi Tengkis,Kapur,2
+babel,Kvr,Raya Volcanic,Batuan Gunungapi Raya,Kapur,2
+babel,PCTm,Tajam Formation,Formasi Tajam,Permo Karbon,22
+babel,PCks1,Kelapa Kampit Formation,Formasi Kelapa Kampit,Permo Karbon,15
+babel,PCsv,Siantu Formation,Formasi Siantu,Permo Karbon,3
+babel,PTrd,Penyambung Diabase,Penyabung Diabase,Paleozoikum,1
+babel,QTk,Kasai Formation,Formasi Kasai,Kuarter,5
+babel,Qa,Alluvium,Aluvium,Kuarter,498
+babel,Qa,Alluvium Deposit,Aluvium,Kuarter,2
+babel,Qa,Alluvium Deposit,Endapan Aluvial,Kuarter,50
+babel,Qak,Quartz Sand,Pasir Kuarsa,Kuarter,7
+babel,Qat,Alluvium Deposit,Endapal Aluvium,Kuarter,1
+babel,Qav,Swamp Deposit,Endapan Rawa,Kuarter,2
+babel,Qc,Beach Deposit,Endapan Pantai,Kuarter,1
+babel,Qc,Littoral Deposit,Endapan Litoral,Kuarter,17
+babel,Qp,Coastal Deposit,Coastal Deposit,Kuarter,1
+babel,Qp,Coastal Deposit,Endapan Pantai,Kuarter,52
+babel,Qpk,Kutacane Formation,Formasi Kutacane,Kuarter,2
+babel,Qs,Swamp Deposit,Endapan Rawa,Kuarter,5
+babel,Qs,Talus Deposit,Endapan Talus,Kuarter,1
+babel,TQr,Ranggam Formation,Formasi Ranggam,Neogen,1
+babel,TRJkg,Klabat Granite,Granit Klabat,Jura,1
+babel,TRt,Tanjunggenting Formation,Formasi Tanjunggenting,Triassic,1
+babel,Tma,Air Benakat Formation,Formasi Air Benakat,Neogen,2
+babel,Tmpm1,Muara Enim Formation,Formasi Muara Enim,Neogen,11
+babel,Tmt,Tendehhantu Formation,Formasi Tendehhantu,Neogen,2
+babel,Tok,Terrestrial: Fluvial,Terrestrial: Fluvial,Kapur,1
+babel,Tok,Terrestrial: Fluvial,Terrestrial: Fluvial,Neogen,1
+babel,Tomp,Terrestrial: Fluvial,Terrestrial: Fluvial,Neogen,1
+babel,Toms,Sintang Intrusive Rock,Intrusi Sintang,Paleogen,1
+babel,Tpr,Raharjapura Formation,Formasi Raharjapura,Kuarter,1
+babel,Tpr,Raharjapura Formation,Formasi Raharjapura,Neogen,1
+babel,Trtg,Tanjunggenting Grani,Granit Tanjung Pandang,Triassic,1
+balinusra,Gr4,Palu Granite,Batuan Terobosan,Jura,58
+balinusra,Jw,Waululi Formation,Formasi Waululi,Jura,7
+balinusra,Kno,Noni Formation,Formasi Noni,Kapur,1
+balinusra,Kp,Praikajelu,Praikajelu,Kapur,60
+balinusra,Pb,Bisane Formation,Formasi Bisane,Permian,19
+balinusra,QTb,Bobonaro Formation,Formasi Bobonaro,Kuarter,39
+balinusra,QTb,Bobonaro Formation,Formasi Bobonaro,Neogen,121
+balinusra,QTn,Noele Formation,Formasi Noele,Kuarter,25
+balinusra,QTsp,Palasari Formation,Formasi Palasari,Kuarter,2
+balinusra,QTsp,Palasari Formation,Formasi Palasari,Neogen,4
+balinusra,QTv,Older Volcanic Product,Hasil Gunungapi Tua,Kuarter,54
+balinusra,QTv,Viquegue Formation,Formasi Viquegue,Kuarter,12
+balinusra,QTv1,Old Volcanic Product,Produk Batuan Gunungapi Tua,Kuarter,3
+balinusra,QTv3,Old Volcanic Rock,Batuan Gunungapi Tua,Kuarter,7
+balinusra,QTvb,Old Volcanic Product,Hasil Gunungapi Tua,Kuarter,7
+balinusra,QTvb,Old Volcanic Product,Hasil Gunungapi Tua,Neogen,106
+balinusra,Qa,Alluvium,Aluvium,Kuarter,311
+balinusra,Qac,Alluvium And Coastal,Alluvium Dan Endapan Koastal,Kuarter,13
+balinusra,Qal,Alluvium And Coastal,Alluvium Dan Endapan Koastal,Kuarter,46
+balinusra,Qalk,Lake Deposit,Endapan Danau,Kuarter,2
+balinusra,Qhv,Youngers Volcanic,Batuan Gunungapi Muda,Kuarter,26
+balinusra,Qhv1,Undifferentiated Vol,Batuan Gunungapi Tidak Terdiferensiasi,Kuarter,1
+balinusra,Qhv1,Undifferentiated Volcanic,Batuan Gunungapi Tidak Terdiferensiasi,Kuarter,220
+balinusra,Qhv1,Undifferentiated Volcanic,Batuan Gunungapi Tidak Terdiferensiasi,Neogen,1
+balinusra,Qhv2,Lava-Breccia Unit,Unit Lava-Breksi,Kuarter,10
+balinusra,Qhva,Agung Volcanic,Batuan Gunungapi Agung,Kuarter,1
+balinusra,Qhvb,Batur Volcanic,Batuan Gunungapi Batur,Kuarter,3
+balinusra,Qhvb1,Young Volcanic Product,Batuan Gunung Api Muda,Kuarter,1
+balinusra,Qhvk,Young Volcanic Rock,Batuan Gunungapi Muda,Kuarter,1
+balinusra,Ql,Corraline Limestone,Batugamping Koral,Kuarter,248
+balinusra,Ql,Reef Limestone,Batugamping Terumbu,Kuarter,1
+balinusra,Qot,Tanah Merah Breccia,Unit Breksi Tanah Merah,Kuarter,4
+balinusra,Qpbb,Buyan Bratan And Batur Group,Batuan Gunungapi Kelompok Buyan Bratan Dan Batur,Kuarter,1
+balinusra,Qpk,Kaliangga Limestone,Batugamping Kaliangga,Kuarter,22
+balinusra,Qpvj,Jembrana Volcanic,Batuan Gunungapi Jembrana,Kuarter,3
+balinusra,Qpvs,Seraya Volcanic,Batuan Gunungapi Seraya,Kuarter,1
+balinusra,Qv,"Rante, Merapi Volcanic Rock","Batuan Gunungapi Merapi, Rante",Kuarter,1
+balinusra,Qv,Volcanic Of Lesong-Pohen-Sengayang,Batuan Gunungapi Kelompok Lesong-Pohen-Sengayang,Kuarter,2
+balinusra,Qvb,Batukau Volcanic,Batuan Gunungapi Batukau,Kuarter,2
+balinusra,Qvbb,Old Buyan-Bratan Group,Batuan Gunungapi Kelompok Old Buyan-Bratan Purba,Kuarter,4
+balinusra,Qvl,Lekopiko Formation,Formasi Lekopiko,Kuarter,11
+balinusra,Qvm,Andesitic-Basaltic B,Satuan Breksi Andesit-Basal,Kuarter,2
+balinusra,Qvsa,Andesitic-Basaltic B,Satuan Breksi Andesit-Basal,Kuarter,1
+balinusra,Qvsn,Young Volcanic Muda,Hasil Gunungapi Muda,Kuarter,1
+balinusra,TKhn,Undifferentiated Haulasi,Formasi Haulasi Dan Formasi Noni Tak Teruraikan,Neogen,1
+balinusra,TKo,Ofu Formation,Formasi Ofu,Neogen,9
+balinusra,TQb,Kalibabak Formation,Formasi Kalibabak,Neogen,1
+balinusra,TQp,Kalipalung Formation,Formasi Kalipalung,Neogen,1
+balinusra,TRPml,Limestone,Formasi Maubise,Triassic,1
+balinusra,TRPmv,Maubisse Formation,Formasi Maubisse,Triassic,1
+balinusra,TRa,Aitutu Formation,Formasi Aitutu,Triassic,1
+balinusra,Ted,Diorite,Diorit,Neogen,4
+balinusra,Tem,Metan Formation,Formasi Metan,Paleogen,6
+balinusra,Tet,Tanah Roong Formatio,Formasi Tanah Roong,Neogen,4
+balinusra,Tew,Watopata Formation,Formasi Watopata,Paleogen,9
+balinusra,Tg,Intrusive Rock,Batuan Terobosan,Neogen,1
+balinusra,Tlml,Limestone,Batugamping,Neogen,3
+balinusra,Tmb,Formasi Bari,Formasi Bari,Neogen,7
+balinusra,Tmc,Claystone,Batulempung,Neogen,31
+balinusra,Tmd,Quartz Diorite,Diorit Kuarsa,Neogen,2
+balinusra,Tmdt,Dacitic Tuff,Tuff Dengan Kandungan Utama Tuf,Neogen,11
+balinusra,Tme,Ekas Formation,Formasi Ekas,Neogen,8
+balinusra,Tmg,Granodiorite,Granodiorit,Neogen,3
+balinusra,Tmgd,Granodiorite,Granodiorit,Neogen,4
+balinusra,Tmi,Intrusive Rock,Batuan Terobosan,Neogen,42
+balinusra,Tmj,Jawila Formation,Formasi Jawila,Neogen,4
+balinusra,Tmk,Kiro Formation,Formasi Kiro,Neogen,35
+balinusra,Tmk1,Kiro Formation,Formasi Kiro,Neogen,1
+balinusra,Tml,Limestone,Batugamping,Neogen,115
+balinusra,Tml1,Bedded Limestone,Batugamping Berlapis,Neogen,2
+balinusra,Tmm,Manamas Formation,Formasi Manamas,Neogen,9
+balinusra,Tmn,Noil Toko Formation,Formasi Noil Toko,Neogen,24
+balinusra,Tmp4,Puger Formation,Formasi Puger,Neogen,1
+balinusra,Tmpa,Alor Formation,Formasi Alor,Neogen,8
+balinusra,Tmpb,Batuputih Formation,Formasi Batuputih,Neogen,14
+balinusra,Tmpk,Kananggar,Kananggar,Neogen,10
+balinusra,Tmpl,Laka Formation,Formasi Laka,Neogen,11
+balinusra,Tmpl1,Laka Formation,Formasi Loka,Neogen,1
+balinusra,Tmps,Selatan Formation,Formasi Selatan,Neogen,5
+balinusra,Tmpw,Wailekang Formation,Formasi Waihekang,Neogen,15
+balinusra,Tmpw1,Wailekang Formation,Formasi Waihekang,Neogen,2
+balinusra,Tms,Tuffaceous Sandstone,Batupasir Tufaan,Neogen,11
+balinusra,Tmt,Tanahau,Tanahau,Neogen,5
+balinusra,Tmv,Volcanic Rock,Batuan Gunungapi,Neogen,156
+balinusra,Tmv1,Tuff-Breccia Unit,Unit Breksi-Tuff,Neogen,1
+balinusra,Tomk,Kawangan Formation,Formasi Kawangan,Neogen,1
+balinusra,Tomp,Pengulung Formation,Formasi Pengulung,Neogen,1
+balinusra,Tomu,Ulakan Formation,Formasi Ulakan,Neogen,1
+balinusra,Top,Paumbapa Limestone,Batugamping Paumbapa,Neogen,1
+balinusra,Tpah,Haulasi Formation,Formasi Haulasi,Neogen,1
+balinusra,Tpc,Tuffaceous Clay,Batulempung Tufaan,Neogen,1
+balinusra,Tpdi,Diorite,Diorit,Neogen,1
+balinusra,Tpgr,Intrusive Rock,Batuan Terobosan,Paleogen,1
+balinusra,Tpm,Masu Formation,Formasi Masu,Paleogen,1
+balinusra,Tpv,Viqueque Formation,Formasi Viqueque,Neogen,1
+balinusra,Tpva,Asah Formation,Formasi Asah,Neogen,1
+balinusra,Tpvp,Tpvp,Batuan Gunungapi Pulaki,Neogen,1
+balinusra,Ub,Ultrabasic Rock,Batuan Ultrabasa,Pra Tersier,1
+balinusra,pPm,Mutis Complex,Komplek Mutis,Permo Karbon,16
+jawa,Dr,Diorite,Diorit,Neogen,1
+jawa,Gr4,Palu Granite,Batuan Terobosan,Jura,10
+jawa,KTl,Lok Ulo Complex,Komplek Lok Ulo,Kapur,5
+jawa,KTm,Brecciated Rock,Batuan Terbreksikan,Kapur,4
+jawa,KTm1,Metamorphic Rock,Batuan Metamorf,Kapur,3
+jawa,KTs,Greywacke,Batupasir Grewake,Kapur,11
+jawa,Kds,Sekampung Foliated Diorite,Diorit Sekampung Terfoliasi,Kapur,4
+jawa,Kgdb,Branti Granodiorite,Granodiorit Branti,Kapur,1
+jawa,Kgds,Seputih Granodiorite,Granodiorit Seputih,Kapur,1
+jawa,Kgk,Kalimangan Granite,Granit Kalimangan,Kapur,1
+jawa,Km,Schist And Phylite,Sekis Dan Filit,Paleogen,5
+jawa,Km1,Menanga Formation,Formasi Menanga,Kapur,2
+jawa,Kobe,Basalt And Chert,Basal Dan Rijang,Paleogen,1
+jawa,Kog,Mafic And Ultramafic Rock,Mafik Dan Ultramafik,Kapur,3
+jawa,Kose,Serpentinite,Serpentinit,Paleogen,14
+jawa,Mcv,Citerem Formation,Formasi Citerem,Paleogen,8
+jawa,Md,Jampang Formation,Formasi Jampang,Paleogen,6
+jawa,Mdl,Jatiluhur Formation,Anggota Batugamping,Neogen,9
+jawa,Mdm,Jatiluhur Formation,Anggota Napal Dan Batupasir Kuarsa,Neogen,43
+jawa,Mdq,Jatiluhur Formation,Anggota Batupasir Kuarsa,Neogen,9
+jawa,Mgg,Gunung Beas Ultrabasic Rock,Batuan Ultrabasa Gunung Beas,Paleogen,5
+jawa,Mgp,Gunung Beas Ultrabasic Rock,Batuan Ultrabasa Gunung Beas,Paleogen,12
+jawa,Mn,Nyalindung Formation,Formasi Nyalindung,Neogen,1
+jawa,Mps,Pasir Luhur Schist,Sekis Pasir Luhur,Paleogen,1
+jawa,Msb,Subang Formation,Anggota Breksi,Neogen,2
+jawa,Msc,Subang Formation,Anggota Batulempung,Neogen,47
+jawa,Mss,Subang Formation,Anggota Batupasir,Neogen,9
+jawa,Mt,"Pumice Tuff, Tuffaceous Sandstone","Tufa Batuapung, Batupasir Tufan",Neogen,6
+jawa,Mtb,Citarum Formation,Anggota Breksi Dan Batupasir,Neogen,8
+jawa,Mtjl,Cilanang Formation,Formasi Cilanang,Neogen,5
+jawa,Mtjs,Cilanang Formation,Anggota Batupasir,Neogen,6
+jawa,Mts,Citarum Formation,Anggota Batupasir-Batulanau,Paleogen,8
+jawa,Mttb,Cantayan Formation,Anggota Breksi,Neogen,6
+jawa,Mttc,Cantayan Formation,Anggota Batulempung,Neogen,8
+jawa,Mtts,Cantayan,Cantayan,Neogen,7
+jawa,Omc,Jatiluhur Formation,"Anggota Lempung, Napal, Batupasir Kuarsa",Paleogen,12
+jawa,Oml,Jatiluhur Formation,Anggota Batugamping,Paleogen,20
+jawa,Pb,Tuffaceous Breccia,Breksi Tufaan,Neogen,23
+jawa,Pk,Kaliwangu Formation,Formasi Kaliwangu,Neogen,16
+jawa,Pl,Andesite Lava,Lava Andesit,Neogen,1
+jawa,Pt,Cilanang Formation,Formasi Cilanang,Neogen,52
+jawa,Pzg,Gunung Kasih Complex,Komplek Gunung Kasih,Paleozoikum,2
+jawa,Pzgk,Sidodadi Quarzite,Kuarsit Sidodadi,Trias,4
+jawa,Pzgm,Trimulyo Marble,Batupualam Trimulyo,Paleozoikum,1
+jawa,Pzgmt,Jundeng Migmatit,Migmatit Jundeng,Paleozoikum,1
+jawa,Pzgs,Way Galih Schist,Sekis Way Galih,Trias,4
+jawa,Q,Intrusive Rock,Batuan Terobosan,Kuarter,2
+jawa,QTd,Damar Formation,Formasi Damar,Neogen,23
+jawa,QTdl,Lidah Formation,Anggota Dander,Neogen,2
+jawa,QTe,Telemoyo Volcanic,Batuan Gunungapi Telomoyo,Kuarter,2
+jawa,QTk,Kasai Formation,Formasi Kasai,Kuarter,1
+jawa,QTl,Lampung Formation,Formasi Lampung,Kuarter,10
+jawa,QTl,Lidah Formation,Formasi Lidah,Neogen,14
+jawa,QTlb,Ligung Formation,Anggota Breksi,Neogen,13
+jawa,QTlc,Ligung Formation,Anggota Lempung,Neogen,4
+jawa,QTp,Andesite Or Dacite Porphyry,Porfiri Andesit Dan Dasit,Kuarter,18
+jawa,QTp,Pucangan Formation,Formasi Pucangan,Neogen,19
+jawa,QTp1,Penyatan Formation,Formasi Penyatan,Neogen,2
+jawa,QTps,Selerejo Formation,Anggota Selorejo,Kuarter,5
+jawa,QTpt,Tambakromo Formation,Formasi Tambakromo,Kuarter,1
+jawa,QTpu,Palembang Formation,Formasi Palembang,Kuarter,1
+jawa,QTr,Ringgit Formation,Formasi Ringgit,Kuarter,6
+jawa,QTsp,Palasari Formation,Formasi Palasari,Kuarter,1
+jawa,QTsp,Palasari Formation,Formasi Palasari,Neogen,4
+jawa,QTug,Old Volcanic Product,Hasil Gunungapi Tua,Kuarter,6
+jawa,QTv,Pyroclastic Deposit,Endapan Piroklastika,Neogen,9
+jawa,QTv1,Payung Volcanic Rock,Batuan Gunungapi Payung,Neogen,1
+jawa,QTv2,Young Volcanic Deposit,Endapan Gunungapi Muda,Kuarter,4
+jawa,QTvb,Old Volcanic Product Breccia,Breksi Hasil Batuan Gunungapi Tua,Neogen,2
+jawa,QTvb1,Banten Tuff,Tuff Banten,Neogen,9
+jawa,QTvc,Older Volcanic,Hasil Gunungapi Tua,Kuarter,1
+jawa,QTvk,Older Volcanic,Hasil Gunungapi Tua,Kuarter,2
+jawa,QTvs,Older Volcanic,Hasil Gunungapi Tua,Kuarter,2
+jawa,Qa,Alluvium,Aluvium,Kuarter,543
+jawa,Qab,"Alluvium, Raised Beach","Aluvium, Endapan Pantai",Kuarter,6
+jawa,Qac,Coastal Deposit,Endapan Pantai,Kuarter,31
+jawa,Qad,Deltaic Deposit,Endapan Delta,Kuarter,3
+jawa,Qaf,Alluvial Fan Deposit,Endapan Kipas Aluvium,Kuarter,20
+jawa,Qaf,Flood Plain Deposit,Endapan Dataran Banjir,Kuarter,17
+jawa,Qaf1,Argopuro Fan Deposit,Endapan Kipas Argopuro,Kuarter,1
+jawa,Qak,Andong And Kendil Volcanic,Batuan Vulkanik Andong Dan Kendil,Kuarter,4
+jawa,Qal,Alluvium And Coastal Deposit,Aluvium Dan Endapan Koastal,Kuarter,53
+jawa,Qas,Endapan Sungai,"Aluvium, Endapan Sungai",Kuarter,1
+jawa,Qas,Swamp And River Deposit,Swamp And River Deposit,Kuarter,10
+jawa,Qas1,Sedudo Morphonite,Morponit Sedudo,Kuarter,2
+jawa,Qat,Andesite Of Pasir Terbang,Andesit Pasir Terbang,Kuarter,1
+jawa,Qav,Argohalangan Morphocet,Morfoset Argohalangan,Kuarter,3
+jawa,Qav1,Unit Sandstone,Unit Batupasir,Kuarter,5
+jawa,Qav2,Tuffaceous Sandstone And Conglomerate,Batupasit Tufaan Dan Konglomerat,Kuarter,6
+jawa,Qav3,Alluvium Fans,Kipas Aluvium,Kuarter,13
+jawa,Qb,Basalt,Basal,Kuarter,18
+jawa,Qb,Basaltic Lava,Lava Basal,Kuarter,10
+jawa,Qb1,Volcanic Breccia,Breksi Gunungapi,Kuarter,1
+jawa,Qb2,Baturetno Formation,Formasi Baturetno,Kuarter,1
+jawa,Qba,Basalt,Basal,Kuarter,1
+jawa,Qbp,Basalt Of Pinang Volcano,Basal Batuan Gunungapi Pinang,Kuarter,1
+jawa,Qbr,Beach Ridge Deposit,Endapan Punggungan Pantai,Kuarter,67
+jawa,Qbs,Sukadana Basal,Basal Sukadana,Kuarter,2
+jawa,Qbs,Tuffaceous Clay,Lempung Tufaan,Kuarter,1
+jawa,Qc,Colluvium,Kolovium,Kuarter,21
+jawa,Qc1,Terrace Deposit,Endapan Undak,Kuarter,1
+jawa,Qcc,Cindercone Ash Deposit,Endapan Kerucut Abu,Kuarter,5
+jawa,Qco,Condong Volcanic,Batuan Gunungapi Condong,Kuarter,1
+jawa,Qd,Kelud Debris,Kelud Debris,Kuarter,1
+jawa,Qdi,Rangkong Diorite,Diorit Rangkong,Kuarter,1
+jawa,Qdm,Dieng Volcanic,Batuan Gunungapi Dieng,Kuarter,3
+jawa,Qdo,Dieng Volcanic,Batuan Gunungapi Dieng,Kuarter,4
+jawa,Qdy,Dieng Volcanic,Batuan Gunungapi Dieng,Kuarter,1
+jawa,Qg,Gilipetung Volcanic,Gunungapi Gilipetung,Kuarter,1
+jawa,Qgi,Gianti Volcanic,Gunungapi Gianti,Kuarter,1
+jawa,Qgpk,Guntur-Pangkalan And Kendang Volcanic,Batuan Gapi Guntur-Pangkalan Dan Kendang,Kuarter,2
+jawa,Qha,Alluvium And Coastal Deposit,Aluvium Dan Endapan Pantai,Kuarter,24
+jawa,Qhg,Guntur Lava,Lava Guntur,Kuarter,1
+jawa,Qhg1,Gajah Mungkur Volcanic Rock,Batuan Gunungapi Gajah Mungkur,Kuarter,1
+jawa,Qhk,Coralline Limestone,Batugamping Koral,Kuarter,1
+jawa,Qhkl,Young Lava Of Karang,Lava Muda Gunung Karang,Kuarter,1
+jawa,Qhp,Efflata Papandayan Volcanic,Eflata Gunungapi Papandayan,Kuarter,1
+jawa,Qhsb,Bagor Formation,Formasi Bagor,Kuarter,10
+jawa,Qht,Talus And Landslide Deposit,Talus And Endapan Longsoran,Kuarter,1
+jawa,Qhv,Masurai Volcanic,Gunungapi Masurai,Kuarter,8
+jawa,Qhv,"Raung, Pandil Volcanic Rock",Batuan Vulkanik Pandil Raung,Kuarter,2
+jawa,Qhvb,Baluran Volcanic Rock,Batuan Gunungapi Baluran,Kuarter,1
+jawa,Qhvd,Dempo Volcanic,Gunungapi Dempo,Kuarter,1
+jawa,Qhvi,Young Ijen Volcanic Rock,Batuan Gunungapi Muda Ijen,Kuarter,2
+jawa,Qhvp,Young Parasitic Volcanic,Gunungapi Muda Parasitic,Kuarter,2
+jawa,Qhvr,Raung Volcanic Rock,Batuan Vulkanik Raung,Kuarter,1
+jawa,Qhvrb,Rajabasa Volcanic,Gunungapi Rajabasa,Kuarter,8
+jawa,Qhvt,Hulusimpang Formation,Formasi Hulusimpang,Kuarter,1
+jawa,Qi,Intrusive Rock,Batuan Terobosan,Kuarter,4
+jawa,Qj,Patukbanteng-Jeding Morphocet,Morposet Patukbanteng-Jeding,Kuarter,3
+jawa,Qjd,Dangean Morfonite,Morfonit Dangean,Kuarter,1
+jawa,Qjk,Klotok Morphonit,Morphonit Klotok,Kuarter,1
+jawa,Qjm,Jembangan Volcanic,Batuan Gunungapi Jembangan,Kuarter,2
+jawa,Qjma,Jembangan Volcanic,Batuan Gunungapi Jembangan,Kuarter,1
+jawa,Qjmf,Jembangan Volcanic,Batuan Gunungapi Jembangan,Kuarter,3
+jawa,Qjn,Ngebel Morfonite,Morfonit Ngebel,Kuarter,2
+jawa,Qjo,Jembangan Volcanic,Batuan Gunungapi Jembangan,Kuarter,9
+jawa,Qjya,Jembangan Volcanic,Batuan Gunungapi Jembangan,Kuarter,4
+jawa,Qjyf,Jembangan Volcanic,Batuan Gunungapi Jembangan,Kuarter,17
+jawa,Qk,Collovium,Kolovium,Kuarter,7
+jawa,Qk1,Collovium,Kolovium,Kuarter,2
+jawa,Qk2,Kabuh Formation,Formasi Kabuh,Kuarter,12
+jawa,Qke,Kekep Volcanics,Batuan Gunungapi Kekep,Kuarter,1
+jawa,Qks,The Kemalon Sangku Volcanic,Batuan Gunungapi Kemalon Sangku,Kuarter,3
+jawa,Ql,Corraline Limestone,Batugamping Koral,Kuarter,5
+jawa,Ql,Reef Limestone,Batugamping Terumbu,Kuarter,88
+jawa,Qla,Alluvial And Lake Deposit,Aluvium Dan Endapan Danau,Kuarter,7
+jawa,Qla1,Lasem Andesite,Andesit Lasem,Neogen,6
+jawa,Qlc,Cipedak Lahar Deposit,Endapan Lahar Cipedak,Kuarter,2
+jawa,Qlk,Lava Of Katu Cone,Lava Puncak Katu,Kuarter,1
+jawa,Qlk1,Parasite Andesitic Lava,Lava Andesit Parasit,Kuarter,2
+jawa,Qlks,Lava Of Kepolo Semeru Parasite,Lava Parasite Kepolo Gunung Semeru,Kuarter,3
+jawa,Qlla,Lawu Lahar,Lahar Lawu,Kuarter,1
+jawa,Qls,Old Eruption Product Of Slamet,Produk Batuan Erupsi Tua Slamet,Kuarter,10
+jawa,Qls1,Laharic Deposit Of Gunung Slamet,Endapan Lahar Gunung Slamet,Kuarter,3
+jawa,Qls2,Sumbing Lava,Lava Sumbing,Kuarter,12
+jawa,Qls3,Lava Of Semeru Parasite,Lava Parasite Gunung Semeru,Kuarter,3
+jawa,Qlv,Avalanche Deposit From Nue Ardente,Endapan Ladu Dari Rempah G.Api,Kuarter,1
+jawa,Qmi,Merapi Young Volcanic Deposit,Endapan Gunungapi Muda Merapi,Kuarter,4
+jawa,Qmm,Mandalawangi-Mandalagiri Volcanic,Gunungapi Mandalawangi-Mandalagiri,Kuarter,1
+jawa,Qmo,Old Volcanic Deposit Of Merapi Volcano,Endapan Gunungapi Merapi Tua,Kuarter,11
+jawa,Qmt,Malabar-Tilu Volcanic,Gunungapi Malabar-Tilu,Kuarter,2
+jawa,Qn,Notopuro Formation,Formasi Notopuro,Kuarter,5
+jawa,Qnd,Shallow Marine Deposit,Endapan Laut Dangkal,Neogen,30
+jawa,Qoa,Older Alluvium,Aluvium Tua,Kuarter,21
+jawa,Qoa1,Older Alluvium,Aluvium Tua,Kuarter,9
+jawa,Qob,Older Volcanic Product,Produk Gunungapi Tua,Kuarter,14
+jawa,Qob1,Folded Breccia,Breksi Terlipat,Kuarter,5
+jawa,Qol,Tuffaceous Clay Unit,Unit Lempung Tufaan,Kuarter,5
+jawa,Qopu,Efflata Deposit Of Old Volcanic,Endapan Efflata Gunungapi Tua,Kuarter,3
+jawa,Qos,Old Sundoro Volanics,Batuan Gunungapi Tua Sundoro,Kuarter,117
+jawa,Qos1,Tuffaceous Sandstone,Batupasir Tufaan,Kuarter,11
+jawa,Qot,Old Volcanic Product,Produk Gunungapi Tua,Kuarter,14
+jawa,Qp,Lower Quartenary Volcanic,Gunungapi Kuarter Bagian Bawah,Kuarter,16
+jawa,Qp1,Payung Formation,Formasi Payung,Neogen,1
+jawa,Qpa,Andesite,Andesit,Neogen,3
+jawa,Qpat,Old Anjasmara Volcanic,Batuan Gunungapi Tua Anjasmara,Kuarter,2
+jawa,Qpb,Basalt Porphyr,Basal Porfiri,Kuarter,11
+jawa,Qpb1,Bojong Formation,Formasi Bojong,Neogen,20
+jawa,Qpb2,Pumiceous Tuff And Breccia,Tuff Batuapung Dan Breksi,Kuarter,1
+jawa,Qpc,Coral Reef Limestone,Batugamping Terumbu Koral,Kuarter,3
+jawa,Qpcb,Cianglar Beach Sediment,Sedimen Pantai Citanglar,Kuarter,70
+jawa,Qpd,Old Lake Volcanic Rock,Batuan Gunungapi Danau Tua,Neogen,3
+jawa,Qpd1,Diorite,Diorit,Kuarter,2
+jawa,Qpg,Gede Volcanic Rock,Batuan Gunungapi Gede,Kuarter,19
+jawa,Qpg1,Gintung Formation,Formasi Gintung,Kuarter,12
+jawa,Qpg2,Gajah Mungkur Morphonit,Gajah Mungkur Morfonit,Kuarter,1
+jawa,Qpj,Jombang Formation,Formasi Jombang,Kuarter,10
+jawa,Qpj1,Jongkong Formation,Formasi Jongkong,Kuarter,4
+jawa,Qpk,Kabuh Formation,Formasi Kabuh,Kuarter,11
+jawa,Qpk1,Kalipucang Formation,Formasi Kalipucang,Kuarter,34
+jawa,Qpk2,Kaligesic Volcanic,Gunungapi Kaligesic,Kuarter,2
+jawa,Qpkb,Kawi-Butak Volcanic,Batuan Gunungapi Kawi-Butak,Kuarter,1
+jawa,Qpkg,Kaligetas Formation,Formasi Kaligetas,Neogen,13
+jawa,Qpl,Reef Limestone,Batugamping Terumbu,Neogen,7
+jawa,Qpl1,Andesite Porphyry And Lahar,Lahar Dan Andesit Porpiri,Kuarter,2
+jawa,Qpl2,Linggopodo Formation,Formasi Linggopodo,Kuarter,8
+jawa,Qpl3,Leusite,Leusite,Kuarter,3
+jawa,Qpm,Mengger Formation,Formasi Mengger,Kuarter,2
+jawa,Qpn,Notopuro Formation,Formasi Notopuro,Kuarter,5
+jawa,Qpn1,Notopuro Formation,Formasi Notopuro,Kuarter,1
+jawa,Qpnv,Notopuro Formation,Formasi Notopuro,Kuarter,7
+jawa,Qpot,Old Terrase Deposit,Endapan Undak Tua,Kuarter,7
+jawa,Qpp,Pamekasan Formation,Formasi Pamekasan,Kuarter,9
+jawa,Qpp1,Pucangan Formation,Formasi Pucangan,Kuarter,1
+jawa,Qppl,Pucangan Formation,Formasi Pucangan,Kuarter,4
+jawa,Qps,Terrace Deposit,Endapan Undak,Kuarter,1
+jawa,Qpt,Trachite,Trakit,Kuarter,2
+jawa,Qptb,Lower Banten Tuff,Tufa Banten Bagian Bawah,Kuarter,1
+jawa,Qpv,Endut Volcanic,Gunungapi Endut,Kuarter,9
+jawa,Qpv1,Volcanic Breccia,Breksi Gunungapi,Kuarter,5
+jawa,Qpv2,Pandan Breccia,Breksi Pandan,Kuarter,1
+jawa,Qpva,Young Anjasmara Volcanics,Gunungapi Muda Anjasmara,Kuarter,3
+jawa,Qpva1,Argapuro Volcanic,Batuan Gunungapi Argapuro,Kuarter,5
+jawa,Qpvb,Upper Banten Tuff,Tufa Banten Atas,Kuarter,8
+jawa,Qpvb1,Volcanic Deposit Of Buring,Endapan Gunung Api Buring,Kuarter,22
+jawa,Qpvg,Gede Volcanic Product,Hasil Gunungapi Gede,Kuarter,7
+jawa,Qpvi,Old Ijen Volcanic Rock,Batuan Gunungapi Tua Ijen,Kuarter,1
+jawa,Qpvj,Jembrana Volcanic,Batuan Gunungapi Jembrana,Kuarter,2
+jawa,Qpvk,Old Kelud Volcanic,Batuan Gunungapi Tua Kelud,Kuarter,5
+jawa,Qpvk1,Kalibaru Formation,Formasi Kalibaru,Kuarter,2
+jawa,Qpvk2,Kemuning Volcanic Rock,Batuan Gunungapi Kemuning,Kuarter,2
+jawa,Qpvm,Volcanic Rock Of Marikangen,Batuan Gunungapi Marikangen,Kuarter,4
+jawa,Qpvp,Volcanic Rock Marikeng,Batuan Gunungapi Marikeng,Kuarter,5
+jawa,Qpvp1,Volcanic Rock Payung And Gedor,Batuan Gunungapi Barang Dan Gedor,Kuarter,2
+jawa,Qpw,Welang Formation,Formasi Welang,Kuarter,3
+jawa,Qpyt,Young Terrace Deposits,Endapan Teras Muda,Neogen,24
+jawa,Qr,Rawa Danau Deposit,Endapan Rawa Danau,Neogen,1
+jawa,Qsd,Swamp Deposit,Endapan Rawa,Neogen,16
+jawa,Qsm,Sumbing Volcanic,Batuan Gunungapi Sumbing,Kuarter,1
+jawa,Qsmo,Old Sumbing Volcanic,Batuan Gunungapi Tua Sumbing,Kuarter,6
+jawa,Qsu,Sangianganjung Volcanic,Batuan Gunungapi Sangianganjung,Kuarter,2
+jawa,Qsu1,Sundoro Volcanic,Batuan Gunungapi Sundoro,Kuarter,2
+jawa,Qt,River Terrace,Teras Sungai,Kuarter,15
+jawa,Qt1,Terrace And Lake Deposit,Endapan Undak Dan Danau,Kuarter,4
+jawa,Qt2,Terrace Deposit,Endapan Undak,Kuarter,9
+jawa,Qt3,Older Aluvium,Alluvium Tua,Neogen,10
+jawa,Qt4,Terrace Deposit,Endapan Undak,Kuarter,1
+jawa,Qt5,Terrace Deposit,Endapan Teras,Kuarter,7
+jawa,Qtr,Terrace Deposit,Endapan Undak,Kuarter,25
+jawa,Qtt,Cemara Tiga Debris,Rombakan Cemara Tiga,Kuarter,1
+jawa,Qv,"Rante, Merapi Volcanic Rock","Batuan Gunungapi Merapi, Rante",Kuarter,1
+jawa,Qv1,Young Volcanic,Batuan Gunungapi Muda,Kuarter,10
+jawa,Qv2,Lava And Lahar Of Mount Patuha,Lava Dan Lahar Gunung Patuha,Kuarter,1
+jawa,Qv3,Quarternary Volcanic,Batuan Gunungapi Kuarter,Kuarter,4
+jawa,Qv4,Balibak Volcanic Rock,Batuan Gunungapi Balibak,Kuarter,7
+jawa,Qv5,Upper Quarternary Volcanic,Batuan Gunungapi Kuarter Atas,Kuarter,1
+jawa,Qval,Anak Lava,Anak Lava,Kuarter,1
+jawa,Qvas,Andesite Of Sudamanik Volcano,Andesit Gunungapi Sudamanik,Kuarter,10
+jawa,Qvat,Argopuro Tuff,Tuff Argopuro,Kuarter,1
+jawa,Qvaw,Arjuna-Welirang Volcanic,Batuan Gunungapi Arjuna-Welirang,Kuarter,1
+jawa,Qvb,Volcanic Breccia,Breksi Gunungapi,Kuarter,3
+jawa,Qvb1,Volcanic Breksi,Breksi Gunungapi,Kuarter,11
+jawa,Qvb2,Old Volcanic Breccia,Breksi Produk Batuan Gunungapitua,Kuarter,7
+jawa,Qvb3,Tapos Breccia,Breksi Tapos,Kuarter,2
+jawa,Qvb4,Galunggung Volcanic Breccia,Breksi Gunungapi Galunggung,Kuarter,4
+jawa,Qvb5,Bromo Volcanic,Batuan Gunungapi Bromo,Kuarter,2
+jawa,Qvb6,Lasem Volcanic Rock,Batuan Gunungapi Lasem,Kuarter,3
+jawa,Qvb7,Volcanic Breccia,Breksi Gunungapi,Kuarter,1
+jawa,Qvba,Gunung Gegerbentang Basalt Lava Flow,Aliran Lava Basal Gunung Gegerbentang,Kuarter,1
+jawa,Qvbl,Butak Lava,Lava Butak,Kuarter,1
+jawa,Qvbt,Butak Tuff,Tuff Butak,Kuarter,1
+jawa,Qvcl,Candradimuka Lava,Lava Candradimuka,Kuarter,1
+jawa,Qvd,Young Volcanic Rock Of Danau,Batuan Gunungapi Muda Danau,Kuarter,5
+jawa,Qvep,Gunung Endut-Prabakti Lava,Lava Gunung Endut-Prabakti,Kuarter,1
+jawa,Qvg,Genuk Volcanic Rock,Batuan Gunungapi Genuk,Kuarter,6
+jawa,Qvg1,Younger Volcanic,Hasil Gunungapi Muda,Kuarter,2
+jawa,Qvgl,"Lava Flow, Basaltic Andesitic In Composite",Aliran Lava Basaltik-Andesit,Kuarter,1
+jawa,Qvgy,Youngest Lava Termuda,Aliran Lava Termuda,Kuarter,1
+jawa,Qvj,Jembangan Volcanic Deposit,Endapan Gunungapi Jembangan,Kuarter,3
+jawa,Qvjb,Jobolarangan Breccia,Breksi Jobolarangan,Kuarter,6
+jawa,Qvjl,Jobolarangan Lava,Lava Jobolarangan,Kuarter,1
+jawa,Qvjt,Jobolarangan Tuff,Tuff Jobolarangan,Kuarter,4
+jawa,Qvk,Karangduren Vulcanic Dune,Karangduren Vulkanik Dune,Kuarter,4
+jawa,Qvk1,Kromong Complex Breccia,Komplek Breksi Kromong,Kuarter,5
+jawa,Qvk2,Karang Volcanic Product,Produk Gunungapi Karang,Kuarter,1
+jawa,Qvk3,Breccia And Lava Of Gunung Kencana And Gunung Limo,Breksi Dan Lava Gunung Kencana Dan Gunung Limo,Kuarter,7
+jawa,Qvk4,Young Kelud Volcanic,Gunungapi Muda Kelud,Kuarter,7
+jawa,Qvk5,Volcanic Deposit Of Kepolo,Endapan Gunungapi Kepolo,Kuarter,1
+jawa,Qvkl,Lava Of Karang Volcano,Lava Gunung Karang,Kuarter,8
+jawa,Qvl,Lawu Deposit,Endapan Lawu,Kuarter,2
+jawa,Qvl1,Volcanic Lava,Lava Gunungapi,Kuarter,22
+jawa,Qvl2,Old Volcanic Lava,Lava Hasil Batuan Gunungapi Tua,Kuarter,39
+jawa,Qvl3,Lamongan Volcanic Rock,Batuan Gunungapi Lamongan,Kuarter,1
+jawa,Qvl4,Lawu Volcanic Rock,Batuan Gunungapi Lawu,Neogen,6
+jawa,Qvl5,Lasem Volcanic Rock,Batuan Gunungapi Lasem,Kuarter,1
+jawa,Qvlh,Laharic Deposit,Endapan Lahar,Kuarter,5
+jawa,Qvlm,Muria Lava,Lava Muria,Kuarter,1
+jawa,Qvls,Gunung Slamet Lava,Lava Gunung Slamet,Kuarter,1
+jawa,Qvm,Undiffrentiated Volcanic Rock,Batuan Gunungapi Tak Terpisahkan,Kuarter,3
+jawa,Qvp,Pandak Volcanic Rock,Batuan Gunungapi Pandak,Kuarter,2
+jawa,Qvpo,Older Volcanic Deposit,Endapan Batuan Gunungapi Tua,Kuarter,1
+jawa,Qvpy,Younger Deposit Andesitic Lahar,Endapan Muda Lahar Andesit,Kuarter,1
+jawa,Qvr,Younger Volcanic Product Of Careme,Produk Gunungapi Muda Careme,Kuarter,2
+jawa,Qvs,Peuet Sague Volcanic,"Batuan Gunungapi Peuet Sague, Samalanga",Kuarter,1
+jawa,Qvs,Tengger Volcanic Sands,Pasir Gunungapi Tengger,Kuarter,2
+jawa,Qvs1,Gunung Slamet Undifferentiated Volcanic Rock,Bat.Gunungapi Slamet Tak Terdiferensiasi,Kuarter,11
+jawa,Qvs2,Semeru Volcanic Deposit,Endapan Gunungapi Semeru,Kuarter,2
+jawa,Qvs3,Volcanic Remnants,Batuan Gunungapi Gumuk,Kuarter,16
+jawa,Qvs4,Lahar Of Old Raung,Lahar Raung Tua,Kuarter,2
+jawa,Qvsb,Lahar,Lahar,Kuarter,3
+jawa,Qvsl,Sidoramping Lava,Lava Sidoramping,Kuarter,2
+jawa,Qvsl1,Lava Flow,Aliran Lava,Kuarter,1
+jawa,Qvst,Sandy Pumiceous Tuff,Tufa Batuapung Pasiran,Kuarter,13
+jawa,Qvt,Older Volcanic Rock,Batuan Gunungapi Tua,Kuarter,10
+jawa,Qvt1,Younger Volcanic,Batuan Gunungapi Muda,Kuarter,1
+jawa,Qvt2,Tengger Volcanic Rock,Batuan Gunungapi Tengger,Kuarter,2
+jawa,Qvtb,Upper Banten Tuff,Tufa Banten Atas,Kuarter,8
+jawa,Qvtm,Muria Tuff,Tufa Muria,Kuarter,7
+jawa,Qvtm1,Malang Tuff,Tuff Malang,Kuarter,1
+jawa,Qvtr,Rabano Tuff,Tuff Rabano,Kuarter,1
+jawa,Qvtt,Tambal Tuff,Tuff Tambal,Kuarter,1
+jawa,Qvu,Old Volcanic Product,Produk Gunungapi Tua Tak Teruraikan,Kuarter,28
+jawa,Qvu2,Undifferentiated Volcanic Rock,Batuan Gunungapi Tak Terpisahkan,Kuarter,5
+jawa,Qvu3,Undifferentiated Volcanic Rock,Batuan Gunungapi Tak Terpisahkan,Kuarter,4
+jawa,Qvw,Wilis Volcanic,Batuan Gunungapi Wilis,Kuarter,1
+jawa,Qvyu,Young Eruption Product Of Ciremai,Produk Erupsi Muda Ciremai,Kuarter,2
+jawa,Qwb,Waringin-Bedil Andesite,Waringin-Bedil Andesit,Kuarter,5
+jawa,Qy,Young Volcanic Rock,Batuan Gunungapi Muda,Kuarter,5
+jawa,Qyb,Breccia And Agglomerate,Breksi Dan Aglomerat,Kuarter,1
+jawa,Qyc,Volcanic Rock,Batuan Gunungapi Muda,Kuarter,343
+jawa,Qyd,Sandy Tuff,Tufa Pasiran,Kuarter,10
+jawa,Qyg,Gunung Gede Breccia And Lahar Deposit,Endapan Breksi Dan Lahar Gunung Gede,Kuarter,7
+jawa,Qyl,Lava,Lava,Kuarter,56
+jawa,Qypu,Undifferent. Efflata Dep. Of Young Volc.,Endapan Rempah Lepas G Muda Tak Terurai,Kuarter,2
+jawa,Qyt,Pumiceous Tuff,Tuff Berbatuapung,Kuarter,30
+jawa,Qyu,Young Volcanic Product,Produk Gunungapi Muda,Kuarter,29
+jawa,Qyw,Young Volcanic Rock,Batuan Gunungapi Muda,Kuarter,1
+jawa,Tac,Andesite Of Cabe Volcanic And Basalt Of Angsana,Andesit Gunungapi Cabe Dan Angsana,Neogen,9
+jawa,Tda,Dacite,Dasit,Neogen,1
+jawa,Teb,Bayah Formation,Anggota Konglomerat,Paleogen,13
+jawa,Tebl,Bayah Formation,Anggota Batugamping,Paleogen,7
+jawa,Tebm,Bayah Formation,Limestone Member,Paleogen,23
+jawa,Tecl,Ciletuh Formation,Formasi Ciletuh,Paleogen,5
+jawa,Tejg,Jatibaru Granite,Granit Jatibaru,Paleogen,1
+jawa,Tekl,Reef Limestone,Batugamping Terumbu,Kuarter,2
+jawa,Temv,Cikotok Formation,Formasi Cikotok,Paleogen,16
+jawa,Teok,Karangsambung Formation,Formasi Karangsambung,Kapur,3
+jawa,Teol,Reefal Limestone,Batugamping Terumbu,Paleogen,3
+jawa,Teon,Nanggulan Formation,Formasi Nanggulan,Paleogen,7
+jawa,Tet,Cicarucup Formation,Formasi Cicarucup,Paleogen,1
+jawa,Tew,Wungkal Formation,Formasi Wungkal,Paleogen,7
+jawa,Tgd,Granodiorite,Granodiorit,Neogen,7
+jawa,Tm,Undifferentiated Igneous Rock,Batuan Beku Tak Teruraikan,Neogen,17
+jawa,Tma,Andesite,Andesit,Neogen,44
+jawa,Tma1,Andesite,Andesit,Neogen,9
+jawa,Tma2,Andesite,Andesit,Neogen,3
+jawa,Tma3,Andesite,Andesit,Neogen,6
+jawa,Tmb,Bulu Formation,Formasi Bulu,Neogen,18
+jawa,Tmb1,Bojongmanik Formation,Formasi Bojongmanik,Neogen,34
+jawa,Tmb2,Bentang Formation,Formasi Bentang,Neogen,11
+jawa,Tmb3,Besser Formation,Formasi Beser,Neogen,1
+jawa,Tmb4,Basalt,Basal,Neogen,10
+jawa,Tmbc,Bojongmanik Formation,Anggota Batulempung,Neogen,5
+jawa,Tmbe,Bentang Formation,Formasi Bentang,Neogen,7
+jawa,Tmbel,Beser Formation,Anggota Batulempung,Neogen,1
+jawa,Tmbk,Bentang Formation,Anggota Kadupandak,Neogen,4
+jawa,Tmbl,Bojongmanik Formation,Anggota Batugamping,Neogen,23
+jawa,Tmbl1,Lower Part Of Bentang Formation,Bagian Bawah Formasi Bentang,Neogen,23
+jawa,Tmbo,Bojonglopang Formation,Formasi Bojonglopang,Neogen,2
+jawa,Tmbs,Bentang Formation,Anggota Sukaraja,Neogen,10
+jawa,Tmbs1,Bojongmanik Formation,Anggota Batupasir,Neogen,5
+jawa,Tmbu,Bentang Formation,Bagian Atas Formasi Bentang,Paleogen,32
+jawa,Tmbv,Beser Formation,Formasi Beser,Kuarter,7
+jawa,Tmc,Cikancana Formation,Formasi Cikancana,Neogen,20
+jawa,Tmc,Cimapag Formation,Formasi Cimapag,Neogen,34
+jawa,Tmc1,Cikancana Formation,Formasi Cikancana,Neogen,2
+jawa,Tmc2,Cimandiri Formation,Formasi Cimandiri,Neogen,3
+jawa,Tmc3,Cimandiri Formation,Formasi Cimandiri,Neogen,3
+jawa,Tmcb,Cimandiri Formation,Anggota Bojonglopang,Paleogen,6
+jawa,Tmcb1,Cantayan Formation,Anggota Breksi,Neogen,1
+jawa,Tmcd,Ciomas Dacite,Dasit Ciomas,Neogen,4
+jawa,Tmci,Cibodas Formation,Formasi Cibodas,Paleogen,6
+jawa,Tmck,Cimapag Formation,Anggota Batulempung,Neogen,3
+jawa,Tmcl,Campurdarat Formation,Formasi Campurdarat,Neogen,33
+jawa,Tmcl1,Cimapag Formation,Anggota Batugamping,Neogen,30
+jawa,Tmcm,Cimandiri Formation,Formasi Cimandiri,Paleogen,4
+jawa,Tmcs,Cimandiri Formation,Anggota Sindangkerta,Neogen,10
+jawa,Tmcs1,Cilegok Porphiry,Porfir Cilegok,Neogen,8
+jawa,Tmcs2,Sampung Formation,Anggota Cendono,Neogen,1
+jawa,Tmd,Diorite,Diorit,Neogen,27
+jawa,Tmd1,Badui Formation,Formasi Badui,Neogen,12
+jawa,Tmd2,Dacite,Dasit,Neogen,35
+jawa,Tmd3,Diabase,Diabas,Neogen,3
+jawa,Tmda,Dacite,Dasit,Neogen,29
+jawa,Tmda,Piabung Dacite,Dasite Piabung,Neogen,26
+jawa,Tmda1,Dacite,Dasit,Neogen,1
+jawa,Tmdi,Badui Formation,Anggota Batugamping,Neogen,9
+jawa,Tmdi1,Diorite,Diorit,Neogen,2
+jawa,Tmg,Intrusive Rock,Batuan Terobosan,Neogen,1
+jawa,Tmgr,Granite,Granit,Neogen,26
+jawa,Tmh,Honje Formation,Formasi Honje,Neogen,1
+jawa,Tmhg,Halang Formation,Anggota Gununghurip,Neogen,8
+jawa,Tmhl,Halang Formation,Anggota Bawah Dari Formasi Halang,Neogen,8
+jawa,Tmhs,Halang Formation,Anggota Batupasir,Neogen,1
+jawa,Tmhu,Upper Member Of Halang,Anggota Atas Halang,Neogen,2
+jawa,Tmi,Intrusive Rock,Batuan Terobosan,Neogen,39
+jawa,Tmi(d),Intrusive Rock,Batuan Terobosan,Neogen,20
+jawa,Tmi(m,Intrusive Rock,Batuan Terobosan,Neogen,2
+jawa,Tmi1,Intrusive Rock,Batuan Terobosan,Neogen,1
+jawa,Tmi2,Quartz Diorite,Diorit Kuarsa,Neogen,4
+jawa,Tmi3,"Andesite, Granodiorite","Andesit, Granodiorit",Neogen,12
+jawa,Tmid,Intrusive Rock,Batuan Terobosan,Neogen,1
+jawa,Tmj,Jonggrangan Formation,Formasi Jonggrangan,Neogen,15
+jawa,Tmj1,Jatiluhur Formation,Formasi Jatiluhur,Neogen,8
+jawa,Tmj2,Jukong-Jukong Formation,Formasi Jukong-Jukong,Neogen,2
+jawa,Tmj3,Jaten Formation,Formasi Jaten,Neogen,4
+jawa,Tmj4,Jaten Formation,Formasi Jaten,Neogen,3
+jawa,Tmja,Jampang Formation,Anggota Ciseureuh,Paleogen,44
+jawa,Tmjc,Jampang Formation,Anggota Cikarang,Neogen,49
+jawa,Tmjg,Jampang Formation,Anggota Genteng,Neogen,8
+jawa,Tmjp,Jatiluhur Formation,Anggota Pasirgambang,Paleogen,2
+jawa,Tmjt,Jampang Formation,Anggota Tuff Dan Breksi,Neogen,13
+jawa,Tmjv,Jampang Formation,Formasi Jampang,Paleogen,59
+jawa,Tmk,Kerek Formation,Formasi Kerek,Neogen,35
+jawa,Tmk1,Klapanunggal Formation,Formasi Klapanunggal,Neogen,1
+jawa,Tmk2,Koleberes Formation,Formasi Koleberes,Neogen,11
+jawa,Tmk3,Kalipucang Formation,Formasi Kalipucang,Neogen,3
+jawa,Tmkb,Kalibeng Formation,Anggota Banyak,Neogen,4
+jawa,Tmkd,Kalibeng Formation,Anggota Damar,Paleogen,4
+jawa,Tmkk,Kalibeng Formation,Anggota Kapung,Paleogen,11
+jawa,Tmkl,Kalipucang Formation,Formasi Kalipucang,Neogen,46
+jawa,Tmkl1,Limestone Of Kromong Complex,Batugamping Komplek Kromong,Neogen,1
+jawa,Tmkt,Cikasungka Tuff,Tufa Cikasungka,Neogen,3
+jawa,Tml,Lengkong Formation,Formasi Lengkong,Neogen,3
+jawa,Tml1,Ledok Formation,Formasi Ledok,Neogen,7
+jawa,Tml2,Lawak Formation,Formasi Lawak,Neogen,4
+jawa,Tml4,Merubetiri Formation,Anggota Batugamping,Neogen,3
+jawa,Tmle,Lengkong Formation,Formasi Lengkong,Neogen,2
+jawa,Tmm,Mandiku Formation,Formasi Mandiku,Neogen,5
+jawa,Tmm1,Madura Formation,Formasi Madura,Neogen,1
+jawa,Tmn,Nyalindung Formation,Formasi Nyalindung,Neogen,7
+jawa,Tmn1,Nglanggran Formation,Formasi Nglanggran,Neogen,22
+jawa,Tmn2,Ngrayong Formation,Formasi Ngrayong,Neogen,4
+jawa,Tmn3,Nampol Formation,Formasi Nampol,Neogen,21
+jawa,Tmn4,Nampol Formation,Formasi Nampol,Neogen,5
+jawa,Tmn5,Nampol Formation,Formasi Nampol,Neogen,10
+jawa,Tmng,Formasi Ngalanggran,Nglanggran Formation,Paleogen,1
+jawa,Tmnl,Nyalindung Formation,Anggota Batugamping,Neogen,4
+jawa,Tmnt,Nusakambangan Formation,Formasi Nusakambangan,Neogen,24
+jawa,Tmo,Oyo Formation,Formasi Oyo,Neogen,11
+jawa,Tmp,Parigi Formation,Formasi Parigi,Neogen,5
+jawa,Tmp1,Pemali Formation,Formasi Pemali,Neogen,25
+jawa,Tmp2,Pasean Formation,Formasi Pasean,Neogen,3
+jawa,Tmp3,Penosogan Formation,Formasi Penosogan,Neogen,21
+jawa,Tmp4,Puger Formation,Formasi Puger,Neogen,19
+jawa,Tmp5,Rambatan Formation,Formasi Rambatan,Neogen,1
+jawa,Tmp7,Penosogan Formation,Formasi Penosogan,Neogen,1
+jawa,Tmpa,Pamutuan Formation,Formasi Pamutuan,Neogen,8
+jawa,Tmpb,Bentang Formation,Formasi Bentang,Neogen,4
+jawa,Tmpb,Halang Formation,Anggota Breksi,Neogen,9
+jawa,Tmpb1,Basalt Of Dago Volcano,Basal Gunungapi Dago,Neogen,2
+jawa,Tmpb2,Bentang Formation,Formasi Bentang,Neogen,2
+jawa,Tmpb3,Brakas Formation,Formasi Brakas,Neogen,4
+jawa,Tmpg,Parang Formation,Anggota Lahar Genting,Neogen,3
+jawa,Tmph,Halang Formation,Formasi Halang,Neogen,77
+jawa,Tmphl,Halang Formation,Anggota Lebakwangi,Neogen,7
+jawa,Tmpi,Intrusive Rock,Batuan Terobosan,Neogen,3
+jawa,Tmpk,Kumbang Formation,Formasi Kumbang,Neogen,39
+jawa,Tmpk1,Kalibeng Formation,Formasi Kalibeng,Neogen,26
+jawa,Tmpk2,Kepek Formation,Formasi Kepek,Neogen,1
+jawa,Tmpkb,Kumbang Formation,Anggota Breksi,Neogen,2
+jawa,Tmpm,Menuran Formation,Formasi Menuran,Neogen,7
+jawa,Tmpm1,Mundu Formation,Formasi Mundu,Neogen,1
+jawa,Tmps,Sentolo Formation,Formasi Sentolo,Neogen,17
+jawa,Tmps1,Kepongan Sandstone,Batupasir Kepongan,Neogen,5
+jawa,Tmps3,Simpangaur Formation,Formasi Simpangaur,Neogen,1
+jawa,Tmpt,Pamutuan Formation,Anggota Tufa Napalan,Neogen,3
+jawa,Tmpv,Parang Formation,Formasi Parang,Neogen,8
+jawa,Tmqd,Quartz Diorite,Diorit Kuarsa,Neogen,12
+jawa,Tmr,Rambatan Formation,Formasi Rambatan,Neogen,50
+jawa,Tmrs,Rambatan Formation,Anggota Sigugur,Neogen,5
+jawa,Tmrs1,Rengganis Formation,Formasi Rengganis,Neogen,2
+jawa,Tms1,Sareweh Formation,Anggota Batulempung,Neogen,5
+jawa,Tms2,Subang Formation,Anggota Batulempung,Neogen,8
+jawa,Tms3,Semilir Formation,Formasi Semilir,Neogen,21
+jawa,Tms5,Subang Formation,Formasi Subang,Neogen,9
+jawa,Tmse,Semilir Formation,Formasi Semilir,Paleogen,6
+jawa,Tmsl,Sareweh Formation,Anggota Batugamping,Neogen,2
+jawa,Tmsl1,Sampung Formation,Formasi Sampung,Neogen,4
+jawa,Tmss,Sambipitu Formation,Formasi Sambipitu,Paleogen,1
+jawa,Tmst,Subang Formation,Anggota Tanjakan Pacol,Paleogen,3
+jawa,Tmt,Citarete Formation,Anggota Tuf,Neogen,13
+jawa,Tmt1,Tuban Formation,Anggota Ngrayong,Neogen,10
+jawa,Tmt2,Tawun Formation,Formasi Tawun,Neogen,5
+jawa,Tmt3,Tuban Formation,Formasi Tuban,Neogen,2
+jawa,Tmtb,Tuff And Breccia,Tufa Dan Breksi,Neogen,4
+jawa,Tmtl,Citarete Formation,Anggota Batugamping,Neogen,18
+jawa,Tmtl1,Tuban Formation,Anggota Bawah,Neogen,8
+jawa,Tmtn,Ngrayong Formation,Formasi Ngrayong,Neogen,9
+jawa,Tmw,Wonocolo Formation,Formasi Wonocolo,Neogen,1
+jawa,Tmw1,Wuni Formation,Formasi Wuni,Neogen,1
+jawa,Tmw2,Waturondo Formation,Formasi Waturondo,Neogen,1
+jawa,Tmw3,Waturanda Formation,Formas Waturanda,Neogen,1
+jawa,Tmwl,Wonosari Formation,Formasi Wonosari,Neogen,1
+jawa,Tmwl1,Wonosari Formation,Formasi Wonosari,Neogen,1
+jawa,Tmwt,Waturonda Formation,Anggota Tufa,Neogen,1
+jawa,Tns.1,Limestones,Batugamping,Miocene,1
+jawa,Toba,Batuasih Formation,Formasi Batuasih,Paleogen,1
+jawa,Toj,Cijengkol Formation,Anggota Batupasir,Paleogen,1
+jawa,Tojl,Cijengkol Formation,Anggota Batugamping,Paleogen,1
+jawa,Tojm,Cijengkol Formation,Anggota Napal,Paleogen,1
+jawa,Toma,Arjosari Formation,Formasi Arjosari,Paleogen,1
+jawa,Tomb,Batuampar Formation,Formasi Batuampar,Paleogen,1
+jawa,Tomb1,Batuampar Formation,Formasi Batuampar,Paleogen,1
+jawa,Tomcl,Cinambo Formation,Anggota Batupasir,Paleogen,1
+jawa,Tomcu,Cinombo Formation,Anggota Serpih,Paleogen,1
+jawa,Tomd,Dayakan Formation,Formasi Dayakan,Paleogen,1
+jawa,Tomg,Cihara Granodiorite,Granodiorit Cihara,Neogen,1
+jawa,Tomg1,Gabon Formation,Formasi Gabon,Paleogen,1
+jawa,Tomh,Hulusimpang Formation,Formasi Hulusimpang,Neogen,5
+jawa,Tomi,Intrusive Rock,Batuan Terobosan,Neogen,1
+jawa,Tomi1,Intrusive Rock,Batuan Terobosan,Paleogen,1
+jawa,Tomj,Jampang Formation,Formasi Jampang,Paleogen,1
+jawa,Tomj1,Jampang Formation,Formasi Jampang,Neogen,1
+jawa,Tomj2,Jampang Formation,Formasi Jampang,Paleogen,1
+jawa,Tomk,Kebobutak Formation,Formasi Kebobutak,Paleogen,1
+jawa,Tomkm,Kujang Formation,Anggota Napal,Neogen,1
+jawa,Toml,Rajamandala Formation,Anggota Batugamping,Neogen,1
+jawa,Toml1,Gelam Limestone,Batugamping Gelam,Neogen,1
+jawa,Tomm,Metamorphic Rock,Batuan Metamorf,Neogen,1
+jawa,Tomm1,Kujung Formation,Anggota Tengah,Paleogen,1
+jawa,Tomm2,Mandalika Formation,Formasi Mandalika,Neogen,1
+jawa,Tomm3,Mandalika Formation,Formasi Mandalika,Paleogen,1
+jawa,Tomm4,Merubetiri Formation,Formasi Merubetiri,Paleogen,1
+jawa,Tomp,Kunjung Formation,Anggota Batugamping Prupuh,Paleogen,1
+jawa,Tomp1,Pelang Formation,Formasi Pelang,Paleogen,1
+jawa,Tomr,Rajamandala Formation,Formasi Rajamandala,Neogen,1
+jawa,Toms,Sukamade Formation,Formasi Sukamade,Paleogen,1
+jawa,Tomt,Mandalika Formation,Anggota Tufa,Paleogen,2
+jawa,Tomt1,Totogan Formation,Formasi Totogan,Paleogen,1
+jawa,Tomu,Kunjung Formation Upper Member,Anggota Atas Formasi Kunjung,Paleogen,1
+jawa,Tomw,Watupatok Formation,Formasi Watupatok,Paleogen,1
+jawa,Torm,Rajamandala Formation,Formasi Rajamandala,Paleogen,1
+jawa,Tow,Walet Formation,Formasi Walat,Paleogen,1
+jawa,Tpa,Pyroxene Andesitic,Andesit Piroksen,Neogen,1
+jawa,Tpa1,Andesite,Andesit,Neogen,1
+jawa,Tpa2,Andesite,Andesit,Neogen,1
+jawa,Tpb1,Kalibiuk Formation,Formasi Kalibiuk,Neogen,1
+jawa,Tpb2,Basalt,Basal,Neogen,1
+jawa,Tpbi,Kalibiuk Formation,Anggota Indrawangi,Neogen,1
+jawa,Tpc,Cihoe Formation,Formasi Cihoe,Neogen,1
+jawa,Tpc1,Citalang Formation,Formasi Citalang,Neogen,1
+jawa,Tpc2,Cipacar Formation,Formasi Cipacar,Neogen,1
+jawa,Tpc3,Cihoe Formation,Formasi Cihoe,Neogen,1
+jawa,Tpc4,Cijulang Formation,Formasi Cijulang,Neogen,1
+jawa,Tpch,Ciherang Formation,Formasi Ciherang,Neogen,1
+jawa,Tpcl,Cijulang Formation,Formasi Cijulang,Neogen,1
+jawa,Tpcl1,Citalang Formation,Lensa Batugamping,Neogen,1
+jawa,Tpd,Diorite Rock,Batuan Diorit,Neogen,1
+jawa,Tpdi,Pendul Diorite,Diorit Pendul,Neogen,1
+jawa,Tpds,Damar Formation,Anggota Batupasir,Neogen,1
+jawa,Tpeb,Basalt Sumbat,Sumbat Basal,Neogen,1
+jawa,Tpg,Serpong Formation,Formasi Serpong,Neogen,1
+jawa,Tpg1,Genteng Formation,Formasi Genteng,Neogen,1
+jawa,Tpg2,Kaliglagah Formation,Formasi Kaliglagah,Neogen,1
+jawa,Tpi,Andesite,Andesit,Neogen,1
+jawa,Tpk,Kaliwangu Formation,Formasi Kaliwangu,Neogen,1
+jawa,Tpk1,Kalibeng Formation,Formasi Kalibeng,Neogen,1
+jawa,Tpk2,Klitik Formation,Formasi Klitik,Neogen,1
+jawa,Tpk3,Kaliglagah Formation,Formasi Kaliglagah,Neogen,1
+jawa,Tpka,"Atas Angin Member, Kalibeng Formation","Anggota Atas Angin, Formasi Kalibeng",Neogen,1
+jawa,Tpkk,Kalibeng Formation,Anggota Klitik,Paleogen,1
+jawa,Tpks,Kumbang Formation,Formasi Kumbang,Neogen,1
+jawa,Tpkw,Kaliwangu Formation,Formasi Kaliwangu,Neogen,1
+jawa,Tpl1,Leprak Formation,Formasi Leprak,Neogen,1
+jawa,Tpm,Cimanceuri Formation,Formasi Cimanceuri,Neogen,1
+jawa,Tpm1,Mundu Formation,Formasi Mundu,Neogen,1
+jawa,Tpm2,Madura Formation,Formasi Madura,Neogen,1
+jawa,Tpmt,Malimping Tuff,Tufa Malimping,Neogen,1
+jawa,Tpos,Sabu Formation,Formasi Sabu,Neogen,1
+jawa,Tpot,Tarahan Formation,Formasi Tarahan,Neogen,1
+jawa,Tpp,Paciran Formation,Formasi Paciran,Paleogen,1
+jawa,Tpp1,Peniron Formation,Formasi Peniron,Neogen,1
+jawa,Tpr,Ciramea Formation,Formasi Ciramea,Neogen,1
+jawa,Tps,Selorejo Formation,Formasi Selorejo,Neogen,1
+jawa,Tps1,Sonde Formation,Formasi Sonde,Neogen,1
+jawa,Tpso,Sonde Formation,Formasi Sonde,Neogen,1
+jawa,Tpss,Serpong Formation,Formasi Serpong,Neogen,1
+jawa,Tpt,Tapak Formation,Formasi Tapak,Neogen,1
+jawa,Tptb,Tapak Formation,Anggota Breksi,Neogen,1
+jawa,Tptl,Tapak Formation,Anggota Batugamping,Neogen,1
+jawa,Tpv,Andesite,Andesit,Neogen,1
+jawa,Tpv,Citorek Tuff,Tufa Citorek,Neogen,1
+jawa,Tpv1,Jampang Formation,Anggota Tufa Dan Breksi,Paleogen,1
+jawa,Tpv2,Tuffaceous Breccia,Breksi Tufaan,Neogen,1
+jawa,a,Andesite,Andesit,Neogen,52
+jawa,ab,Andesite And Basalt,Andesit Dan Basal,Neogen,2
+jawa,b,Basalt,Basal,Neogen,6
+jawa,b1,Basalt Unit,Unit Basal,Kuarter,3
+jawa,d,Lava Dome And Flow,Kubah Dan Aliran Lava,Kuarter,3
+jawa,da,Dacite,Dasit,Neogen,3
+jawa,es,Essexite And Essexite Gabbro,Gabro Essexite Dan Essexite,Neogen,1
+jawa,ha,Hornblende Andesite,Andesit Horenblenda,Neogen,57
+jawa,hya,Hyperstene Andesite,Andesit Hipersten,Paleogen,5
+jawa,ma,Mangerite,Mangerite,Neogen,3
+jawa,na,Avalanche Dep. (Ladus) From Nueeardente.,Endapan Longsoran (Ladu) Dari Awan Panas,Kuarter,2
+jawa,pTk,Karimunjawa Formation,Formasi Karimunjawa,Pra Tersier,9
+jawa,qd1,Diorit Kuarsa,Diorit Kuarsa,Neogen,1
+jawa,sh,Shosonite,Sosonite,Neogen,4
+jawa,vi,Vitrophyres,Vitrophyres,Neogen,1
+kalimantan,CTRb,Balaisebut Group,Kelompok Balaisebut,Karbon,1
+kalimantan,CTRs,Semitau Group,Kelompok Semitau,Karbon,1
+kalimantan,Gr4,Palu Granite,Batuan Terobosan,Jura,51
+kalimantan,JKke,Ketapang Complex,Komplek Ketapang,Jura,33
+kalimantan,JKld,Danau Hitam Complex,Komplek Danau Hitam,Jura,13
+kalimantan,JKlk,Kapuas Complex,Komplek Kapuas,Jura,3
+kalimantan,JKls,Serabang Complex,Komplek Serabang,Jura,8
+kalimantan,JKm,Telen-Kelinjau Melange,Bancuh Telen-Kelinjau,Kapur,2
+kalimantan,JKs,Seraya Complex,Komplek Seraya,Jura,2
+kalimantan,Jkb,Balau Formation,Formasi Balau,Jura,12
+kalimantan,Jls,Sungai Betung Formation,Formasi Sungaibetung,Jura,1
+kalimantan,Jmb,Brandung Formation,Formasi Bradung,Jura,1
+kalimantan,Ju,Ultramafik Complek,Komplek Ultramafik,Jura,2
+kalimantan,Jub,Era Granite,Granit Era,Jura,1
+kalimantan,KTe,Embaluh Group,Kelompok Embaluh,Kapur,31
+kalimantan,KTk,Kelay Formation,Formasi Kelay,Kapur,4
+kalimantan,KTlb,Longbawan Formation,Formasi Longbawan,Kapur,7
+kalimantan,KTlu,Lurah Formation,Formasi Lurah,Kapur,2
+kalimantan,KTme,Mentarang Formation,Formasi Mentarang,Kapur,7
+kalimantan,Kab,Batukora Unit,Anggota Batukora,Kapur,2
+kalimantan,Kak,Keramaian Formation,Formasi Keramaian,Kapur,6
+kalimantan,Kap,Pudak Formation,Formasi Pudak,Kapur,6
+kalimantan,Kb,Kelinjau Melange,Batuan Bancuh Kelinjau,Kapur,10
+kalimantan,Kdi,Diorite,Diorit,Kapur,2
+kalimantan,Kgm,Mandahan Granite,Granit Mandahan,Kapur,27
+kalimantan,Kgr,Late Cretaceous Granite,Granit Kapur Akhir,Kapur,9
+kalimantan,Kla,Alan Granite,Granit Alan,Kapur,7
+kalimantan,Klb,Batununggal Formation,Formasi Batununggal,Kapur,6
+kalimantan,Kll,Laur Granite,Granit Laur,Kapur,33
+kalimantan,Klm,Mensibau Granodiorite,Granodiorit Mensibau,Kapur,36
+kalimantan,Klme,Menyukung Granite,Granit Menyukung,Kapur,3
+kalimantan,Klr,Gunungapi Raya Rock Unit,Batuan Gunungapi Raya,Kapur,58
+kalimantan,Kls,Latimojong Formation,Formasi Latimojong,Kapur,1
+kalimantan,Kls,Sepauk Tonalite,Tonalit Sepauk,Kapur,46
+kalimantan,Km,Manunggul Formation,Formasi Manunggul,Kapur,2
+kalimantan,Kok,Kintap Olistolite,Olistolit Kintap,Kapur,10
+kalimantan,Kp,Pendawan Formation,Formasi Pendawan,Kapur,4
+kalimantan,Kpn,Paniungan Formation,Formasi Paniungan,Kapur,2
+kalimantan,Ks,Serasan Plutonic Rock,Batuan Plutonik Serasan,Kapur,9
+kalimantan,Kse,Selangkai Group,Kelompok Selangkai,Kapur,31
+kalimantan,Ksp,Pitap Formation,Formasi Pitap,Kapur,35
+kalimantan,Kt,Tebeian Volcanic Rock,Batuan Gunungapi Tebeian,Kapur,1
+kalimantan,Kub,Biwa Gabbro,Gabro Biwa,Kapur,15
+kalimantan,Kubu,Biwa Gabbro,Gabro Biwa,Kapur,1
+kalimantan,Kubu,Bunga Basalt,Bunga Basal,Kapur,10
+kalimantan,Kue,Era Granite,Granit Era,Kapur,1
+kalimantan,Kuk,Kerabai Vulcanic Rock,Batuan Gunungapi Kerabai,Kapur,66
+kalimantan,Kuke,Kempari Sandstone,Batupasir Kempari,Kapur,5
+kalimantan,Kum,Flaying Melange,Bancuh Tebang,Kapur,4
+kalimantan,Kum,Kempari Sandstone,Kempari Sandstone,Kapur,1
+kalimantan,Kup,Pueh Granite,Granit Pueh,Kapur,4
+kalimantan,Kus,Sukadana Granite,Granit Sukadana,Kapur,153
+kalimantan,Kusa,Sangiyang Granite,Granit Sangiyang,Kapur,3
+kalimantan,Kut,Topai Granite,Granit Topai,Kapur,1
+kalimantan,Kvh,Haruyan Formation,Formasi Haruyan,Kapur,19
+kalimantan,Kvp,Paau Formation,Formasi Paau,Kapur,12
+kalimantan,Kvpi,Pitanak Formation,Formasi Pitanak,Kapur,5
+kalimantan,Man,Porphyry Andesite,Andesit Porfir,Kapur,21
+kalimantan,Mba,Basalt,Basal,Kapur,7
+kalimantan,Mdb,Diabas,Diabas,Kapur,3
+kalimantan,Mdi,Diorite,Diorit,Kapur,5
+kalimantan,Mgb,Early Cretaceous Gabbro,Gabro Kapur Awal,Kapur,21
+kalimantan,Mgr,Granite,Granit,Kapur,4
+kalimantan,Mm,Early Cretaceous Metamorphic Rock,Batuan Metamorf Kapur Awal,Jura,16
+kalimantan,Mpa,Parking Formation,Formasi Parking,Kapur,1
+kalimantan,Mr,Unnamed Chert,Rijang Takbernama,Jura,1
+kalimantan,Ms,Pra Tertiary Sediment,Sedimen Pra-Tersier,Kapur,1
+kalimantan,Mts,Telen Formation,Formasi Telen,Kapur,4
+kalimantan,Mub,Jurrasic Ophiolit,Ofiolit Jura,Jura,27
+kalimantan,Mzb,Bangara Formation,Formasi Bengara,Kapur,2
+kalimantan,PTRb,Busang Complex,Komplek Busang,Perm,4
+kalimantan,PTRe,Embuoi Complex,Komplek Embuoi,Perm,4
+kalimantan,PzTRp,Pinoh Metamorf,Malihan Pinoh,Trias,32
+kalimantan,PzTRs,Semanis Formation,Formasi Seminis,Perm,4
+kalimantan,QTv,Young Volcanic Rock,Batuan Gunungapi Muda,Neogen,3
+kalimantan,Qa,Alluvium,Aluvium,Kuarter,63
+kalimantan,Qa,Alluvium Deposit,Aluvium,Kuarter,3
+kalimantan,Qa,Alluvium Deposit,Endapan Aluvial,Kuarter,803
+kalimantan,Qal,Lake Deposit,Endapan Danau,Kuarter,9
+kalimantan,Qar,Swamp Deposit,Endapan Rawa,Kuarter,33
+kalimantan,Qas,River Deposit,Endapan Sungai,Kuarter,22
+kalimantan,Qat,Alluvium Deposit,Endapal Aluvium,Kuarter,83
+kalimantan,Qat1,Alluvium Deposit,Endapal Aluvium,Kuarter,29
+kalimantan,Qat2,Alluvium Deposit,Endapal Aluvium,Kuarter,129
+kalimantan,Qb,Budong-Budong Format,Formasi Budong-Budong,Kuarter,1
+kalimantan,Qc,Beach Deposit,Endapan Pantai,Kuarter,3
+kalimantan,Qc,Littoral Deposit,Endapan Litoral,Kuarter,17
+kalimantan,Ql,Coral Reef Limestone,Batugamping Terumbu Koral,Kuarter,1
+kalimantan,Ql,Unnamed Limestone,Terumbu Koral Kuarter,Kuarter,6
+kalimantan,Qp,Beach Deposit,Endapan Pantai,Kuarter,90
+kalimantan,Qp,Coastal Deposit,Coastal Deposit,Kuarter,1
+kalimantan,Qp,Coastal Deposit,Endapan Pantai,Kuarter,39
+kalimantan,Qpi,Quartenary Intrusive Rock,Intrusi Kuarter,Kuarter,7
+kalimantan,Qpps,Pambauang Napal,Napal Pambauang,Kuarter,1
+kalimantan,Qs,Talus Deposit,Endapan Talus,Kuarter,328
+kalimantan,TKk,Kayan Sandstone,Batupasir Kayan,Kapur,4
+kalimantan,TQd,Dahor Formation,Formasi Dahor,Neogen,1
+kalimantan,TQdt,Layang Group,Anggota Layang,Neogen,1
+kalimantan,TQmm,Metulang Volcanic Rock,Batuan Gunungapi Metulang,Neogen,1
+kalimantan,TQps,Sejau Formation,Formasi Sejau,Neogen,1
+kalimantan,TRJb,Bengkayang Group,Kelompok Bengkayang,Trias,1
+kalimantan,TRJlj,Jagoi Granodiorite,Granodiorit Jagoi,Jura,1
+kalimantan,TRKb,Betung Volcanic Rock,Batuan Gunungapi Betung,Trias,1
+kalimantan,TRm,Kuarsit,Kuarsit,Trias,1
+kalimantan,TRuj,Jambu Volcanic Rock,Batuan Gunungapi Jambu,Trias,1
+kalimantan,TRus,Saddong Formation,Formasi Sadong,Trias,1
+kalimantan,TRuse,Serian Volcanic Rock,Truse,Trias,1
+kalimantan,TRv,Matan Group,Komplek Matan,Trias,1
+kalimantan,TRvk,Matan Group,Komplek Matan,Trias,1
+kalimantan,Tb,Basalt,Basal,Paleogen,5
+kalimantan,Tea,Batu Ayau Formation,Formasi Batu Ayau,Paleogen,18
+kalimantan,Teb,Bawang Dacite,Dasit Bawang,Paleogen,5
+kalimantan,Ted,Dangkan Sandstone,Batupasir Dangkan,Paleogen,7
+kalimantan,Teh,Haloq Sandstone,Batupasir Haloq,Paleogen,19
+kalimantan,Tei,Ingar Formation,Formasi Ingar,Paleogen,4
+kalimantan,Tek,Kayan Niut Sandstone,Batupasir Kayanniut,Paleogen,132
+kalimantan,Teka,Kantu Formation,Formasi Kantu,Paleogen,2
+kalimantan,Teke,Ketungau Formation,Formasi Ketungau,Paleogen,1
+kalimantan,Tem,Marah Formation,Formasi Marah,Paleogen,6
+kalimantan,Tema,Malinau Formation,Formasi Malinau,Paleogen,1
+kalimantan,Temd,Mandai Group,Kelompok Mandai,Paleogen,5
+kalimantan,Teme,Mentemoi Formation,Formasi Mentemoi,Paleogen,7
+kalimantan,Temu,Muller Volcanic Rock,Gunungapi Muller,Paleogen,11
+kalimantan,Ten,Nyaan Volcanic Rock,Gunungapi Nyaan,Paleogen,8
+kalimantan,Teok,Karangan Formation,Formasi Karangan,Paleogen,11
+kalimantan,Teom,Mangkupa Formation,Formasi Mangkupa,Paleogen,1
+kalimantan,Teop,Payak Formation,Formasi Payak,Paleogen,5
+kalimantan,Teot,Tabalar Formation,Formasi Tabalar,Paleogen,8
+kalimantan,Tep,Piyabung Volcanic,Gunungapi Piyabung,Paleogen,1
+kalimantan,Ter,Ritan Limestone Unit,Anggota Batugamping Ritan,Paleogen,7
+kalimantan,Tes,Serantak Volcanic Rock,Batuan Gunungapi Serantak,Paleogen,7
+kalimantan,Tes2,Sembakung Formation,Formasi Sembakung,Paleogen,4
+kalimantan,Tesi,Silat Silt,Serpih Silat,Paleogen,2
+kalimantan,Tet,Tanjung Formation,Formasi Tanjung,Paleogen,1
+kalimantan,Tetk,Telakai Formation,Formasi Telakai,Paleogen,1
+kalimantan,Tetu,Tutoop Sandstone,Tanjung Formation,Paleogen,5
+kalimantan,Tma,Adang Volcanic,Batuan Gunungapi Adang,Neogen,1
+kalimantan,Tma,"Stock, Dike","Sumbat, Retas",Neogen,10
+kalimantan,Tmb,Bebuluh Formation,Formasi Bebuluh,Kuarter,1
+kalimantan,Tmbl,Bebulu Formation,Formasi Bebulu,Neogen,9
+kalimantan,Tmbp,Balikpapan Formation,Formasi Balikpapan,Neogen,44
+kalimantan,Tmd,Diorite,Diorit,Neogen,1
+kalimantan,Tmdi,Diorite,Diorit,Neogen,2
+kalimantan,Tmg,"Stock, Dike","Sumbat, Retas",Neogen,22
+kalimantan,Tmi,Intrusive Rock,Batuan Terobosan,Neogen,3
+kalimantan,Tmk,Kelinjau Formation,Formasi Kelinjau,Neogen,2
+kalimantan,Tml,Lapung Volcanic Rock,Batuan Gunungapi Lapung,Paleogen,7
+kalimantan,Tmm,Mamuju Formation,Formasi Mandar,Neogen,2
+kalimantan,Tmm,Meliat Formation,Formasi Meliat,Neogen,5
+kalimantan,Tmma,Maluwi Formation,Formasi Maluwi,Neogen,6
+kalimantan,Tmme,Menumbar Formation,Formasi Manumbar,Neogen,4
+kalimantan,Tmpb,Palaubalang Formation,Formasi Palaubalang,Neogen,28
+kalimantan,Tmpd,Domaring Formation,Formasi Domaring,Neogen,11
+kalimantan,Tmpg,Golok Formation,Formasi Golok,Neogen,8
+kalimantan,Tmpi,Intrusive Rock,Batuan Terobosan,Neogen,2
+kalimantan,Tmpk,Kampungbaru Formation,Formasi Kampungbaru,Neogen,1
+kalimantan,Tmpl,Labanan Formation,Formasi Labanan,Neogen,1
+kalimantan,Tmpl,Lariang Formation,Formasi Lariang,Neogen,1
+kalimantan,Tmpm,Mapi Formation,Formasi Mapi,Neogen,3
+kalimantan,Tmt,Tabul Formation,Formasi Tabul,Neogen,15
+kalimantan,Tmt,Tendehhantu Formation,Formasi Tendehhantu,Neogen,2
+kalimantan,Tmt1,Tendehhantu Formation,Formasi Tendehhantu,Neogen,4
+kalimantan,Tmtv,Talaya Volcanic,Batuan Gunungapi Talaya,Neogen,2
+kalimantan,Tmw,Warukin Formation,Formasi Warukin,Neogen,1
+kalimantan,Toa,Alat Sandstone,Batupasir Alat,Paleogen,1
+kalimantan,Tob,Batubelah Limestone Unit,Anggota Batugamping Batu Belah,Paleogen,1
+kalimantan,Toh,Hamisan Formation,Formasi Hamisan,Paleogen,1
+kalimantan,Tok,Kedango Formation,Formasi Kedango,Paleogen,1
+kalimantan,Tok,Terrestrial: Fluvial,Terrestrial: Fluvial,Kapur,1
+kalimantan,Tok,Terrestrial: Fluvial,Terrestrial: Fluvial,Neogen,1
+kalimantan,Tol,Lemmuring Sandstone Member,Anggota Batupasir Lemmuring,Paleogen,1
+kalimantan,Tola,Landak Sandstone,Batupasir Landak,Paleogen,1
+kalimantan,Tom,Malasan Volcanic Rock,Batuan Gunungapi Malasan,Paleogen,1
+kalimantan,Toma,Atan Intrusive Rock,Intrusi Atan,Paleogen,1
+kalimantan,Tomb,Birang Formation,Formasi Birang,Paleogen,1
+kalimantan,Tomb2,Berai Formation,Formasi Berai,Paleogen,1
+kalimantan,Tomc,Purukcahu Formation,Formasi Purukcahu,Paleogen,1
+kalimantan,Tomi,Intrusive Rock,Batuan Terobosan,Neogen,1
+kalimantan,Tomj,Jelai Volcanic Rock,Batuan Gunungapi Jelai,Paleogen,1
+kalimantan,Tomk,Karamuan Formation,Formasi Karamuan,Paleogen,1
+kalimantan,Toml,Lebak Formation,Formasi Lebak,Paleogen,1
+kalimantan,Tomm,Maau Formation,Formasi Maau,Paleogen,1
+kalimantan,Tomn,Naintupo Formation,Formasi Naintupo,Paleogen,1
+kalimantan,Tomp,Pamaluan Formation,Formasi Pamaluan,Paleogen,1
+kalimantan,Toms,Sintang Intrusive Rock,Intrusi Sintang,Paleogen,1
+kalimantan,Tomv,Malasan Volcanic Rock,Batuan Gunungapi Malasan,Paleogen,1
+kalimantan,Tomw,Wahau Formation,Formasi Wahau,Paleogen,1
+kalimantan,Tos,Sekayam Sandstone,Batupasir Sekayam,Paleogen,1
+kalimantan,Tot,Tebidah Formation,Formasi Tebidah,Paleogen,1
+kalimantan,Toty,Tuyu Formation,Formasi Tuyu,Paleogen,1
+kalimantan,Tou,Ujoh Bilang Formation,Formasi Ujoh Bilang,Paleogen,1
+kalimantan,Tpkb,Kampungbaru Formation,Formasi Kampungbaru,Neogen,1
+kalimantan,Tpn,Niut Volcanic Rock,Batuan Gunungapi Niut,Neogen,1
+kalimantan,Tps,Sinjing Formation,Formasi Sinjin,Neogen,1
+maluku,CPa,Aimau Formation,Formasi Aimau,Karbon,3
+maluku,CPz,Aifam Formation,Formasi Aifan,Perm,2
+maluku,Cm,Melaiurna Granite,Granit Melaiurna,Karbon,3
+maluku,Cw,Warjori Granite,Granit Warjori,Karbon,2
+maluku,Di,Diorite,Diorit,Paleogen,4
+maluku,Gb,Gabbro,Gabro,Kapur,1
+maluku,Gr4,Palu Granite,Batuan Terobosan,Jura,74
+maluku,JKd,Diabas,Diabas,Jura,1
+maluku,JKf,Facet Limestone,Batugamping Facet,Jura,81
+maluku,JKg,Mafic Rock,Batuan Mafik,Jura,1
+maluku,JKk,Kembelangan Group,Grup Kembelangan,Kapur,33
+maluku,JKo,Kopai Formation,Formasi Kopai,Jura,14
+maluku,JKt,Tanjung Bomas Formation,Formasi Tanjung Bomas,Jura,1
+maluku,JKt1,Tamrau Formation,Formasi Tamrau,Jura,11
+maluku,JKu,Basic-Ultramafic Rock,Komplek Batuan Beku Basa Ultramafik,Jura,12
+maluku,JKu1,Ultramafic Rock,Batuan Ultramafik,Jura,56
+maluku,JKw,Woniwogi Formation,Formasi Woniwogi,Jura,13
+maluku,JKwa,Waiyaar Formation,Formasi Waiyaar,Jura,1
+maluku,Jb,Buya Formation,Formasi Buya,Jura,11
+maluku,Jbs,Bobong Formation,Formasi Bobong,Jura,9
+maluku,Jf,Fageo Group,Grup Fageo,Jura,1
+maluku,Jlmy,Yefbi Shale,Batulanau Yefbi,Jura,1
+maluku,Jm,Mefa Formation,Formasi Mefa,Jura,4
+maluku,Js,Shale,Serpih,Jura,2
+maluku,Js1,Loleobasso Formation,Formasi Loleobasso,Jura,9
+maluku,Jud,Demu Formation,Formasi Demu,Jura,9
+maluku,Jul,Leimea Shale,Batulanau Leimea,Jura,12
+maluku,Jum,Ultramafic Rock,Batuan Ultramafik,Jura,117
+maluku,Jw,Waululi Formation,Formasi Waululi,Jura,6
+maluku,KTew,Waripi Limestone,Batugamping Waripi,Kapur,5
+maluku,KTi,Imskin Limestone,Batugamping Imskin,Kapur,199
+maluku,KTmp,Paniai Group,Grup Paniai,Kapur,8
+maluku,KTn,Nif Complex,Komplek Nif,Kapur,3
+maluku,Kd,Dodaga Formation,Formasi Dodaga,Kapur,4
+maluku,Kdb,Basalt - Diabast,Basalt - Diabas,Kapur,2
+maluku,Kj,Jass Formation,Formasi Jass,Kapur,5
+maluku,Kp,Piniya Mudstone,Batulumpur Piniya,Kapur,39
+maluku,Ks,Sawai Formation,Formasi Sawai,Kapur,14
+maluku,Ks1,Sibela Metamorphic Complex,Komplek Metamorf Sibela,Kapur,15
+maluku,Kt,Tanamu Formation,Formasi Tanamu,Kapur,7
+maluku,Kua,Amiri Sandstone,Batupasir Amiri,Kapur,9
+maluku,Kue,Ekmai Sandstone,Batupasir Ekmai,Kapur,67
+maluku,Kuf,Fafanlap Formation,Formasi Fafanlap,Kapur,74
+maluku,M,Molu Complex,Komplek Molu,Neogen,113
+maluku,MTk,Kuma Formation,Formasi Kuma,Jura,7
+maluku,MTs,Saranami Formation,Formasi Saranami,Jura,1
+maluku,Mg,Gag Ophiolite,Ofiolit Gag,Jura,9
+maluku,Of,Ophiolite,Opiolit,Jura,1
+maluku,PKm,Mawi Complex,Komplek Mawi,Permian,4
+maluku,PTRbg,Banggai Granite,Granit Banggai,Permian,16
+maluku,PTRg,Crinoid Limestone,Crinoid Limestone,Permian,8
+maluku,PTRgp,Reddish Limestone,Batugamping Kemerahan,Permian,1
+maluku,PTRk,Kwatisore Granite,Granit Kwatisore,Trias,4
+maluku,PTRl,Ligu Metamorphic,Batuan Metamorf Ligu,Permian,2
+maluku,PTRmv,Mangole Volcanic Rock,Batuan Gunungapi Mangole,Permian,10
+maluku,PTRt,Tehuru Complex,Komplek Tehuru,Permian,10
+maluku,PTRv,Volcanic Rock,Batuan Gunungapi,Paleozoikum,1
+maluku,PTg,Metamorphic Rock Complex,Komplek Batuan Metamorf,Prakambrium,1
+maluku,Pb,Bisane Formation,Formasi Bisane,Permian,7
+maluku,Pla,Aifat Mudstone,Batulumpur Aifat,Permian,4
+maluku,Pm,Maransabadi Granite,Granit Maransabadi,Permian,11
+maluku,Pua,Ainim Formation,Formasi Ainim,Permian,3
+maluku,PzMu,Undivided Paleozoic,Bat.Paleozoic And Mesozoic Tidak Terbagi,Paleo - Meso,1
+maluku,Pzm,Metamorphic Rock,Batuan Metamorf,Carbonifer,10
+maluku,Pzmg,Mangguar Formation,Formasi Mangguar,Permian,7
+maluku,Pzmm,Menanga Formation,Formasi Menanga,Carbonifer,5
+maluku,Pzr,Rana Complex,Komplek Rana,Paleogen,3
+maluku,Pzta,Taunusa Complex,Komplek Taunusa,Paleogen,18
+maluku,Pzu,Undivided Paleozoic,Batuan Paleozoikum,Silurian,35
+maluku,Pzw,Wahlua Complex,Komplek Wahlua,Permian,3
+maluku,QTb,Batilemburi Formation,Formasi Bati Lemburi,Neogen,30
+maluku,QTb,Bobonaro Formation,Formasi Bobonaro,Kuarter,3
+maluku,QTb,Bobonaro Formation,Formasi Bobonaro,Neogen,105
+maluku,QTkv,Kalama Volcanic,Batuan Gunungapi Kalama,Kuarter,26
+maluku,QTn,Noele Formation,Formasi Noele,Kuarter,6
+maluku,QTv,Viquegue Formation,Formasi Viquegue,Kuarter,8
+maluku,QTv,Volcanic Rock,Tufa Tondano,Kuarter,7
+maluku,QTv,Volcanic Rock,Tufa Tondano,Neogen,137
+maluku,QTv3,Old Volcanic Rock,Batuan Gunungapi Tua,Kuarter,2
+maluku,Qa,Alluvium,Aluvium,Kuarter,2093
+maluku,Qab,"Alluvium, Raised Beach","Aluvium, Endapan Pantai",Kuarter,3
+maluku,Qac,Alluvium And Coastal,Alluvium Dan Endapan Koastal,Kuarter,3
+maluku,Qae,"Alluvium, Estuarine","Aluvium, Endapan Estuarin",Kuarter,2
+maluku,Qaf,Alluvial Fan Deposit,Endapan Kipas Aluvium,Kuarter,68
+maluku,Qal,Alluvium,Alluvium Dan Endapan Pantai,Kuarter,18
+maluku,Qal,Alluvium And Coastal,Alluvium Dan Endapan Koastal,Kuarter,1
+maluku,Qal,"Alluvium, Lagoonal Deposit","Aluvium, Endapan Lagun",Kuarter,6
+maluku,Qalk,Lake Deposit,Endapan Danau,Kuarter,2
+maluku,Qc,Coastal Deposit,Endapan Pantai,Kuarter,9
+maluku,Qc,Raised Coral Reef,Terumbu Koral Terangkat,Kuarter,115
+maluku,Qc4,Beach Deposit,Endapan Pantai,Kuarter,1
+maluku,Qd,Lake Deposit,Endapan Danau,Kuarter,1
+maluku,Qgp,Coralline Limestone,Batugamping Koral,Kuarter,20
+maluku,Qht,Tuff,Tufa,Kuarter,13
+maluku,Qhv,Holocene Volcanic Rock,Batuan Gunungapi Holosen,Kuarter,77
+maluku,Qhv,Youngers Volcanic,Batuan Gunungapi Muda,Kuarter,3
+maluku,Qhva,Holocene Volcanic Rock,Batuan Gunungapi Holosen,Kuarter,9
+maluku,Qhvb,Holocene Volcanic,Batuan Gunungapi Holosen,Kuarter,22
+maluku,Qk,Kai Kecil Formation,Formasi Kai Kecil,Kuarter,118
+maluku,Qk1,Conglomerate,Konglomerat,Kuarter,2
+maluku,Ql,Corraline Limestone,Batugamping Koral,Kuarter,38
+maluku,Ql,Lake Deposit,Batugamping Terumbu Terangkat,Kuarter,42
+maluku,Ql,Lake Deposit,Endapan Danau,Kuarter,28
+maluku,Ql,Limestones,Batugamping,Kuarter,9
+maluku,Ql,Peleng Formation,Formasi Peleng,Kuarter,69
+maluku,Ql,Unnamed Limestone,Terumbu Koral Kuarter,Kuarter,10
+maluku,Ql1,Raised Coral Reef,Terumbu Koral Terangkat,Holosen,521
+maluku,Qpf,Fufa Formation,Formasi Fufa,Kuarter,19
+maluku,Qpfl,Fufa Formation,Anggota Batugamping Formasi Fufa,Kuarter,34
+maluku,Qpg,Coralline Limestone,Batugamping Koral,Kuarter,32
+maluku,Qpj1,Jamur Volcanic,Batuan Vulkanik Jamur,Kuarter,1
+maluku,Qpk,Kayasa Formation,Formasi Kayasa,Kuarter,24
+maluku,Qpl,Limestone,Batugamping,Kuarter,8
+maluku,Qpl,Limestone,Endapan Danau,Kuarter,3
+maluku,Qpm,Manokrawi Formation,Formasi Manokrawi,Kuarter,56
+maluku,Qpme,Menyambo Formation,Formasi Menyambo,Kuarter,3
+maluku,Qpo,Ohoinol Formation,Formasi Ohoinol,Kuarter,3
+maluku,Qps,Sele Conglomerate,Conglomerate Sele,Kuarter,179
+maluku,Qpt,Togawa Formation,Formasi Togawa,Kuarter,30
+maluku,Qpt,Tusuawai Limestone,Batugamping Tusuawai,Kuarter,5
+maluku,Qpu,Upa Conglomerate,Konglomerat Upa,Kuarter,11
+maluku,Qs,Colluvium And Landslide Debris,Kolovium Dan Hancuran Tanah Longsor,Kuarter,10
+maluku,Qs,Lacustrine And Fluvial,Endapan Danau Dan Sungai,Kuarter,17
+maluku,Qs,Saumlaki Formation,Formasi Saumlaki,Kuarter,365
+maluku,Qt,Terrace Deposit,Endapan Teras,Kuarter,20
+maluku,Qt1,Tanah Merah Formatio,Formasi Tanah Merah,Kuarter,29
+maluku,Qt1,Terrace Conglomerate,Konglomerat Teras,Kuarter,11
+maluku,Qt2,Conglomerate,Konglomerat,Kuarter,1
+maluku,Qv,Volcanic Breccia,Breksi Vulkanik,Kuarter,40
+maluku,Qv,Volcanic Of Lesong-Pohen-Sengayang,Batuan Gunungapi Kelompok Lesong-Pohen-Sengayang,Kuarter,1
+maluku,Qv,Young Volcanic Rock,Batuan Gunungapi Muda,Kuarter,11
+maluku,RFx,Undivided Melange,Melange Ramsiki,Neogen,4
+maluku,SDk,Kemum Formation,Formasi Kemum,Silurian,14
+maluku,SFl,Unnamed Limestone,Batugamping Tdk Dikenal/Tdk Bernama,Neogen,11
+maluku,SFs,Unnamed Sandstone,Batupasir Tidak Dikenal/Tdk Bernama,Neogen,6
+maluku,SFso,Sorong Granite,Granit Sorong,Miosen,1
+maluku,SFso,Sorong Granite,Granit Sorong,Neogen,2
+maluku,SFv,Unnamed Volcanic,Batuan Vulkanik Tidak Bernama,Neogen,3
+maluku,SFx,Undivided Melange,Bancuh Tidak Terkonsolidasi,Neogen,22
+maluku,Sfc,Sorong Calcilutite,Kalsilutit Sorong,Neogen,17
+maluku,Sfu,Ultramafic Rock In Sorong Fault,Batuan Ultramafik Pada Sesar Sorong,Neogen,16
+maluku,Sfy,Yefman Breccia,Breksi Yefman,Neogen,9
+maluku,TQas,Asbakin Conglomerate,Konglomerat Asbakin,Neogen,1
+maluku,TQat,Atkari Limestone,Batugamping Atkari,Neogen,1
+maluku,TQb,Befoor Formation,Formasi Befoor,Neogen,1
+maluku,TQbe,Berangan Andesite,Andesite Berangan,Neogen,1
+maluku,TQbu,Buru Formation,Formasi Buru,Neogen,1
+maluku,TQf,Fufa Formation,Formasi Fufa,Neogen,1
+maluku,TQk,Klasaman Formation,Formasi Klasaman,Neogen,1
+maluku,TQl,Lake Deposit,Endapan Danau,Kuarter,1
+maluku,TQm,Marchesa Formation,Formasi Marchesa,Neogen,1
+maluku,TQo,Opmorai Conglomerate,Konglomerat Opmorai,Neogen,1
+maluku,TQp,Quartz Sandstone,Batupasir Kuarsa,Neogen,1
+maluku,TQpv,Pinogu Volcanic,Batuan Gunungapi Pinogu,Neogen,1
+maluku,TQs,Steenkool Formation,Formasi Steenkool,Tersier,1
+maluku,TQs1,Steenkool Formation,Formasi Steenkool,Tersier,1
+maluku,TQs2,Steenkool Formation,Formasi Steenkool,Tersier,1
+maluku,TQsm,Steenkool Formation,Formasi Steenkool,Tersier,1
+maluku,TQss,Steenkool Formation,Formasi Steenkool,Tersier,2
+maluku,TQw,Wai Formation,Formasi Wai,Neogen,1
+maluku,TQw,Wasir Formation,Formasi Wasir,Neogen,1
+maluku,TRJk,Kanikeh Formation,Formasi Kanikeh,Triassic,1
+maluku,TRJm,Manusela Formation,Formasi Manusela,Triassic,1
+maluku,TRJt,Tipuma Formation,Formasi Tipuma,Trias,1
+maluku,TRPml,Limestone,Formasi Maubise,Triassic,1
+maluku,TRPmv,Maubisse Formation,Formasi Maubisse,Triassic,1
+maluku,TRa,Aitutu Formation,Formasi Aitutu,Triassic,1
+maluku,TRa,Anggi Granite,Granit Anggi,Permian,1
+maluku,TRd,Dalan Formation,Formasi Dalan,Triassic,1
+maluku,TRg,Ghegan Formation,Formasi Ghegan,Triassic,1
+maluku,TRgp,Beddded Limestone,Batugamping Berlapis,Triassic,1
+maluku,TRn,Netoni Intrusive Complex,Komplek Batuan Intrusif Netoni,Trias,1
+maluku,TRn,Nofanini Formation,Formasi Nofanini,Triassic,1
+maluku,TRs,Saku Complex,Komplek Saku,Triassic,1
+maluku,TRub,Bogal Limestone,Batugamping Bogal,Trias,1
+maluku,TRuk,Keiskaim Formation,Formasi Keiskaim,Trias,1
+maluku,TRw,Wariki Granodiorite,Granodiorit Wariki,Trias,1
+maluku,Tee,Elat Formation,Formasi Elat,Paleogen,9
+maluku,Tef,Faumai Limestone,Batugamping Faumai,Paleogen,7
+maluku,Teh,Hatuolo Formation,Formasi Hatuolo,Paleogen,11
+maluku,Tema2,Arfak Volcanic,Batuan Vulkanik Arfak,Paleogen,3
+maluku,Temb,Batanta Volcanic,Vulkanik Batanta,Neogen,8
+maluku,Temkb,Kumawa Limestone/Bed,Batugamping Kumawa,Paleogen,51
+maluku,Temkc,Kumawa Limestone,Batugamping Kumawa,Paleogen,35
+maluku,Temm,Mandi Volcanic,Batuan Vulkanik Mandi,Paleogen,5
+maluku,Temo,Onin Limestone,Batugamping Onin,Paleogen,96
+maluku,Temog,Ogar Limestone,Batugamping Ogar,Paleogen,277
+maluku,Temr,Rumai Formation,Formasi Rumai,Paleogen,39
+maluku,Tems,Salodik Formation,Formasi Salodik,Paleogen,9
+maluku,Temv,Volcanic Rock Member,Batuan Beku,Paleogen,30
+maluku,Temy,Yawee Limestone,Batugamping Yawee,Paleogen,1
+maluku,Teoz,Zaag Limestone,Batugamping Zaag,Paleogen,1012
+maluku,Tet,Toraja Formation,Formasi Tinombo Fasies Sedimen,Neogen,2
+maluku,Tetv,Volcanic Facies Of T,Formasi Tinombo Fasies Gunungapi,Neogen,1
+maluku,Tey,Yantimur Formation,Formasi Yantimur,Paleogen,1
+maluku,Ti,Ambon Granite,Granit Ambon,Neogen,15
+maluku,Tma,Amasing Formation,Formasi Amasing,Neogen,1
+maluku,Tmb,Batimafudi Formation,Formasi Batimafudi,Neogen,20
+maluku,Tmb,Bone Suite,Diorit Bone,Neogen,2
+maluku,Tmbm,Batimafudi Formation,Marl Member,Neogen,12
+maluku,Tmbv,Bilungala Volcanic,Batuan Gunungapi Bilungala,Neogen,2
+maluku,Tmd,Intrusive Rock,Batuan Terobosan,Neogen,1
+maluku,Tmdo,Dore Volcanic,Batuan Vulkanik Dore,Neogen,10
+maluku,Tmfv,Ftau Formation,Formasi Ftau,Neogen,1
+maluku,Tmg,Granodiorite,Granodiorit,Neogen,7
+maluku,Tmg,Intrusive Rock,Batuan Terobosan,Neogen,1
+maluku,Tmgd,Granodiorite,Granodiorit,Neogen,1
+maluku,Tmh,Hotong Formation,Formasi Hotong,Neogen,4
+maluku,Tmk,Kiro Formation,Formasi Kiro,Neogen,2
+maluku,Tmk,Klasafet Formation,Formasi Klasafet,Neogen,94
+maluku,Tmk,Koba Formation,Formasi Koba,Neogen,598
+maluku,Tmka,Kais Limestone,Batugamping Kais,Neogen,64
+maluku,Tmko,Koor Formation,Formasi Koor,Neogen,15
+maluku,Tmks,Kasim Marlstone,Batunapal Kasim,Neogen,1
+maluku,Tmkv,Kelang Volcanic Rock,Batuan Gunungapi Kelang,Neogen,2
+maluku,Tml,Lampeapi Formation,Batugamping Ratatotok,Neogen,4
+maluku,Tmle,Lembai Diorite,Diorit Lembai,Neogen,3
+maluku,Tmm,Manamas Formation,Formasi Manamas,Neogen,5
+maluku,Tmm1,Moon Volcanic,Batuan Vulkanik Moon,Neogen,21
+maluku,Tmma,Maruni Limestone,Batugamping Maruni,Neogen,8
+maluku,Tmn,Noil Toko Formation,Formasi Noil Toko,Neogen,1
+maluku,Tmn1,Naumatang Formation,Formasi Naumatang,Neogen,1
+maluku,Tmop,Openta Limestone,Batugamping Openta,Neogen,13
+maluku,Tmpa,Alor Formation,Formasi Alor,Neogen,11
+maluku,Tmpa,Ambeua Formation,Formasi Ambeua,Neogen,2
+maluku,Tmpa,Anggai Formation,Formasi Anggai,Neogen,2
+maluku,Tmpb,Melange,Satuan Bancuh,Neogen,2
+maluku,Tmpc,Conglomerate,Konglomerat,Neogen,3
+maluku,Tmpo,Obit Formation,Formasi Obit,Neogen,51
+maluku,Tmpp,Pariri Diorite,Diorit Pariri,Neogen,4
+maluku,Tmpp1,Puri Formation,Formasi Puri,Neogen,11
+maluku,Tmps,Salas Complex,Komplek Salas,Neogen,6
+maluku,Tmpt,Tingteng Formation,Formasi Tingteng,Neogen,20
+maluku,Tmpu,Uli Tectonic Unit,Unit Tektonit Uli,Neogen,3
+maluku,Tmpw,Weda Formation,Formasi Weda,Neogen,104
+maluku,Tmpw1,Wandamen Gneiss,Gneis Wandamen,Neogen,22
+maluku,Tmpw1,Woi Formation,Formasi Woi,Neogen,5
+maluku,Tmpwa,Waigeo Limestone,Batugamping Waigeo,Neogen,72
+maluku,Tmr,Rumbari Limestone Member,Anggota Batugamping Rumbari,Neogen,59
+maluku,Tmr,Ruta Formation,Formasi Ruta,Neogen,77
+maluku,Tms,Salodik Formation,Formasi Salodik,Neogen,13
+maluku,Tms,Sekau Formation,Formasi Sekau,Neogen,31
+maluku,Tmsa,Sagewin Limestone,Batugamping Sagewin,Neogen,11
+maluku,Tmt,Tanahau,Tanahau,Neogen,1
+maluku,Tmt1,Tanahau,Formasi Tihu,Neogen,1
+maluku,Tmtl,Tapadaka Formation,Anggota Batugamping Formasi Tapadaka,Neogen,1
+maluku,Tmts,Sedimentary Rock,Formasi Tapadaka,Neogen,3
+maluku,Tmv,Volcanic Rock,Batuan Gunungapi,Neogen,21
+maluku,Tmvs,Sakir Rhyolitic Volcanic Rock,Batuan Gunungapi Riolit Sakir,Neogen,1
+maluku,Tmw,Waigeo Formation,Formasi Waigeo,Miocene,1
+maluku,Tmw,Wakatin Formation,Formasi Wakatin,Neogen,1
+maluku,Tmx,Tectonic Melange,Bancuh Tektonik,Neogen,1
+maluku,Tmy,Yeben Formation,Formasi Yeben,Neogen,1
+maluku,Tns.5,Sandstone,Batupasir,Neogen,1
+maluku,Tomb,Bacan Formation,Formasi Bacan,Paleogen,1
+maluku,Tomd1,Dayang Limestone,Batugamping Dayang,Neogen,1
+maluku,Tomf,Fluk Formation,Formasi Fluk,Paleogen,1
+maluku,Toml,Lisa Bata Formation,Formasi Lisa Bata,Paleogen,1
+maluku,Toml.,Limestones,Batugamping,Neogen,1
+maluku,Toms,Selagor Formation,Formasi Selagor,Paleogen,1
+maluku,Toms,Sirga Formation,Formasi Sirga,Neogen,1
+maluku,Tomt,Tutuli Formation,Formasi Tutuli,Paleogen,1
+maluku,Tomv.,Volcanism: Submarine,Extrusive: Intermediate: Lava,Neogen,1
+maluku,Tomw,Weduar Formation,Formasi Weduar,Paleogen,1
+maluku,Tomw1,Waeken Formation,Formasi Waeken,Neogen,1
+maluku,Tomy,Yarifi Formation,Formasi Yarifi,Neogen,1
+maluku,Tot,Tamangil Formation,Formasi Tamangil,Paleogen,1
+maluku,Tpa,Andesite,Andesit,Neogen,1
+maluku,Tpav,Ambon Volcanic Rock,Batuan Gunungapi Ambon,Neogen,1
+maluku,Tpav1,Ambon Volcanic Rock,Batuan Gunungapi Ambon,Neogen,1
+maluku,Tpb,Baham Formation,Formasi Baham,Paleogen,1
+maluku,Tpdi,Diorite,Diorit,Neogen,1
+maluku,Tpec,Conglomerate,Konglomerat,Paleogen,1
+maluku,Tped,Deram Sandstone,Batupasir Deram,Paleogen,1
+maluku,Tped,Dorosagu Formation,Formasi Dorosagu,Paleogen,1
+maluku,Tpeh,Hatuolo Formation,Formasi Hatuolo,Paleogen,1
+maluku,Tpl,Lamlam Formation,Formasi Lamlam,Paleogen,1
+maluku,Tpl,Leko Formation,Leko Formation,Neogen,1
+maluku,Tpm,Tanjung Matot Comple,Komplek Tanjung Matot,Neogen,1
+maluku,Tpmj,Manumbai Formation,"Anggota Jambulenga, Formasi Manumbai",Neogen,1
+maluku,Tpml,Lengguru Limestone,Batugamping Lengguru,Paleogen,2
+maluku,Tpml,Manumbai Formation,Formasi Manumbai,Neogen,1
+maluku,Tps,Unnamed Breccia,Breksi Dan Batupasir,Neogen,1
+maluku,Tpt,Tangustabun Formation,Formasi Tangustabun,Paleogen,1
+maluku,Tpw,Weryahan Formation,Formasi Weryahan,Neogen,1
+maluku,Tpw1,Wahai Formation,Formasi Wahai,Neogen,1
+maluku,Tv,Lava,Lava,Neogen,1
+maluku,Ub,Ultrabasic Complex,Komplek Ultrabasa,Kapur,1
+maluku,Ub,Ultrabasic Rock,Batuan Ultrabasa,Pra Tersier,1
+maluku,a,Andesite,Andesit,Neogen,1
+maluku,gd,Granodiorite,Granodiorit,Paleogen,5
+maluku,gr,Granite,Granit,Paleogen,1
+maluku,pCua,Aisasjur Formation,Formasi Aisasjur,Karbon,1
+maluku,pPm,Metamorphic Rock,Batuan Metamorf,Paleogen,3
+maluku,pPm,Mutis Complex,Komplek Mutis,Permo Karbon,1
+maluku,pPs,Metamorphic Rock,Batuan Metamorf,Pre-Permia,1
+maluku,pTof,Ultrabasic Rock,Batuan Ultra Basa,Kapur,8
+maluku,pTs,Metamorphic Rock,Batuan Metamorf,Triassic,1
+maluku,pTum,Ultramaphic Rock,Batuan Beku Ultramafik,Jura,13
+papua,CPa,Aimau Formation,Formasi Aimau,Karbon,3
+papua,CPz,Aifam Formation,Formasi Aifan,Perm,2
+papua,Cm,Melaiurna Granite,Granit Melaiurna,Karbon,3
+papua,Cw,Warjori Granite,Granit Warjori,Karbon,2
+papua,Dm,Modio Formation,Formasi Modio,Devonian,7
+papua,Dm1,Modio Dolomite,Dolomit Modio,Devonian,3
+papua,JKf,Facet Limestone,Batugamping Facet,Jura,81
+papua,JKk,Kembelangan Group,Grup Kembelangan,Kapur,49
+papua,JKo,Kopai Formation,Formasi Kopai,Jura,23
+papua,JKt,Tanjung Bomas Formation,Formasi Tanjung Bomas,Jura,1
+papua,JKt1,Tamrau Formation,Formasi Tamrau,Jura,11
+papua,JKu1,Ultramafic Rock,Batuan Ultramafik,Jura,9
+papua,JKw,Woniwogi Formation,Formasi Woniwogi,Jura,20
+papua,JKwa,Waiyaar Formation,Formasi Waiyaar,Jura,1
+papua,Jf,Fageo Group,Grup Fageo,Jura,1
+papua,Jlmy,Yefbi Shale,Batulanau Yefbi,Jura,1
+papua,Js,Shale,Serpih,Jura,2
+papua,Jud,Demu Formation,Formasi Demu,Jura,9
+papua,Jul,Leimea Shale,Batulanau Leimea,Jura,12
+papua,Jum,Ultramafic Rock,Batuan Ultramafik,Jura,117
+papua,KTew,Waripi Limestone,Batugamping Waripi,Kapur,36
+papua,KTi,Imskin Limestone,Batugamping Imskin,Kapur,199
+papua,KTmn,New Guinea Limestone Group,Grup Batugamping New Guinea,Kapur,15
+papua,KTmp,Paniai Group,Grup Paniai,Kapur,14
+papua,KTn,Nif Complex,Komplek Nif,Kapur,3
+papua,KTpa,Amphibolite,Ampibolit,Kapur,7
+papua,Kj,Jass Formation,Formasi Jass,Kapur,5
+papua,Kp,Piniya Mudstone,Batulumpur Piniya,Kapur,53
+papua,Ks,Sawai Formation,Formasi Sawai,Kapur,10
+papua,Kua,Amiri Sandstone,Batupasir Amiri,Kapur,9
+papua,Kue,Ekmai Sandstone,Batupasir Ekmai,Kapur,105
+papua,Kuf,Fafanlap Formation,Formasi Fafanlap,Kapur,74
+papua,M,Molu Complex,Komplek Molu,Neogen,113
+papua,MTr,Rosburi Metavolcanic,Batuan Metavolkanik Rosburi,Kapur,1
+papua,MTs,Saranami Formation,Formasi Saranami,Jura,1
+papua,Mg,Gag Ophiolite,Ofiolit Gag,Jura,9
+papua,Mu,Ultramafic,Ultramafik,Kapur,18
+papua,Of,Ophiolite,Opiolit,Jura,1
+papua,Ot,Tuaba Formation,Formasi Tuaba,Silurian,2
+papua,PKm,Mawi Complex,Komplek Mawi,Permian,4
+papua,PTRk,Kwatisore Granite,Granit Kwatisore,Trias,7
+papua,PTRl,Ligu Metamorphic,Batuan Metamorf Ligu,Permian,2
+papua,PTRt,Tehuru Complex,Komplek Tehuru,Permian,1
+papua,PTg,Metamorphic Rock Complex,Komplek Batuan Metamorf,Prakambrium,1
+papua,Pa,Aiduna Formation,Formasi Aiduna,Karbon,13
+papua,Pla,Aifat Mudstone,Batulumpur Aifat,Permian,4
+papua,Pm,Maransabadi Granite,Granit Maransabadi,Permian,11
+papua,Pua,Ainim Formation,Formasi Ainim,Permian,3
+papua,PzMu,Undivided Paleozoic,Bat.Paleozoic And Mesozoic Tidak Terbagi,Paleo - Meso,1
+papua,Pzm,Modio Dolomite,Dolomit Modio,Paleozoikum,1
+papua,Pzmg,Mangguar Formation,Formasi Mangguar,Permian,7
+papua,Pzo,Otomona Formation,Formasi Otomona,Ordovician,1
+papua,Pzta,Taunusa Complex,Komplek Taunusa,Paleogen,9
+papua,Pzu,Undivided Paleozoic,Batuan Paleozoikum,Silurian,39
+papua,QTb,Batilemburi Formation,Formasi Bati Lemburi,Neogen,30
+papua,QTb,Bumi Mudstone,Batulumpur Bumi,Neogen,2
+papua,QTu,Unk Formation,Formasi Unk,Neogen,19
+papua,QTw,Wapoga Claystone,Batulempung Wapoga,Neogen,23
+papua,Qa,Alluvium,Aluvium,Kuarter,1909
+papua,Qab,"Alluvium, Raised Beach","Aluvium, Endapan Pantai",Kuarter,3
+papua,Qae,"Alluvium, Estuarine","Aluvium, Endapan Estuarin",Kuarter,2
+papua,Qaf,Alluvial Fan Deposit,Endapan Kipas Aluvium,Kuarter,100
+papua,Qal,"Alluvium, Lagoonal Deposit","Aluvium, Endapan Lagun",Kuarter,6
+papua,Qc,Coastal Deposit,Endapan Pantai,Kuarter,9
+papua,Qc,Raised Coral Reef,Terumbu Koral Terangkat,Kuarter,140
+papua,Qc1,Young Coastal Deposit,Endapan Pantai Muda,Kuarter,4
+papua,Qc2,Older Coastal Deposit,Endapan Pantai Tua,Kuarter,7
+papua,Qc3,Chaotic Rock,Batuan Campur Aduk,Kuarter,8
+papua,Qc4,Beach Deposit,Endapan Pantai,Kuarter,15
+papua,Qcl,Coralline Limestone,Batugamping Koral,Kuarter,3
+papua,Qd,Debris-Flow Deposits,Endapan Aliran Rombakan,Kuarter,5
+papua,Qd1,Talus,Endapan Lereng,Kuarter,1
+papua,Qg,Glacial Deposit,Endapan Glasial,Kuarter,22
+papua,Qgp,Coralline Limestone,Batugamping Koral,Kuarter,6
+papua,Qk,Kai Kecil Formation,Formasi Kai Kecil,Kuarter,118
+papua,Qk1,Conglomerate,Konglomerat,Kuarter,2
+papua,Ql,Lake Deposit,Batugamping Terumbu Terangkat,Kuarter,46
+papua,Ql,Lake Deposit,Endapan Danau,Kuarter,72
+papua,Ql1,Raised Coral Reef,Terumbu Koral Terangkat,Holosen,111
+papua,Ql1,Uplifted Reefal Limestone,Batugamping Terumbu Terangkat,Kuarter,15
+papua,Ql2,Quarternary Limestone,Batugamping Kuarter,Kuarter,11
+papua,Qlac,Lake Deposit,Endapan Danau,Kuarter,1
+papua,Qm,Mokmer Formation,Formasi Mokmer,Kuarter,157
+papua,Qmd,Mud Deposit,Endapan Lumpur,Kuarter,15
+papua,Qpa,Awin Formation,Formasi Awin,Kuarter,4
+papua,Qpd,Dakebo Formation,Formasi Dakebo,Kuarter,1
+papua,Qpf,Fufa Formation,Formasi Fufa,Kuarter,19
+papua,Qpf,Old Alluvium Fan,Kipas Aluvial Tua,Kuarter,1
+papua,Qpfl,Fufa Formation,Anggota Batugamping Formasi Fufa,Kuarter,34
+papua,Qpg,Coralline Limestone,Batugamping Koral,Kuarter,17
+papua,Qpj,Jayapura Formation,Formasi Jayapura,Kuarter,30
+papua,Qpj1,Jamur Volcanic,Batuan Vulkanik Jamur,Kuarter,1
+papua,Qpk,Kukunduri Formation,Formasi Kukunduri,Kuarter,10
+papua,Qpm,Manokrawi Formation,Formasi Manokrawi,Kuarter,56
+papua,Qpme,Menyambo Formation,Formasi Menyambo,Kuarter,3
+papua,Qpo,Ohoinol Formation,Formasi Ohoinol,Kuarter,3
+papua,Qps,Sele Conglomerate,Conglomerate Sele,Kuarter,179
+papua,Qpt,Tusuawai Limestone,Batugamping Tusuawai,Kuarter,5
+papua,Qpu,Upa Conglomerate,Konglomerat Upa,Kuarter,11
+papua,Qpw,Wanggar Volcanic,Batuan Vulkanik Wanggar,Kuarter,9
+papua,Qr,River Deposit,Endapan Sungai,Kuarter,19
+papua,Qr2,Older River Deposit,Endapan Sungai Tua,Kuarter,17
+papua,Qs,Colluvium And Landslide Debris,Kolovium Dan Hancuran Tanah Longsor,Kuarter,34
+papua,Qs,Saumlaki Formation,Formasi Saumlaki,Kuarter,365
+papua,Qs1,Young Swampy Deposit,Endapan Rawa Muda,Kuarter,14
+papua,Qs2,Older Swamp Deposit,Endapan Rawa Tua,Kuarter,31
+papua,Qs3,Colluvium,Kolovium,Kuarter,2
+papua,Qt1,Tanah Merah Formatio,Formasi Tanah Merah,Kuarter,29
+papua,Qt1,Terrace Conglomerate,Konglomerat Teras,Kuarter,42
+papua,Qv,Volcanic Breccia,Breksi Vulkanik,Kuarter,17
+papua,RFx,Undivided Melange,Melange Ramsiki,Neogen,4
+papua,SDk,Kemum Formation,Formasi Kemum,Silurian,14
+papua,SFl,Unnamed Limestone,Batugamping Tdk Dikenal/Tdk Bernama,Neogen,11
+papua,SFs,Unnamed Sandstone,Batupasir Tidak Dikenal/Tdk Bernama,Neogen,6
+papua,SFso,Sorong Granite,Granit Sorong,Miosen,1
+papua,SFso,Sorong Granite,Granit Sorong,Neogen,2
+papua,SFv,Unnamed Volcanic,Batuan Vulkanik Tidak Bernama,Neogen,3
+papua,SFx,Undivided Melange,Bancuh Tidak Terkonsolidasi,Neogen,22
+papua,Sfc,Sorong Calcilutite,Kalsilutit Sorong,Neogen,17
+papua,Sfu,Ultramafic Rock In Sorong Fault,Batuan Ultramafik Pada Sesar Sorong,Neogen,16
+papua,Sfy,Yefman Breccia,Breksi Yefman,Neogen,9
+papua,TQa,Ansus Conglomerate,Konglomerat Ansus,Neogen,1
+papua,TQas,Asbakin Conglomerate,Konglomerat Asbakin,Neogen,1
+papua,TQat,Atkari Limestone,Batugamping Atkari,Neogen,1
+papua,TQb,Befoor Formation,Formasi Befoor,Neogen,1
+papua,TQbe,Berangan Andesite,Andesite Berangan,Neogen,1
+papua,TQbm,Bumi Mudstone,Batulumpur Bumi,Kuarter,1
+papua,TQbu,Buru Formation,Formasi Buru,Neogen,1
+papua,TQf,Fufa Formation,Formasi Fufa,Neogen,1
+papua,TQk,Klasaman Formation,Formasi Klasaman,Neogen,1
+papua,TQl,Lake Deposit,Endapan Danau,Kuarter,1
+papua,TQle,Legare Limestone Member,Anggota Batugamping Legare,Neogen,1
+papua,TQm,Marchesa Formation,Formasi Marchesa,Neogen,1
+papua,TQo,Opmorai Conglomerate,Konglomerat Opmorai,Neogen,1
+papua,TQp,Quartz Sandstone,Batupasir Kuarsa,Neogen,1
+papua,TQs,Steenkool Formation,Formasi Steenkool,Tersier,1
+papua,TQs1,Steenkool Formation,Formasi Steenkool,Tersier,1
+papua,TQs2,Steenkool Formation,Formasi Steenkool,Tersier,1
+papua,TQsm,Steenkool Formation,Formasi Steenkool,Tersier,1
+papua,TQss,Steenkool Formation,Formasi Steenkool,Tersier,2
+papua,TQw,Wai Formation,Formasi Wai,Neogen,1
+papua,TQw,Wasir Formation,Formasi Wasir,Neogen,1
+papua,TRJk,Kanikeh Formation,Formasi Kanikeh,Triassic,1
+papua,TRJm,Manusela Formation,Formasi Manusela,Triassic,1
+papua,TRJt,Tipuma Formation,Formasi Tipuma,Trias,1
+papua,TRa,Anggi Granite,Granit Anggi,Permian,1
+papua,TRn,Netoni Intrusive Complex,Komplek Batuan Intrusif Netoni,Trias,1
+papua,TRs,Saku Complex,Komplek Saku,Triassic,1
+papua,TRub,Bogal Limestone,Batugamping Bogal,Trias,1
+papua,TRuk,Keiskaim Formation,Formasi Keiskaim,Trias,1
+papua,TRw,Wariki Granodiorite,Granodiorit Wariki,Trias,1
+papua,Td,Derewo Metamorphic Rock,Batuan Metamorf Derewo,Paleogen,10
+papua,Tee,Elat Formation,Formasi Elat,Paleogen,9
+papua,Tef,Faumai Limestone,Batugamping Faumai,Paleogen,7
+papua,Teh,Hatuolo Formation,Formasi Hatuolo,Paleogen,11
+papua,Tem,Moor Limestone,Batugamping Moor,Paleogen,1
+papua,Tema,Auwewa Formation,Formasi Auwewa,Paleogen,18
+papua,Tema1,Auwewa Volcanic Rock,Batuan Gunungapi Auwewa,Paleogen,1
+papua,Tema2,Arfak Volcanic,Batuan Vulkanik Arfak,Paleogen,3
+papua,Temb,Batanta Volcanic,Vulkanik Batanta,Neogen,8
+papua,Temkb,Kumawa Limestone/Bed,Batugamping Kumawa,Paleogen,51
+papua,Temkc,Kumawa Limestone,Batugamping Kumawa,Paleogen,35
+papua,Temm,Mandi Volcanic,Batuan Vulkanik Mandi,Paleogen,9
+papua,Temo,Onin Limestone,Batugamping Onin,Paleogen,96
+papua,Temog,Ogar Limestone,Batugamping Ogar,Paleogen,277
+papua,Temr,Rumai Formation,Formasi Rumai,Paleogen,39
+papua,Temv,Volcanic Rock Member,Batuan Beku,Paleogen,30
+papua,Temy,Yawee Limestone,Batugamping Yawee,Paleogen,15
+papua,Temya,Yapen Volcanic,Batuan Vulkanik Yapen,Paleogen,113
+papua,Teoa,Auwewa Formation,Formasi Auwewa,Paleogen,3
+papua,Teob,Biri Formation,Formasi Biri,Paleogen,1
+papua,Teol,Ubrug Formation,Formasi Ubrug,Paleogen,1
+papua,Teoz,Zaag Limestone,Batugamping Zaag,Paleogen,1012
+papua,Tey,Yantimur Formation,Formasi Yantimur,Paleogen,1
+papua,Tlt,Tobo Volcanic,Batuan Vulkanik Tobo,Paleogen,4
+papua,Tmb,Batimafudi Formation,Formasi Batimafudi,Neogen,20
+papua,Tmbm,Batimafudi Formation,Marl Member,Neogen,12
+papua,Tmdo,Dore Volcanic,Batuan Vulkanik Dore,Neogen,10
+papua,Tmk,Klasafet Formation,Formasi Klasafet,Neogen,94
+papua,Tmk,Koba Formation,Formasi Koba,Neogen,598
+papua,Tmk1,Korem Formation,Formasi Korem,Neogen,4
+papua,Tmka,Kais Limestone,Batugamping Kais,Neogen,64
+papua,Tmko,Koor Formation,Formasi Koor,Neogen,15
+papua,Tmks,Kasim Marlstone,Batunapal Kasim,Neogen,1
+papua,Tmle,Lembai Diorite,Diorit Lembai,Neogen,3
+papua,Tmm,Makats Formation,Formasi Makats,Neogen,40
+papua,Tmm1,Moon Volcanic,Batuan Vulkanik Moon,Neogen,21
+papua,Tmma,Maruni Limestone,Batugamping Maruni,Neogen,8
+papua,Tmn,Napisendi Formation,Formasi Napisendi,Neogen,20
+papua,Tmol,Oksibil Limestone,Batugamping Oksibil,Neogen,2
+papua,Tmop,Openta Limestone,Batugamping Openta,Neogen,13
+papua,Tmpa,Aurimi Formation,Formasi Aurimi,Neogen,20
+papua,Tmpb,Buru Formation,Formasi Buru,Neogen,11
+papua,Tmpb,Melange,Satuan Bancuh,Neogen,2
+papua,Tmpb1,Benai Formation,Formasi Benai,Neogen,5
+papua,Tmpj,Jobi Ophiolite Breccia,Breksi Opiolit Jobi,Neogen,3
+papua,Tmpn,Nabire Volanic,Batuan Vulkanik Nabire,Kuarter,2
+papua,Tmpp,Pariri Diorite,Diorit Pariri,Neogen,4
+papua,Tmpp1,Puri Formation,Formasi Puri,Neogen,11
+papua,Tmps,Salas Complex,Komplek Salas,Neogen,6
+papua,Tmps,Sumboi Limestone,Batugamping Sumboi,Neogen,4
+papua,Tmpt,Timepa Monzonite,Monzonit Timepa,Neogen,16
+papua,Tmpt1,Timepa Intrusive Rock,Batuan Terobosan Timepa,Neogen,2
+papua,Tmptd,Timepa Intrusive Rock,Batuan Terobosan Timepa,Neogen,9
+papua,Tmpw,Wardo Formation,Formasi Wardo,Neogen,43
+papua,Tmpw1,Wandamen Gneiss,Gneis Wandamen,Neogen,22
+papua,Tmpwa,Waigeo Limestone,Batugamping Waigeo,Neogen,72
+papua,Tmr,Rumbari Limestone Member,Anggota Batugamping Rumbari,Neogen,59
+papua,Tms,Sekau Formation,Formasi Sekau,Neogen,31
+papua,Tmsa,Sagewin Limestone,Batugamping Sagewin,Neogen,11
+papua,Tmu,Utawa Diorite,Diorit Utawa,Neogen,6
+papua,Tmw,Waigeo Formation,Formasi Waigeo,Miocene,1
+papua,Tmw,Wurui Formation,Formasi Wurui,Neogen,1
+papua,Tmw2,Wafordori Formation,Formasi Wafordori,Neogen,1
+papua,Tmwu,Wurui Limestone,Batugamping Wurui,Neogen,1
+papua,Tmx,Tectonic Melange,Bancuh Tektonik,Neogen,1
+papua,Tmy,Yeben Formation,Formasi Yeben,Neogen,1
+papua,Toma,Auwewa Formation,Formasi Auwewa,Paleogen,1
+papua,Toman,Ambai,Batupasir Gunungapi,Oligocene,1
+papua,Tomd,Darante Formation,Formasi Darante,Paleogen,1
+papua,Tomd1,Dayang Limestone,Batugamping Dayang,Neogen,1
+papua,Tomn,Nubai Formation,Formasi Nubai,Paleogen,1
+papua,Toms,Selagor Formation,Formasi Selagor,Paleogen,1
+papua,Toms,Sirga Formation,Formasi Sirga,Neogen,1
+papua,Tomw,Wainu Kendi Formatio,Formasi Wainu Kendi,Paleogen,1
+papua,Tomw,Weduar Formation,Formasi Weduar,Paleogen,1
+papua,Tomy,Yarifi Formation,Formasi Yarifi,Neogen,1
+papua,Ton,Nana Majiro Limeston,Batugamping Nana Majiro,Paleogen,1
+papua,Tos,Sanoringga Sandstone,Batupasir Sanoringga,Paleogen,1
+papua,Tot,Tamangil Formation,Formasi Tamangil,Paleogen,1
+papua,Tpan,Andesite,Andesit,Neogen,1
+papua,Tpb,Baham Formation,Formasi Baham,Paleogen,1
+papua,Tpb1,Basalt,Basalt,Neogen,1
+papua,Tpd,Diewewa Conglomerate,Konglomerat Diewewa,Neogen,1
+papua,Tpd1,Diewewa Formation,Formasi Diewewa,Neogen,1
+papua,Tpdi,Diorite,Diorit,Neogen,1
+papua,Tped,Deram Sandstone,Batupasir Deram,Paleogen,1
+papua,Tpeh,Hatuolo Formation,Formasi Hatuolo,Paleogen,1
+papua,Tpgb,Gabbro,Gabbro,Neogen,1
+papua,Tpi,Ilaga Intrusive Rock,Batuan Terobosan Ilaga,Neogen,1
+papua,Tpk,Kurudu Formation,Formasi Kurudu,Neogen,1
+papua,Tpka,Karado Conglomerate,Konglomerat Karado,Neogen,1
+papua,Tpku,Kurudu Formation,Formasi Kurudu,Neogen,1
+papua,Tpl,Lamlam Formation,Formasi Lamlam,Paleogen,1
+papua,Tpm,Tanjung Matot Comple,Komplek Tanjung Matot,Neogen,1
+papua,Tpmj,Manumbai Formation,"Anggota Jambulenga, Formasi Manumbai",Neogen,1
+papua,Tpml,Lengguru Limestone,Batugamping Lengguru,Paleogen,2
+papua,Tpml,Manumbai Formation,Formasi Manumbai,Neogen,1
+papua,Tpt,Tangustabun Formation,Formasi Tangustabun,Paleogen,1
+papua,Tpt,Timepa Monzonite,Monzonit Timepa,Neogen,1
+papua,Tpt1,Intrusive Rock,Batuan Terobosan,Neogen,1
+papua,Tpv,Volcanic,Batuan Vulkanik,Neogen,1
+papua,Tpvi,Ilaga Volcanic,Batuan Vulkanik Ilaga,Neogen,1
+papua,Tpw,Weryahan Formation,Formasi Weryahan,Neogen,1
+papua,Tpw1,Wahai Formation,Formasi Wahai,Neogen,1
+papua,Tv,Lava,Lava,Neogen,1
+papua,Um,Ultramafic Rock,Batuan Ultramafik,Jura,1
+papua,m,Mafic Rock,Batuan Mafik,Jura,2
+papua,pCua,Aisasjur Formation,Formasi Aisasjur,Karbon,1
+papua,pEn,Nerewip Formation,Formasi Nerewip,Proteroz,1
+papua,pTmc,Cycloops Metamorphic,Grup Batuan Metamorf Cycloops,Pra Tersier,14
+papua,s,Korido Metamorphic,Batuan Metamorf Korido,Pra Tersier,1
+sulawesi,Da,Unnamed Diabase,Diabas,Jura,4
+sulawesi,Gr4,Palu Granite,Batuan Terobosan,Jura,915
+sulawesi,Jb,Buya Formation,Formasi Buya,Jura,13
+sulawesi,Jbs,Bobong Formation,Formasi Bobong,Jura,12
+sulawesi,Jkm,Masiku Formation,Formasi Masiku,Jura,1
+sulawesi,Jo,Ogena Formation,Formasi Ogena,Jura,16
+sulawesi,Jr,Rumu Formation,Formasi Rumu,Jura,1
+sulawesi,Jtl,Tetambahu Formation,Formasi Tetambahu,Jura,1
+sulawesi,KTt,Tobelo Formation,Formasi Tobelo,Kapur,7
+sulawesi,Kb,Balangbaru Formation,Formasi Marada,Kapur,7
+sulawesi,Kls,Latimojong Formation,Formasi Latimojong,Kapur,14
+sulawesi,Kmg,Unnamed Metamorphic Rock,Komplek Batuan Metamorfis,Kapur,14
+sulawesi,Kml,Matano Formation,Formasi Matano,Kapur,7
+sulawesi,Kt,Tanamu Formation,Formasi Tanamu,Kapur,7
+sulawesi,Ku,Ultramafic Complex,Komplek Ultramafik,Kapur,89
+sulawesi,MTmm,Unnamed Marble,Batugamping Malih,Pra Tersier,7
+sulawesi,MTmp,Pompangeo Schist Complex,Komplek Pompangeo,Pra Tersier,5
+sulawesi,MTosu,Ultramafic Complex,Komplek Ultramafik,Pra Tersier,26
+sulawesi,MTpm,Pompangeo Complex,Komplek Pompangeo,Pra Tersier,3
+sulawesi,Ms,Pra Tertiary Sediment,Sedimen Pra-Tersier,Kapur,1
+sulawesi,PTRbg,Banggai Granite,Granit Banggai,Permian,13
+sulawesi,PTRbg,Banggai Granite,Granit Banggai,Trias,15
+sulawesi,PTRg,Permo-Triassic Schis,Granit Permo-Trias,Trias,3
+sulawesi,PTRm,Mukito Formation,Formasi Mukito,Trias,8
+sulawesi,PTRmv,Mangole Volcanic Rock,Batuan Gunungapi Mangole,Permian,4
+sulawesi,PTRmv,Mangole Volcanic Rock,Batuan Gunungapi Mangole,Trias,2
+sulawesi,PTRv,Volcanic Rock,Batuan Gunungapi,Paleozoikum,1
+sulawesi,Pzm,Mekongga Complex,Komplek Batuan Metamorf,Trias,25
+sulawesi,Pzm,Metamorphic Rock,Batuan Metamorf,Carbonifer,3
+sulawesi,Pzmm,Menanga Formation,Formasi Menanga,Carbonifer,5
+sulawesi,Pzmm,Unnamed Marble,Pualam Paleozoikum,Paleozoikum,13
+sulawesi,QTi(a,Intrusive Rock,Batuan Terobosan,Kuarter,4
+sulawesi,QTi(d,Intrusive Rock,Batuan Terobosan,Kuarter,3
+sulawesi,QTkv,Kalama Volcanic,Batuan Gunungapi Kalama,Kuarter,41
+sulawesi,QTkv,Kalama Volcanic,Batuan Gunungapi Kalama,Neogen,1
+sulawesi,QTs,Celebes Molasse,Molasa Celebes Sarasin Dan Sarasin,Kuarter,18
+sulawesi,QTs,Celebes Molasse,Molasa Celebes Sarasin Dan Sarasin,Neogen,29
+sulawesi,QTsv,Sahendaruman Volcanic,Batuan Gunungapi Sahendaruman,Kuarter,20
+sulawesi,QTv,Volcanic Rock,Batuan Gunungapi,Kuarter,1
+sulawesi,QTv,Volcanic Rock,Tufa Tondano,Kuarter,7
+sulawesi,QTv,Volcanic Rock,Tufa Tondano,Neogen,137
+sulawesi,Qa,Alluvium,Aluvium,Kuarter,499
+sulawesi,Qa,Alluvium Deposit,Endapan Aluvial,Kuarter,20
+sulawesi,Qac,Alluvium,Endapan Alluvium,Kuarter,4
+sulawesi,Qac,Alluvium,"Endapan Alluvium, Danau Dan Pantai",Kuarter,14
+sulawesi,Qal,Alluvium,Alluvium Dan Endapan Pantai,Kuarter,207
+sulawesi,Qap,Alluvium,Alluvium Dan Endapan Pantai,Kuarter,20
+sulawesi,Qb,Beo Limestone,Batugamping Beo,Kuarter,13
+sulawesi,Qb,Budong-Budong Format,Formasi Budong-Budong,Kuarter,3
+sulawesi,Qbt,Barupu Tuffs,Tuff Barupu,Kuarter,2
+sulawesi,Qhav,Awu Volcanic,Batuan Gunungapi Awu,Kuarter,1
+sulawesi,Qhv,Una-Una Volcanic,Batuan Gunungapi Holosen,Kuarter,1
+sulawesi,Ql,Peleng Formation,Formasi Peleng,Kuarter,68
+sulawesi,Ql,Unnamed Limestone,Batugamping Tak Bernama,Kuarter,23
+sulawesi,Ql,Unnamed Limestone,Terumbu Koral Kuarter,Kuarter,3362
+sulawesi,Qlv,Lompobatang Volcanic,Batuan Gunungapi Lompobatang,Kuarter,4
+sulawesi,Qlvb,Lompobatang Volcanic,Batuan Gunungapi Lompobatang Anggota Breksi,Kuarter,5
+sulawesi,Qlvc,Lompobatang Volcanic,Batuan Gunungapi Lompobatang Endapan Celah,Kuarter,4
+sulawesi,Qlvp,Lompobatang Volcanic,Batuan Gunungapi Lompobatang Endapan Produk Erupsi Parasit,Kuarter,12
+sulawesi,Qp,Pakuli Formation,Formasi Pakuli,Kuarter,2
+sulawesi,Qpa,Alangga Formation,Formasi Alangga,Kuarter,34
+sulawesi,Qpl,Limestone,Batugamping,Kuarter,61
+sulawesi,Qpl,Limestone,Endapan Danau,Kuarter,6
+sulawesi,Qpp,Formasi Pintareng,Formasi Pintareng,Kuarter,1
+sulawesi,Qpps,Pambauang Napal,Napal Pambauang,Kuarter,1
+sulawesi,Qpr,Konglomerat,Endapan Sungai Tua,Kuarter,3
+sulawesi,Qpw,Wapulaka Formation,Formasi Wapulaka,Kuarter,90
+sulawesi,Qs,Lacustrine And Fluvial,Endapan Danau Dan Sungai,Kuarter,17
+sulawesi,Qv,Young Volcanic Rock,Batuan Gunungapi Muda,Kuarter,11
+sulawesi,S,Bantimala Meulange Contact,Batuan Metamorf Kontak,Pra Tersier,4
+sulawesi,TQl,Unnamed Limestone,Batugamping Klastika,Neogen,1
+sulawesi,TQls,Lokodidi Formation,Formasi Lokodidi,Kuarter,1
+sulawesi,TQls,Lokodidi Formation,Formasi Lokodidi,Neogen,1
+sulawesi,TQp,Pasangkayu Formation,Formasi Pasangkayu,Neogen,1
+sulawesi,TQpv,Pinogu Volcanic,Batuan Gunungapi Pinogu,Neogen,1
+sulawesi,TRJm,Meluhu Formation,Formasi Meluhu,Triassic,1
+sulawesi,TRJt,Laonti Formation,Formasi Laonti,Triassic,1
+sulawesi,TRd,Doole Formation,Formasi Doole,Triassic,1
+sulawesi,TRjgg,Gumbasa Complex,Komplek Gumbasa,Triassic,1
+sulawesi,TRn,Nofanini Formation,Formasi Nofanini,Triassic,1
+sulawesi,TRtl,Tolaka Formation,Formasi Tokala,Triassic,1
+sulawesi,TRw,Wana Complex,Batuan Metamorf,Triassic,1
+sulawesi,TRw,Wana Complex,Formasi Winto,Triassic,1
+sulawesi,Tek,Kayan Niut Sandstone,Batupasir Kayanniut,Paleogen,8
+sulawesi,Tem,Malawa Formation,Formasi Malawa,Paleogen,6
+sulawesi,Tems,Salodik Formation,Formasi Salodik,Neogen,291
+sulawesi,Tems,Salodik Formation,Formasi Salodik,Paleogen,9
+sulawesi,Temt,Tonasa Formation,Formasi Tonasa,Neogen,19
+sulawesi,Teos,Salo Kalupang Format,Formasi Salo Kalupang,Neogen,4
+sulawesi,Teot,Papayato Volcanic,Formasi Tinombo,Neogen,2
+sulawesi,Tet,Tanjung Formation,Formasi Tanjung,Paleogen,1
+sulawesi,Tet,Toraja Formation,Formasi Tinombo Fasies Sedimen,Neogen,5
+sulawesi,Tet,Toraja Formation,Formasi Tinombo Fasies Sedimen,Paleogen,187
+sulawesi,Tet,Toraja Formation,Formasi Toraja,Neogen,4
+sulawesi,Tetr,Toraja Formation,"Anggota Rantepao, Formasi Toraja",Neogen,6
+sulawesi,Tetv,Volcanic Facies Of T,Formasi Tinombo Fasies Gunungapi,Neogen,2
+sulawesi,Tma,Adang Volcanic,Batuan Gunungapi Adang,Neogen,1
+sulawesi,Tmb,Bone Suite,Diorit Bone,Neogen,21
+sulawesi,Tmb,Bone Suite,Tuff Beropa,Neogen,2
+sulawesi,Tmbo,Bone Suite,Diorit Boliohuto,Neogen,14
+sulawesi,Tmbv,Bilungala Volcanic,Batuan Gunungapi Bilungala,Neogen,6
+sulawesi,Tmc,Camba Formation,Formasi Camba,Neogen,27
+sulawesi,Tmca,Camba Formation,Formasi Camba Terutama Tefrit Leusit,Neogen,1
+sulawesi,Tmcl,Camba Formation,Batugamping Formasi Camba,Neogen,3
+sulawesi,Tmcv,Camba Formation,Batuan Gunungapi Formasi Camba,Neogen,22
+sulawesi,Tmcv,Camba Volcanic Member,Anggota Batuan Gunungapi Camba,Neogen,2
+sulawesi,Tmd,Dolokapa Formation,Formasi Dolokapa,Neogen,1
+sulawesi,Tmk,Kalao Formation,Formasi Kalao,Neogen,1
+sulawesi,Tmkv,Kalamiseng Volcanic,Batuan Gunungapi Kalamiseng,Neogen,7
+sulawesi,Tml,Lampeapi Formation,Batugamping Ratatotok,Neogen,4
+sulawesi,Tml,Lampeapi Formation,Formasi Langkowala,Neogen,10
+sulawesi,Tml,Lampeapi Formation,Formasi Loka,Neogen,4
+sulawesi,Tmm,Mamuju Formation,Formasi Mandar,Neogen,2
+sulawesi,Tmpa,Ambeua Formation,Formasi Ambeua,Neogen,6
+sulawesi,Tmpb,Bongka Formation,Formasi Boepinang,Neogen,11
+sulawesi,Tmpb,Bongka Formation,Formasi Bonebone,Neogen,4
+sulawesi,Tmpb,Bongka Formation,Formasi Bongka,Neogen,14
+sulawesi,Tmpe,Eemoiko Formation,Formaasi Eemoiko,Neogen,9
+sulawesi,Tmpg,Golok Formation,Formasi Golok,Neogen,1
+sulawesi,Tmpi,Intrusive Rock,Batuan Terobosan,Neogen,17
+sulawesi,Tmpk,Kintom Formation,Formasi Kintom,Neogen,6
+sulawesi,Tmpl,Lariang Formation,Formasi Lariang,Neogen,5
+sulawesi,Tmpm,Mapi Formation,Formasi Mapi,Neogen,3
+sulawesi,Tmpn,Lonsio Formation,Formasi Lonsio,Neogen,10
+sulawesi,Tmpp,Pandua Formation,Formasi Pandua,Neogen,23
+sulawesi,Tmps,Sekala Formation,Anggota Salayar Formasi Walanae,Neogen,1
+sulawesi,Tmps,Sekala Formation,Formasi Sampolakosa,Neogen,43
+sulawesi,Tmps,Sekala Formation,Formasi Sekala,Neogen,2
+sulawesi,Tmps,Selayar Member,Anggota Selayar,Neogen,19
+sulawesi,Tmpt,Walanae Formation,Anggota Tacipi Formasi Walanae,Neogen,17
+sulawesi,Tmpv,Lava Flows,Batuan Gunungapi Walimbong,Neogen,5
+sulawesi,Tmpw,Walanae Formation,Formasi Walanae,Neogen,7
+sulawesi,Tmpw1,Walanau Formation,Formasi Walanau,Neogen,2
+sulawesi,Tmr,Randangan Formation,Formasi Randangan,Neogen,5
+sulawesi,Tmrt,Rampi Tuffs,Tufa Rampi,Neogen,3
+sulawesi,Tms,Limestone Member,Anggota Batugamoping,Neogen,4
+sulawesi,Tms,Salodik Formation,Formasi Salodik,Neogen,1
+sulawesi,Tms1,Unnamed Sediments,Formasi Salowajo,Neogen,2
+sulawesi,Tms2,Unnamed Sediments,Batuan Sedimen Laut,Neogen,1
+sulawesi,Tmsv,Soppeng Volcanic,Batuan Gunungapi Soppeng,Neogen,1
+sulawesi,Tmt,Tabul Formation,Formasi Tabul,Neogen,1
+sulawesi,Tmtc,Tondo Formation,Formasi Tondo,Neogen,27
+sulawesi,Tmtl,Tapadaka Formation,Anggota Batugamping Formasi Tapadaka,Neogen,2
+sulawesi,Tmtl,Tapadaka Formation,Anggota Batugamping Formasi Tondo,Neogen,14
+sulawesi,Tmts,Sedimentary Rock,Formasi Sampolaka,Neogen,1
+sulawesi,Tmts,Sedimentary Rock,Formasi Tapadaka,Neogen,3
+sulawesi,Tmtt,Tomata Formation,Formasi Tomata,Neogen,10
+sulawesi,Tmtv,Talaya Volcanic,Batuan Gunungapi Talaya,Neogen,13
+sulawesi,Tmtv,Talaya Volcanic,Batuan Gunungapi Tineba,Neogen,2
+sulawesi,Tmv,Volcanic Rock,Batuan Gunungapi,Neogen,21
+sulawesi,Tnbv,Biaro Volcanic,Batuan Gunungapi Biaro,Neogen,1
+sulawesi,Tnbv,Biaro Volcanic Rock,Batuan Gunungapi Biaro,Neogen,1
+sulawesi,Tomd,Date Formation,Formasi Date,Neogen,1
+sulawesi,Tomk,Kayuadi Formation,Formasi Kayuadi,Neogen,1
+sulawesi,Toml,Lamasi Volcanic,Batuan Gunungapi Lamasi,Neogen,1
+sulawesi,Toml,Lebak Formation,Formasi Lebak,Paleogen,1
+sulawesi,Tomm,Makale Formation,Formasi Makale,Neogen,1
+sulawesi,Tomp,Poh Formation,Formasi Poh,Neogen,1
+sulawesi,Tpb,Bumbulan Granodiorit,Granodiorit Bumbulan,Neogen,1
+sulawesi,Tpbl,Baturape-Cindako Vol,Batuan Gunungapi Baturape-Cindako (Lava),Neogen,1
+sulawesi,Tpbv,Baturape Volcanic,Batuan Gunungapi Baturape-Cindako,Neogen,1
+sulawesi,Tpbv,Bukide Volcanic Rock,Batuan Gunungapi Bukide,Neogen,1
+sulawesi,Tpkb,Kampungbaru Formation,Formasi Kampungbaru,Neogen,1
+sulawesi,Tpkg,Dondo Suite,Granit Kambuno,Neogen,1
+sulawesi,Tpl,Unnamed Limestone,Anggota Batugamping Formasi Walanae,Neogen,1
+sulawesi,Tpls,Larona Formation,Formasi Larona,Neogen,1
+sulawesi,Tplv,Lamasi Volcanic Rock,Batuan Gunungapi Lamasi,Paleogen,1
+sulawesi,Tppl,Poso Formation,Batuan Gunungapi Parepare Terutama Lava,Neogen,1
+sulawesi,Tppl,Poso Formation,Formasi Poso,Neogen,1
+sulawesi,Tppv,Pani Volcanic,Batuan Gunungapi Pani,Neogen,1
+sulawesi,Tppv,Pani Volcanic,Batuan Gunungapi Parepare,Neogen,1
+sulawesi,Tps,Unnamed Breccia,Breksi Dan Batupasir,Neogen,1
+sulawesi,Tpv,Langi Volanics,Batuan Gunungapi Terpropilitkan,Neogen,1
+sulawesi,Tpw,Conglomerate,Formasi Walanae,Neogen,1
+sulawesi,Tpwv,Wobudu Breccia,Breksi Wobudu,Neogen,1
+sulawesi,Tts,Tinombo Formation,Formasi Tinombo Ahlburg,Neogen,1
+sulawesi,Ttv,Volcanic Rock,Batuan Gunungapi,Neogen,1
+sulawesi,Tukc,Kanpatoreh Ultrabasi,Komplek Ultrabasa Kanpatoreh,Neogen,1
+sulawesi,Ub,Bantimala Melange Complex,Batuan Ultrabasa,Pra Tersier,1
+sulawesi,b,Basalt,Basal Dan Retas Basal,Neogen,8
+sulawesi,d,Dondo Suite,Diorit,Neogen,18
+sulawesi,gd,Bone Suite,Granodiorit,Jura,3
+sulawesi,gr,Intrusive Rock,Granit Dan Granodiorit,Tersier,28
+sulawesi,m,Melange Complex,Komplek Melange,Pra Tersier,3
+sulawesi,t,Trachite,Trakit,Pra Tersier,2
+sumatra,Cl,Carboniferous Carbon,Batuan Karbonat Karbon,Karbon,8
+sumatra,Cs,Carboniferous Metamorphic,Batuan Metamorf Karbon,Karbon,3
+sumatra,Ct,Terantam Formation,Formasi Terantam,Karbon,1
+sumatra,Gr4,Palu Granite,Batuan Terobosan,Jura,229
+sumatra,Ja,Asai Formation,Formasi Asai,Jura,8
+sumatra,Jgr,Granite,Granit,Jura,26
+sumatra,Jgt,Granite,Granit Tanjungbuku,Jura,4
+sumatra,Jl,Jurrasic Limestone,Batugamping Jura,Jura,1
+sumatra,Js,Jurrasic Sediment,Sedimen Jura,Jura,6
+sumatra,Jt,Tabir Formation,Formasi Tabir,Jura,1
+sumatra,Jts,Tanjung Datuk Formation,Formasi Tanjung Datuk,Jura,1
+sumatra,KJg,Garba Formation,Formasi Garba,Kapur,2
+sumatra,KJgs,Garba Formation,Formasi Situlanglang,Kapur,4
+sumatra,KJgv,Garba Formation,Formasi Garba,Kapur,3
+sumatra,KJl,Lingsing Formation,Formasi Lingsing,Kapur,1
+sumatra,KJp,Penete Formation,Formasi Peneta,Kapur,7
+sumatra,KJpm,Penete Formation,Formasi Peneta,Kapur,12
+sumatra,KJr,Rawas Formation,Formasi Rawas,Kapur,5
+sumatra,KJs,Saling Formation,Formasi Saling,Kapur,2
+sumatra,KJsp,Sepingtiang Formation,Formasi Sepingtiang,Kapur,1
+sumatra,KJub,Ultrabasic Rock,Satuan Batuan Ultrabasa,Kapur,2
+sumatra,Kd,Diorite,Diorit,Kapur,1
+sumatra,Kd,Kuarsa Diorite,Diorit,Kapur,1
+sumatra,Kdi,Kuarsa Diorite,Diorite Kuarsa,Kapur,1
+sumatra,Kgd,Granodiorite,Granodiorit,Kapur,13
+sumatra,Kgr1,Cretaceous Granite,Granit Kapur,Kapur,27
+sumatra,Kgr2,Cretaceous Granite,Granit Kapur,Kapur,1
+sumatra,Km1,Menanga Formation,Formasi Menanga,Kapur,5
+sumatra,Ksp,Pancur Formation,Formasi Pancur,Kapur,553
+sumatra,Kss,Semarung Formation,Formasi Semarung,Kapur,200
+sumatra,Kts,Tengkis Formation,Formasi Tengkis,Kapur,6
+sumatra,Kub,Ultrabasic,Ultrabasa,Kapur,2
+sumatra,MPi,Minor Granite Intrus,Intrusi Granit Minor,Pra Tersier,8
+sumatra,MPibd,Biden Granite,Granit Biden,Mesozoikum,1
+sumatra,MPibg,Bergang Granite,Granit Bergang,Pra Tersier,5
+sumatra,MPibp,Batupatih Granite,Granit Batupatih,Pra Tersier,3
+sumatra,MPid,Dalam Microdiorite,Mikrodiorit Dalam,Mesozoikum,1
+sumatra,MPida,Daling Granite,Daling Granit,Mesozoikum,1
+sumatra,MPig,Gurah Complex,Komplek Gurah,Mesozoikum,1
+sumatra,MPih,Hatapang Granite,Granit Hatapang,Mesozoikum,1
+sumatra,MPii,Inong Granite,Granit Inong,Mesozoikum,1
+sumatra,MPika,Kais Complex,Komplek Kais,Pra Tersier,2
+sumatra,MPikt,Keteran Granite,Granit Keteran,Pra Tersier,2
+sumatra,MPil,Meulaboh Formation,Granit Lamacut,Mesozoikum,1
+sumatra,MPila,Lamarayeu Intrusive Rock,Intrusi Lamarayeu,Mesozoikum,1
+sumatra,MPim,Mamas Intrusive Rock,Intrusi Mamas,Mesozoikum,1
+sumatra,MPima,Meluak Granodiorit,Granodiorit Meluak,Mesozoikum,1
+sumatra,MPimk,Mengkudu Intrusive Rock,Intrusi Mengkudu,Meso - Paleo,1
+sumatra,MPimr,Merah Intrusive Rock,Intrusi Merah,Meso - Paleo,1
+sumatra,MPip,Panyambaungan Batholite,Batolit Panyambungan,Pra Tersier,2
+sumatra,MPir,Rusep Granite,Granit Rusep,Meso - Paleo,1
+sumatra,MPira,Raneueh Granite,Granit Raneueh,Meso - Paleo,1
+sumatra,MPiro,Sise Limestone Formation,Intrusi Rokan,Meso - Paleo,1
+sumatra,MPis,Sambe Merham Intrusive Rock,Intrusi Sambe Merham,Pra Tersier,3
+sumatra,MPisb,Sibubung Intrusive Rock,Intrusi Sibubung,Pra Tersier,4
+sumatra,MPisj,Serbajadi Batolith,Batolit Serbajadi,Meso - Paleo,1
+sumatra,MPisl,Sibolga Complex,Komplek Sibolga,Pra Tersier,14
+sumatra,MPit,Telege Intrusive Rock,Intrusi Telege,Meso - Paleo,1
+sumatra,MPitd,Tandungkumbang Batolite,Batolit Tandungkumbang,Pra Tersier,2
+sumatra,MPiub,Sibubung Atas Intrus,Intrusi Sibubung Atas,Pra Tersier,2
+sumatra,MPiuk,Ketambe Atas Granite,Granit Ketambe Atas,Meso - Paleo,1
+sumatra,MPiul,Ulak Granite,Granit Ulak,Pra Tersier,4
+sumatra,MPius,Sempali Atas Granite,Granit Sempali Atas,Meso - Paleo,1
+sumatra,MPkl,Kaloi Limestone Formation,Formasi Batugamping Kaloi,Pra Tersier,2
+sumatra,MPm,Malang Formation,Formasi Malang,Meso - Paleo,1
+sumatra,MPn,Uneun Formation,Satuan Uneun,Meso - Paleo,1
+sumatra,MPs,Sembuang Limestone Formation,Formasi Batugamping Sembuang,Meso - Paleo,1
+sumatra,MPsl,Sitoptop Limestone Formation,Formasi Batugamping,Pra Tersier,3
+sumatra,MPsv,Situtup Limestone Formation,Formasi Batugamping Situtup,Pra Tersier,2
+sumatra,MPt,Tawar Formation,Formasi Tawar,Pra Tersier,2
+sumatra,MPtr,Tawar Formation,Formasi Tawar,Meso - Paleo,1
+sumatra,MPu,Undifferentiated Perm,Lapisan Paleozoikum Dan/Atau Mesozoikum,Pra Tersier,4
+sumatra,MPul1,Undifferentiated Perm,Batugamping Pre Tertiary Tak Terbedakan,Pra Tersier,2
+sumatra,Miba,Babahrot Stock,Stok Babahrot,Mesozoikum,1
+sumatra,Migm,Komplek Genes Mukek,Komplek Genes Mukek,Mesozoikum,1
+sumatra,Mij,Jamur Pisang Gabro,Gabro Jamur Pisang,Mesozoikum,1
+sumatra,Mir,Reungeuet Stock,Stok Reungeuet,Pra Tersier,2
+sumatra,Mirb,Rob Microgabro,Mikrogabro Rob,Mesozoikum,1
+sumatra,Misk,Sikuleh Batholith,Batolit Sikuleh,Pra Tersier,5
+sumatra,Miskm,Sikuleh Batholith,Batolit Sikuleh (Komplek Tua),Mesozoikum,1
+sumatra,Mlt,Telukkido Formation,Formasi Telukkido,Mesozoikum,1
+sumatra,Mltl,Telukkido Formation,Formasi Telukkido,Mesozoikum,1
+sumatra,Mti,Undifferentiated Granite,Granite Tak Terpisahkan,Pra Tersier,9
+sumatra,Mtikm,Karimun Granite,Granit Karimun,Pra Tersier,4
+sumatra,Mtikm,Karimun Granite,Granit Karimun,Trias,8
+sumatra,Mtimc,Merah Complex,Komplek Merah,Pra Tersier,2
+sumatra,Mtims,Muarasipongi Intrusive Rock,Intrusi Muarasipongi,Pra Tersier,4
+sumatra,Mtk,Kualu Formation,Formasi Kualu,Pra Tersier,18
+sumatra,Mtkp,Kualu Formation,Formasi Kualu,Pra Tersier,8
+sumatra,Mtks,Kualu Formation,Formasi Kualu,Pra Tersier,2
+sumatra,Mtp,Papan Formation,Formasi Papan,Pra Tersier,36
+sumatra,Mtt,Tuhur Formation,Formasi Tuhur,Mesozoikum,1
+sumatra,Mub,Bale Formation,Formasi Bale,Pra Tersier,1
+sumatra,Muba,Babahrot Formation,Formasi Babahrot,Pra Tersier,2
+sumatra,Mubg,Belok Gadang Formati,Formasi Belok Gadang,Kapur,2
+sumatra,Mug,Geumpang Formation,Formasi Geumpang,Pra Tersier,10
+sumatra,Mugl,Geumpang Formation,Formasi Geumpang,Mesozoikum,1
+sumatra,Mugm,Gume Formation,Formasi Gume,Mesozoikum,1
+sumatra,Muj,Jaleum Formation,Formasi Jaleum,Pra Tersier,2
+sumatra,Mul,Lho'Nga Formation,Formasi Lho'Nga,Pra Tersier,2
+sumatra,Mulh,Lhoong Formation,Formasi Lhoong,Pra Tersier,5
+sumatra,Mull,Lamno Limestone Formation,Formasi Batugamping Lamno,Pra Tersier,9
+sumatra,Mullr,Lamno Limestone Formation,Formasi Batugamping Lamno,Mesozoikum,1
+sumatra,Mult,Tapaktuan Volcanic Formation,Formasi Gunungapi Tapaktuan,Pra Tersier,14
+sumatra,Mum,Lam Minet Formation,Formasi Lam Minet,Mesozoikum,1
+sumatra,Mums,Muarasoma Formation,Formasi Muarasoma,Pra Tersier,9
+sumatra,Mumsl,Muarasoma Formation,Formasi Muarasoma,Pra Tersier,1
+sumatra,Mumss,Woyla Formation,Formasi Woyla,Pra Tersier,6
+sumatra,Mup,Penarum Formation,Formasi Penarum,Pra Tersier,4
+sumatra,Mupu,Pasaman Ultramafic Complex,Komplek Ultramafik Pasaman,Mesozoikum,1
+sumatra,Murl,Raba Limestone Formation,Formasi Batugamping Raba,Pra Tersier,3
+sumatra,Murlr,Raba Limestone Formation,Formasi Batugamping Raba,Pra Tersier,4
+sumatra,Musk,Sikubu Formation,Formasi Sikubu,Mesozoikum,1
+sumatra,Musl,Sise Limestone Formation,Formasi Batugamping Sise,Pra Tersier,2
+sumatra,Mutl,Teunom Limestone Formation,Formasi Batugamping Teunom,Pra Tersier,8
+sumatra,Mutlr,Teunom Limestone Formation,Formasi Batugamping Teunom,Pra Tersier,11
+sumatra,Muvb,Bentaro Volcanic,Batuan Gunungapi Bentaro,Pra Tersier,9
+sumatra,Muvk,Kenyaran Volcanic Formation,Formasi Batuan Gunungapi Kenyaran,Mesozoikum,1
+sumatra,Muvt,Tapaktuan Volcanic Formation,Formasi Gunungapi Tapaktuan,Pra Tersier,15
+sumatra,Muw,Undifferentiated Woyla Member,Kelompok Woyla Tak Terpisahkan,Kapur,15
+sumatra,Muwl,Undifferentiated Limestone,Batugamping Tak Terpisahkan,Pra Tersier,11
+sumatra,PCg,Gangsal Formation,Formasi Gangsal,Permo Karbon,4
+sumatra,PCkl,Kuantan Formation,Formasi Kuantan,Permo Karbon,22
+sumatra,PCkq,Kuantan Formation,Formasi Kuantan,Permo Karbon,10
+sumatra,PCks1,Kuantan Formation,Formasi Kuantan,Permo Karbon,26
+sumatra,PCm,Mentulu Formation,Formasi Mentulu,Permo Karbon,4
+sumatra,PCmb,Berakit Formation,Formasi Berakit,Paleozoikum,1
+sumatra,PCmc,Mentulu Formation,Formasi Mentulu,Paleozoikum,1
+sumatra,PCmp,Duabelas Bukit Quart,Kuarsit Bukit Duabelas,Trias,291
+sumatra,PCmpk,Persing Komplek,Komplek Persing,Permo Karbon,5
+sumatra,PCp,Pengabuhan Formation,Formasi Pengabuhan,Permo Karbon,2
+sumatra,PCt,Tarap Formation,Formasi Tarap,Permo Karbon,6
+sumatra,Pb,Barisan Formation,Formasi Barisan,Permian,3
+sumatra,Pbl,Barisan Formation,Formasi Barisan,Permo Karbon,6
+sumatra,Pcn,Ngaol Formation,Formasi Ngaol,Paleozoikum,1
+sumatra,Pcnl,Ngaol Formation,Anggota Batugamping Meta Formasi Ngaol,Paleozoikum,1
+sumatra,Pl,Limestone,Batugamping,Pra Tersier,5
+sumatra,Pm,Mengkarang Formation,Formasi Mengkarang,Pra Tersier,4
+sumatra,Pp,Palepat Formation,Formasi Palepat,Pra Tersier,10
+sumatra,Ppa,Alas Formation,Formasi Alas,Pra Tersier,7
+sumatra,Ppal,Alas Formation,Formasi Alas,Pra Tersier,15
+sumatra,Ppbl,Batumilmil Limestone,Formasi Batugamping Batumilmil,Pra Tersier,4
+sumatra,Pps,Silungkang Formation,Formasi Silungkang,Permo Karbon,5
+sumatra,Ppsl,Silungkang Formation,Formasi Silungkang,Permo Karbon,3
+sumatra,Pq,Permian Rock,Anggota Kuarsit Batuan Perem,Paleozoikum,1
+sumatra,Ps,Permian Metamorphic,Batuan Metamorf Perem,Permo Karbon,8
+sumatra,Psl,Silungkang Formation,Formasi Silungkang,Permo Karbon,4
+sumatra,Pub,Bohorok Formation,Formasi Bohorok,Trias,13
+sumatra,Puk,Kluet Formation,Formasi Kluet,Trias,55
+sumatra,Pukl,Kluet Formation,Formasi Kluet,Trias,3
+sumatra,Pukt,Kuantan Formation,Anggota Tanjungpauh,Trias,1
+sumatra,Puku,Kuantan Formation,Formasi Kuantan,Trias,12
+sumatra,Pukul,Kuantan Formation,Formasi Kuantan,Trias,5
+sumatra,Pukup,Kuantan Formation,Formasi Kuantan,Trias,3
+sumatra,Put,Tapanuli Group,Kelompok Tapanuli,Trias,15
+sumatra,Pzg,Gunung Kasih Complex,Komplek Gunung Kasih,Paleozoikum,8
+sumatra,Pzgk,Sidodadi Quarzite,Kuarsit Sidodadi,Trias,1
+sumatra,QTa,Airbalam Formation,Formasi Airbalam,Kuarter,10
+sumatra,QTau,Undifferentiated Flow,Aliran Yang Tak Teruraikan,Kuarter,9
+sumatra,QTb,Bintunan Formation,Formasi Bitunan,Kuarter,24
+sumatra,QTg,Goungon Formation,Formasi Goungon,Kuarter,637
+sumatra,QTim,Menden Microdiorite,Mikrodiorit Mendem,Kuarter,3
+sumatra,QTjr,Julu Rayeu Formation,Formasi Julu Rayeu,Kuarter,18
+sumatra,QTk,Kasai Formation,Formasi Kasai,Kuarter,85
+sumatra,QTl,Lampung Formation,Formasi Lampung,Kuarter,7
+sumatra,QTm,Maur Formation,Formasi Maur,Kuarter,1
+sumatra,QTp,Andesite Or Dacite Porphyry,Porfiri Andesit Dan Dasit,Kuarter,25
+sumatra,QTpk,Kalea Formation,Formasi Kalea,Kuarter,1
+sumatra,QTps,Seulimeum Formation,Formasi Seulimeun,Kuarter,11
+sumatra,QTpsl,Seulimeum Formation,Formasi Seulimeum,Kuarter,1
+sumatra,QTpu,Palembang Formation,Formasi Palembang,Kuarter,1
+sumatra,QTr,Ranau Formation,Formasi Ranau,Kuarter,37
+sumatra,QTs,Serei Formation,Formasi Serei,Kuarter,48
+sumatra,QTse,Semung Formation,Formasi Semung,Kuarter,1
+sumatra,QTt,Tutut Formation,Formasi Tutut,Kuarter,17
+sumatra,QTta,Andesit Dan Tufa,Andesit Dan Tuff,Kuarter,3
+sumatra,QTv,Rhyoandesite Volcanic,Batuan Gunungapi Rhyo-Andesite,Kuarter,7
+sumatra,QTve,Kota Alam Volcanic Formaton,Formasi Gunungapi Kota Alam,Kuarter,6
+sumatra,QTvk,Takur-Takur Centre,Pusat Takur-Takur,Kuarter,10
+sumatra,QTvl,Peuet Sague Volcanic,Pusat Gunungapi Peuet Sague,Kuarter,1
+sumatra,QTvm,Takur-Takur Centre,Pusat Takur-Takur,Kuarter,1
+sumatra,QTvs,Simbolon Centre,Pusat Simbolon,Kuarter,3
+sumatra,QTvt,Temba Volcanic,Batuan Gunungapi Lam Teuba,Kuarter,1
+sumatra,QTvtu,Geireudong Volcanic,Batuan Pusat Gunungapi Geureudong,Kuarter,3
+sumatra,QTvw,Pulau Weh Volcanic Formation,Batuan Gunungapi Pulau Weh,Kuarter,5
+sumatra,Qa,Alluvium,Aluvium,Kuarter,473
+sumatra,Qal,Alluvium,Alluvium,Kuarter,159
+sumatra,Qama,Andesite Of Gunung Marapi,Andesit Gunung Marapi,Kuarter,1
+sumatra,Qamg,Andesite Of Gunung Malintang,Andesit Gunung Malintang,Kuarter,1
+sumatra,Qamj,Andesite Of Danau Maninjau,Andesit Dari Kaldera Danau Maninjau,Kuarter,5
+sumatra,Qar,Swamp Deposit,Endapan Rawa,Kuarter,15
+sumatra,Qas,Swamp Deposit,Endapan Rawa,Kuarter,41
+sumatra,Qast,Andesite Of Gunung Singgalang,Andesit Dari Gunungapi Singgalang And Tandikat,Kuarter,1
+sumatra,Qat1,Andesite Of Gunung Talamau,Andesit Dari Gunung Talamau,Kuarter,9
+sumatra,Qav,Swamp Deposit,Endapan Rawa,Kuarter,25
+sumatra,Qb,Basaltic Lava,Lava Basal,Kuarter,1
+sumatra,Qcl,Batumonga Formation,Formasi Batumonga,Kuarter,4
+sumatra,Qcl,Coralline Limestone,Batugamping Koral,Kuarter,100
+sumatra,Qf,Piedmont Fan,Kipas Aluvial,Kuarter,3
+sumatra,Qh,Younger Alluvium,Alluvium,Kuarter,469
+sumatra,Qhbs1,Ranau Formation,Formasi Ranau,Kuarter,1
+sumatra,Qhpl1,Quarternary Volcanic,Batuan Gunungapi Kuarter,Kuarter,1
+sumatra,Qhpl2,Quarternary Volcanic,Batuan Gunungapi Kuarter,Kuarter,1
+sumatra,Qhpt,Hornblende Hypersten,Tuff Batuapung Hornblenda Hipersten,Kuarter,2
+sumatra,Qhr2,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhrd,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhsb,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhtb,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhtj,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhts,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhtt,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhv,Masurai Volcanic,Gunungapi Masurai,Kuarter,18
+sumatra,Qhvd,Dempo Volcanic,Gunungapi Dempo,Kuarter,4
+sumatra,Qhvg,Granite,Granit,Kuarter,1
+sumatra,Qhvgr,Granite,Granit,Kuarter,1
+sumatra,Qhvh1,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvi,Dempo Volcanic,Gunungapi Dempo,Kuarter,1
+sumatra,Qhvj,Dempo Volcanic,Gunungapi Dempo,Kuarter,1
+sumatra,Qhvn,Pesawaran Volcanic,Gunungapi Pesawaran,Kuarter,1
+sumatra,Qhvp,Pesawaran Volcanic,Gunungapi Pesawaran,Kuarter,9
+sumatra,Qhvpd,Pesawaran Volcanic,Gunungapi Pesawaran,Kuarter,1
+sumatra,Qhvps,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvps1,Ranau Formation,Formasi Ranau,Kuarter,1
+sumatra,Qhvps2,Ranau Formation,Formasi Ranau,Kuarter,1
+sumatra,Qhvr,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,2
+sumatra,Qhvs,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,4
+sumatra,Qhvs1,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvs2,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvs3,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvsg,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvt,Hulusimpang Formation,Formasi Hulusimpang,Kuarter,1
+sumatra,Qhvt1,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvt2,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Qhvt4,Sekincau Volcanic,Gunungapi Sekincau,Kuarter,1
+sumatra,Ql,Reef Limestone,Formasi Solok,Kuarter,9
+sumatra,Qoa,Undifferentiated Volcanic,Breksi Gunungapi Tak Terpisahkan,Kuarter,2
+sumatra,Qol,Lava,Formasi Painan,Kuarter,2
+sumatra,Qou,Undifferentiated Acid Volcanic,Batuan Gunungapi Asam Tak Terpisahkan,Kuarter,2
+sumatra,Qp,Older Alluvium,Alluvium Tua,Kuarter,689
+sumatra,Qpb,Bukit Punjung Formation,Formasi Bukitpunjung,Kuarter,3
+sumatra,Qpbl,Blangkajeren Formati,Formasi Blangkajeren,Kuarter,2
+sumatra,Qpd,Dyke And Sill,Retas Mikrogabroid,Kuarter,1
+sumatra,Qpds,Younger Dyke And Sil,Retas Dan Retas Lempeng Muda,Kuarter,11
+sumatra,Qpi,Idi Formation,Formasi Idi,Kuarter,26
+sumatra,Qpin,Indrapuri Formation,Formasi Indrapuri,Kuarter,4
+sumatra,Qpk,Kutacane Formation,Formasi Kutacane,Kuarter,11
+sumatra,Qpka,Ketambe Formation,Formasi Ketambe,Kuarter,1
+sumatra,Qpke,Kerumutan Formation,Formasi Kerumutan,Kuarter,1
+sumatra,Qpm,Meulaboh Formation,Formasi Meulaboh,Kuarter,26
+sumatra,Qpme,Medan Formation,Formasi Medan,Kuarter,2
+sumatra,Qpmi,Minas Formation,Formasi Minas,Kuarter,42
+sumatra,Qps,Reef Limestone,Batugamping Terumbu,Kuarter,7
+sumatra,Qps,Samosir Formation,Formasi Samosir,Kuarter,9
+sumatra,Qps1,Reef Limestone,Batugamping Terumbu,Kuarter,5
+sumatra,Qpsg,Sialang Formation,Formasi Sialang,Kuarter,1
+sumatra,Qpt1,Totolan Formation,Formasi Totolan,Kuarter,17
+sumatra,Qpv,Pasumah Formation,Formasi Pasumah,Kuarter,1
+sumatra,Qpva,Andesit,Andesit,Kuarter,1
+sumatra,Qrv,Ranau Formation,Formasi Ranau,Kuarter,2
+sumatra,Qs,Swamp Deposit,Endapan Rawa,Kuarter,59
+sumatra,Qv,Quarternary Volcanic,Batuan Gunungapi Kuarter,Kuarter,25
+sumatra,Qvb,Sibualbuali Volcanic,Pusat Gunungapi Sibualbuali,Kuarter,3
+sumatra,Qvba,Subayak Centre,Pusat Sibayak,Kuarter,1
+sumatra,Qvbe,Bekulap Unit,Satuan Bekulap,Kuarter,1
+sumatra,Qvbj,Subayak Centre,Pusat Sibayak,Kuarter,1
+sumatra,Qvbr,Barus Volcanic,Batuan Gunungapi Barus,Kuarter,1
+sumatra,Qvbs,Subayak Centre,Pusat Sibayak,Kuarter,3
+sumatra,Qvbu,Pyroclastic Unit Of Bekulap,Satuan Piroklatik Bekulap,Kuarter,3
+sumatra,Qvd,Quarternary Volcanic,Batuan Gunungapi Kuarter,Kuarter,1
+sumatra,Qvee,Georeudong Volcanic,Pusat Gunungapi Grureudong,Kuarter,1
+sumatra,Qvga,Gajah Volcanic Centre,Pusat Gunungapi Gajah,Kuarter,1
+sumatra,Qvk,Kembar Centre,Pusat Kembar,Kuarter,6
+sumatra,Qvkb,Quarternary Volcanic,Batuan Gunungapi Kuarter,Kuarter,1
+sumatra,Qvl,Geureundong Volcanic,Pusat Gunungapi Geureundong,Kuarter,5
+sumatra,Qvlu,Lubukrata Volcanic Centre,Pusat Gunungapi Lubukrata,Kuarter,2
+sumatra,Qvm,Olim Volcanic,"Batuan Gunungapi Peuet Sague, Meuntoi",Kuarter,1
+sumatra,Qvm,Peuet Volcanic Centre,"Batuan Gunungapi Peuet Sague, Meuntoi",Kuarter,1
+sumatra,Qvma,Martimbang Volcanic,Pusat Gununapi Martimbang,Kuarter,1
+sumatra,Qvmb,Pepanji Unit,Satuan Pepanji,Kuarter,1
+sumatra,Qvmk,Meukeub Unit,Satuan Meukeub,Kuarter,1
+sumatra,Qvmt,Malintang Volcanic Centre,Pusat Gunungapi Malintang Centre,Kuarter,1
+sumatra,Qvns,Nama Salah Volcanic,Pusat Gunungapi Nama Salah,Kuarter,1
+sumatra,Qvo,Olim Volcanic,Batuan Gunungapi Olim,Kuarter,1
+sumatra,Qvp,Geureundeng Volcanic,Pusat Gunungapi Geureundeng,Kuarter,4
+sumatra,Qvpb,Pusuk Bukit Volcanic,Pusuk Bukit Volcanic Centre,Kuarter,1
+sumatra,Qvpd,Andesit Basal Volcanic,Satuan Batuan Gunungapi Andesit Basal,Kuarter,1
+sumatra,Qvps,Peuet Sague Unit,Satua Peuet Sague,Kuarter,1
+sumatra,Qvr,Alluvium,Aluvium,Kuarter,1
+sumatra,Qvs,Peuet Sague Volcanic,"Batuan Gunungapi Peuet Sague, Samalanga",Kuarter,2
+sumatra,Qvsb,Sembuang Volcanic,Batuan Gunungapi Sembuang,Kuarter,1
+sumatra,Qvsn,Sinabung Volcanic,Batuan Gunungapi Sinabun,Kuarter,1
+sumatra,Qvsp,Simbolon Centre,Pusat Simbolon,Kuarter,3
+sumatra,Qvt,Toba Tuff,Tufa Toba,Kuarter,40
+sumatra,Qvta,Gunung Talam Product,Hasil Gunungapi Talamau,Kuarter,2
+sumatra,Qvtd,Tudeuk Volcanic Center,Batuan Pusat Gunungapi Tudeuk,Kuarter,1
+sumatra,Qvti,Toba Tuff,Tufa Toba,Kuarter,2
+sumatra,Qvtl,Lam Teuba Volcanic,Gunungapi Lam Teuba,Kuarter,6
+sumatra,Qvtm,Teu Minas Volcanic,Batuan Pusat Gunungapi Teu Minas,Kuarter,1
+sumatra,Qvtsa,Toba Centre,Pusat Toba Unit Sibandang,Kuarter,2
+sumatra,Qvtsu,Sibutan Unit Of Toba,Pusat Toba Unit Sibutan,Kuarter,1
+sumatra,Qvtt,Telago Volcanex Centtre,Pusat Gunungapi Telago,Kuarter,4
+sumatra,Qyl,Lava,Lava,Kuarter,1
+sumatra,Qyu,Undifferentiated Volcanic,Batuan Gunungapi Tak Terpisahkan,Kuarter,1
+sumatra,Sp,Serpentinite,Serpentinit,Pra Tersier,2
+sumatra,TMi1,Miscellaneous Intrusive Rock,Aneka Terobosan,Neogen,20
+sumatra,TMiab,Air Bengis Intrusive Rock,Intrusi Air Bengis,Neogen,13
+sumatra,TMibs,Baso Intrusive Rock,Intrusi Baso,Neogen,3
+sumatra,TMign,Gani Microdiorite,Mikrodiorit Gani,Neogen,1
+sumatra,TMigs,Gle Seukeun Complex,Komplek Gle Seukeun,Neogen,1
+sumatra,TMik,Karaikan Intrusive Rock,Intrusi Karaikan,Neogen,2
+sumatra,TMikl,Kila Intrusive Rock,Intrusi Kila,Neogen,2
+sumatra,TMim,Marpunge Granite,Granit Marpunge,Neogen,1
+sumatra,TMimn,Nanunggal Batholith,Batolit Nanunggal,Neogen,1
+sumatra,TMip1,Palok Granite,Granit Palok,Neogen,2
+sumatra,TMism,Seumayam Complex,Komplek Seumayam,Neogen,1
+sumatra,TMisu,Susoh Intrusive Rock,Intrusi Susoh,Neogen,1
+sumatra,TRJgt,Tantan Granodiorite,Granodiorit Tantan,Triassic,1
+sumatra,TRg,Granite,Granit,Trias,1
+sumatra,TRg,Granite,Granit,Triassic,1
+sumatra,TRgm,Muncung Granite,Granit Muncung,Triassic,1
+sumatra,TRjg,Akar Granite,Granit Akar,Triassic,1
+sumatra,TRsd,Duriangkang Formation,Formasi Duriangkang,Trias,1
+sumatra,TRtl,Tuhur Formation,Formasi Tuhur,Triassic,1
+sumatra,TRts,Tuhur Formation,Formasi Tuhur,Triassic,1
+sumatra,Ta,Andesite To Basalt,Andesit - Basal,Neogen,11
+sumatra,Tb,Bandan Formation,Formasi Bandan,Neogen,2
+sumatra,Teob,Brani Formation,Formasi Brani,Neogen,12
+sumatra,Teok,Kelesa Formation,Formasi Kelesa,Neogen,19
+sumatra,Teol,Lahat Formation,Formasi Lahat,Neogen,11
+sumatra,Teos,Sangkarewang Formation,Formasi Sangkarewang,Neogen,13
+sumatra,Tgdr,Granodiorite,Granodiorit,Neogen,1
+sumatra,Tgr,Granite,Granit,Neogen,12
+sumatra,Tii,Inong Microdiorites,Mikrodiorit Inong,Neogen,1
+sumatra,Tir,Raya Diorite,Diorit Raya,Neogen,1
+sumatra,Tla,Agam Formation,Formasi Agam,Neogen,1
+sumatra,Tlb,Bampo Formation,Formasi Bampo,Neogen,12
+sumatra,Tlbu,Butra Formation,Formasi Butar,Neogen,6
+sumatra,Tlis,Sitaban Formation,Formasi Sitaban,Neogen,1
+sumatra,Tliu,Uluhalanggodan Granite,Granit Uluhalanggodan,Neogen,3
+sumatra,Tlk,Kieme Formation,Formasi Kieme,Neogen,1
+sumatra,Tll,Loser Formation,Formasi Loser,Neogen,19
+sumatra,Tlm,Meucampli Formation,Formasi Meucampli,Neogen,6
+sumatra,Tlpbr,Bampo Formation,Formasi Bampo,Neogen,2
+sumatra,Tlpe,Pematang Formation,Formasi Pematang,Neogen,17
+sumatra,Tlr,Rampong Formation,Formasi Rampong,Neogen,15
+sumatra,Tls,Simelit Formation,Formasi Simelit,Neogen,1
+sumatra,Tlsb,Sibolga Formation,Formasi Sibolga,Neogen,22
+sumatra,Tlsp,Sipopok Formation,Formasi Sipopok,Neogen,1
+sumatra,Tlt,Tangla Formation,Formasi Tangla,Neogen,13
+sumatra,Tltv,Formasi Tangla,Formasi Tangla,Neogen,18
+sumatra,Tltv,Tangla Formation,Formasi Tangla,Neogen,1
+sumatra,Tlva,Akul Volcanic Formation,Formasi Gunungapi Akul,Neogen,3
+sumatra,Tlvb,Breueh Volcanic Formation,Batuan Gunungapi Breueh,Neogen,21
+sumatra,Tlvb,Breueh Volcanic Formation,Batuan Gunungapi Breueh,Paleogen,83
+sumatra,Tlvbr,Breueh Volcanic Formation,Satuan Batuan Gunungapi Brawan,Neogen,2
+sumatra,Tlvk,Loser Formation,Formasi Loser,Neogen,1
+sumatra,Tlvm,Semeten Volcanic Rock,Batuan Gunungapi Semeten,Neogen,1
+sumatra,Tlvs,Sapi Volcanic Formation,Formasi Gunungapi Sapi,Neogen,3
+sumatra,Tm,Seblat Granite,Granit Sablat,Neogen,2
+sumatra,Tma,Air Benakat Formation,Formasi Air Benakat,Neogen,71
+sumatra,Tman,Intrusive Rock,Batuan Terobosan,Neogen,37
+sumatra,Tmb,Baong Formation,Formasi Baong,Neogen,65
+sumatra,Tmba,Bal Formation,Formasi Bal,Neogen,59
+sumatra,Tmba,Barus Formation,Formasi Bal,Neogen,3
+sumatra,Tmbal,Barus Formation,Formasi Barus,Neogen,4
+sumatra,Tmbar,Barus Formation,Formasi Barus,Neogen,2
+sumatra,Tmbb,Baong Formation,Formasi Buluh,Neogen,2
+sumatra,Tmbp,Baong Formation,Formasi Baong,Neogen,1
+sumatra,Tmbr,Baro Formation,Formasi Baro,Neogen,2
+sumatra,Tmbs,Baong Formation,Formasi Baong,Neogen,2
+sumatra,Tmbt,Baturaja Formation,Formasi Baturaja,Neogen,11
+sumatra,Tmda,Piabung Dacite,Dasite Piabung,Neogen,6
+sumatra,Tmdi,Diorite,Diorit,Neogen,22
+sumatra,Tmg,Gumai Formation,Formasi Gumai,Neogen,69
+sumatra,Tmgd,Granodiorite,Granodiorit,Neogen,1
+sumatra,Tmgr,Granite,Granit,Neogen,22
+sumatra,Tmh,Hiligeho Formation,Formasi Hiligeho,Neogen,3
+sumatra,Tmibi,Binai Microdiorite,Mikrodiorit Binail,Neogen,2
+sumatra,Tmig,Sigalagala Microdiorite,Mikrodiorit Sigalagala,Neogen,2
+sumatra,Tmipl,Parlampungan Intrusive Rock,Intrusi Parlampungan,Neogen,1
+sumatra,Tmis,Sague Microdiorite,Mikrodiorit Sague,Neogen,3
+sumatra,Tmisp,Sopan Diorite,Diorit Sopan,Neogen,1
+sumatra,Tmit,Trumon Diorite,Diorit Trumon,Neogen,2
+sumatra,Tmiti,Timbahan Intrusive Rock,Intrusi Timbahan,Neogen,1
+sumatra,Tmitj,Tinjauan Diorite,Diorit Tinjauan,Neogen,1
+sumatra,Tmiu1,Unga Diorite,Diorit Unga,Neogen,7
+sumatra,Tmk1,Kueh Formation,Formasi Kueh,Neogen,9
+sumatra,Tml1,Coral Reef Limestone,Batugamping Terumbu Koral,Neogen,32
+sumatra,Tml2,Layabaung Formation,Formasi Layangbaung,Neogen,1
+sumatra,Tml3,Lemau Formation,Lemau Formation,Neogen,1
+sumatra,Tmls,Sigulai Formation,Formasi Sigulai,Neogen,3
+sumatra,Tmm1,Maonai Formation,Formasi Maonai,Neogen,14
+sumatra,Tmol,Ombilin Formation,Formasi Ombilin,Neogen,2
+sumatra,Tmou,Ombilin Formation,Formasi Ombilin,Neogen,3
+sumatra,Tmp,Peutu Formation,Formasi Peutu,Neogen,12
+sumatra,Tmpa,Arun Limestone,Anggota Batugamping Arun,Neogen,1
+sumatra,Tmpb,Batumonga Formation,Formasi Batumonga,Neogen,31
+sumatra,Tmpb1,Peutu Formation,Formasi Peutue,Neogen,7
+sumatra,Tmpd,Dihit Formation,Formasi Dihit,Neogen,36
+sumatra,Tmpe,Peutu Formation,Formasi Peutu,Neogen,2
+sumatra,Tmpg1,Gomo Formation,Formasi Gomo,Neogen,8
+sumatra,Tmpi,Peuteu Formation,Formasi Peutu,Neogen,1
+sumatra,Tmpl,Lakitan Formation,Formasi Lakitan,Neogen,21
+sumatra,Tmpm1,Muara Enim Formation,Formasi Muara Enim,Neogen,89
+sumatra,Tmpm2,Peutu Formation,Formasi Peutu,Neogen,1
+sumatra,Tmpn,Peuteu Formation,Formasi Peutu,Neogen,2
+sumatra,Tmpp,Peutu Formation,Formasi Peutu,Neogen,4
+sumatra,Tmppt,Peutu Formation,Formasi Peutu,Neogen,22
+sumatra,Tmpr,Peutu Formation,Formasi Peutu,Neogen,1
+sumatra,Tmps,Saibi Formation,Formasi Saibi,Neogen,1
+sumatra,Tmps2,Saibi Formation,Formasi Saibi,Neogen,4
+sumatra,Tmps3,Simpangaur Formation,Formasi Simpangaur,Neogen,37
+sumatra,Tmpsa,Sagulubek Formation,Formasi Sagulybek,Neogen,3
+sumatra,Tmpt1,Peutu Formation,Formasi Peutu,Neogen,58
+sumatra,Tmr,Rantaukil Formation,Formasi Rantaukil,Neogen,2
+sumatra,Tms,Sigulai Formation,Formasi Sigulai,Neogen,1
+sumatra,Tms1,Sigulai Formation,Formasi Sigulai,Neogen,7
+sumatra,Tms2,Sihapas Formation,Formasi Sihapas,Neogen,48
+sumatra,Tmsb,Sibigo Formation,Formasi Sibigo,Neogen,9
+sumatra,Tmsk,Sihapas Formation,Formasi Sihapas,Neogen,14
+sumatra,Tmt,Telisa Formation,Formasi Telisa,Neogen,39
+sumatra,Tmtl,Telisa Formation,Formasi Telisa,Neogen,5
+sumatra,Tmts,Telisa Formation,Formasi Telisa,Neogen,1
+sumatra,Tmv,Maninjau Volcanic Centre,Pusat Gunungapi Maninjau,Neogen,3
+sumatra,Tmva,Auran Volcanic Formation,Formasi Gunungapi Auran,Neogen,4
+sumatra,Tmvab,Air Bengis Volcanic,Formasi Batuan Gunungapi Air Bengis,Neogen,2
+sumatra,Tmvak,Angkola Volcanic Formation,Formasi Gunungapi Angkola,Neogen,29
+sumatra,Tmvam,Amas Volcanic Formation,Formasi Batuan Gunungapi Amas,Neogen,1
+sumatra,Tmvc,Calang Volcanic Formation,Formasi Gunungapi Calang,Neogen,14
+sumatra,Tmvh,Haranggaol Volcanic,Formasi Gunungapi Haranggaol,Neogen,9
+sumatra,Tmvm,Musala Volcanic Formation,Formasi Gunungapi Musala,Neogen,1
+sumatra,Tmvna,Naribong Volcanic Formation,Formasi Gununagpi Naribong,Neogen,4
+sumatra,Tmvo,Toru Volcanic Formation,Formasi Batuan Gunungapi Toru,Neogen,11
+sumatra,Tmvp2,Dolerite Sills,Retas Dolerit,Neogen,1
+sumatra,Tmvsg,Saligaro Volcanic Formation,Formasi Batuan Gunungapi Saligoro,Neogen,1
+sumatra,Tmvsk,Sikarakara Volcanic,Formasi Gunungapi Sikarakara,Neogen,2
+sumatra,Tmvt,Trumon Volcanic Formation,Formasi Batuan Gunungapi Trumon,Neogen,3
+sumatra,Tob1,Bruksah Formation,Formasi Bruksah,Neogen,1
+sumatra,Tom,Kuala Makmur Melange,Bancuh Kuala Makmur,Neogen,1
+sumatra,Tomb,Undifferentiated Melange,Bancuh Tak Terpetakan,Neogen,1
+sumatra,Tomg,Gading Formation,Formasi Gading,Neogen,1
+sumatra,Tomh,Hulusimpang Formation,Formasi Hulusimpang,Neogen,23
+sumatra,Toml,Lakat Formation,Formasi Lakat,Neogen,1
+sumatra,Tomm,Tanah Bola Melange,Bancuh Tanah Bala,Neogen,1
+sumatra,Tomp,Papan Batupang Formation,Formasi Papan Betupang,Neogen,4
+sumatra,Toms,Seblat Formation,Formasi Seblat,Neogen,1
+sumatra,Tomt,Talangakar Formation,Formasi Talangakar,Neogen,1
+sumatra,Tomv,Oligocene-Miocene Volcanic,Batuan Gunungapi Oligo-Miosen,Neogen,1
+sumatra,Tos1,Sangkarewang Formation,Formasi Sangkarewang,Paleogen,1
+sumatra,Tos2,Sinamar Formation,Formasi Sinamar,Paleogen,1
+sumatra,Totl,Tampur Limestone Formation,Formasi Batugamping Tampur,Paleogen,1
+sumatra,Tpan,Andesite,Batuan Gunungapi Talamau,Neogen,1
+sumatra,Tpc,Miocene Polymictic,Konglomerat Polimiktik Miosen,Neogen,1
+sumatra,Tpegd,Nagan Granodiorite,Granodiorit Nagan,Paleogen,1
+sumatra,Tpgdl,Langkup Granodiorit,Granodiorit Langkup,Paleogen,1
+sumatra,Tpgr,Seblat Granite,Granit Seblat,Paleogen,1
+sumatra,Tpok,Kikim Formation,Formasi Kikim,Neogen,1
+sumatra,Tpokc,Kikim Formation,Formasi Kikim,Neogen,1
+sumatra,Tpot,Tarahan Formation,Formasi Tarahan,Neogen,1
+sumatra,Tps,Seureula Formation,Formasi Seureula,Neogen,1
+sumatra,Tpsi,Siap Formation,Formasi Siap,Neogen,1
+sumatra,Trs,Granite,Granit,Neogen,1
+sumatra,Tsc,Miocene Sandstone,Batupasir Miosen,Neogen,1
+sumatra,Tubc,Beatang Ultramafic Complex,Komplek Ultramafik Beatang,Neogen,1
+sumatra,Tuic,Indrapuri Complex,Formasi Indrapuri,Neogen,1
+sumatra,Tuim,Mangani Porphyry,Porfir Mangani,Neogen,1
+sumatra,Tuk,Keuteupang Formation,Formasi Keutapang,Neogen,1
+sumatra,Tukt,Kotabakti Formation,Formasi Kotabakti,Neogen,1
+sumatra,Tuktm,Kotabakti Formation,Formasi Kotabakti,Neogen,1
+sumatra,Tuktp,Kotabakti Formation,Formasi Kotabakti,Neogen,1
+sumatra,Tukts,Kotabakti Formation,Formasi Kotabakti,Neogen,2
+sumatra,Tuku,Keutapang Formation,Formasi Keutapang,Neogen,1
+sumatra,Tup,Petani Formation,Formasi Petani,Neogen,1
+sumatra,Tuse1,Serpentinites,Serpentinit,Triassic,1
+sumatra,Tuset,Tangse Serpentinite,Serpentin Tangse,Neogen,1
+sumatra,Tuvs,Sihabuhabu Volcanic,Formasi Gunungapi Sihabuhabu,Neogen,1
+sumatra,Tuvsu,Surungan Volcanic Formation,Formasi Batuan Gunungapi Surungan,Neogen,1
+sumatra,Tuw,Muarasipongi Intrusive Rock,Intrusi Muarasipongi,Neogen,1
+sumatra,d,"Diabas, Basalt","Diabas, Basal",Neogen,2
+sumatra,g,Granite,Granit,Trias,9
+sumatra,pTab,Andesit Dan Basalt,Andesit Dan Basal,Trias,9
+sumatra,qd,Batubesi Formation,Formasi Batubesi,Kuarter,1

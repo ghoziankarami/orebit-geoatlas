@@ -37,3 +37,15 @@ Pemeriksaan menemukan ketidaksesuaian nyata antara umur yang dipakai produk dan 
 - Hapus label kepastian “Trias” dari `Kluet Formation` (`Puk`, `Pukl`) dan tampilkan sebagai perlu tinjauan; jangan menggantinya dengan rentang baru tanpa memeriksa lembar peta/legenda sumber yang bersangkutan.
 - Tinjau kelas/litologi `PCks1` dan unit auto Sumatra lainnya terhadap deskripsi sumber, bukan hanya nama formasi atau kelas default.
 - Simpan audit crosswalk per simbol, referensi publikasi, aturan harmonisasi, dan status review agar ekspor peta dapat membawa sumber serta tingkat kepastian secara transparan.
+
+## Pembaruan pencocokan atribut ESDM & jenis garis struktur (27 Desember 2026)
+
+1. **Pencocokan atribut ESDM (`pipeline/reconcile_esdm.py` + `reference/esdm_attributes.csv`):**
+   - Nama dan umur unit `[AUTO]` dicocokkan terhadap kombinasi unik `(wilayah, simbol, nama, umur)` dari layanan Geologi Litologi ESDM (`BGS_PM/Geologi_Litologi/MapServer/0`). Unit `curated` tidak diubah isinya.
+   - Hasil tabel referensi `reference/units.csv`: **2.109 unit** (**83 curated**, **1.938 auto**, **88 flagged**) dan **2.144 entri** pada `app/public/data/indonesia-units-index.json`. Sekitar 542 umur dan 243 nama diperbarui; 15 pasangan crosswalk yang tertukar (`REMAP`) diperbaiki; 46 unit tidak memiliki nama pada sumber mana pun dan ditandai jujur.
+   - Aturan umur: bila notasi simbol dan istilah umur ESDM beririsan, diambil rentang yang lebih sempit (kecuali simbol dua umur seperti `Tom`, `TRJ`, `KT`, dan `T` yang mempertahankan rentang simbol karena ESDM hanya mencatat satu istilah); bila bertentangan, umur simbol dipertahankan dan unit ditandai `flagged`; bila keduanya kosong, umur dicatat sebagai `Tidak tercatat`.
+   - **Batas pemerian batuan:** pemerian batuan lengkap per formasi tidak tersedia dalam format terstruktur mesin di layanan ESDM. Litologi untuk unit non-curated tetap ditandai secara jujur sebagai perkiraan dari nama dan simbol satuan (`lithEstimate`). Pengecualian: overlay `geologi_ga` (Geologi Gunung Api PVMBG) memuat pemerian batuan terperinci untuk 15 gunung api.
+2. **Pemisahan jenis garis struktur (`pipeline/05_export.py` & `app/src/section_model.ts`):**
+   - Garis pada `lines.geojsonl` / `all.pmtiles` kini dipisahkan secara eksplisit menjadi `fault` (sesar/subduksi, tidak termasuk `Kontak Intrusi / Sesar`), `contact` (kontak geologi & kontak intrusi), `lineament` (kelurusan, `certainty=inferred`), `anticline` (antiklin/lipatan), dan `syncline` (sinklin). Kode numerik mentah (seperti `"5035"`, `"0"`) dinormalisasi menjadi `"Kontak Geologi"` agar tidak tampil mentah di UI.
+   - Pada penampang geologi, hanya garis `fault` terpeta (dan `fold` sebagai sumbu lipatan) yang diperlakukan sebagai struktur pemotong; kelurusan dan kontak tidak dianggap sebagai sesar.
+   - Tile produksi di VPS masih memakai nama, umur, dan jenis garis lama hingga `data/out/all/all.pmtiles` dan `app/dist/` dirilis bersama atas persetujuan pemilik.

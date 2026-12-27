@@ -96,7 +96,72 @@ export const DEFAULT_DIP: Record<ContactKind, number> = {
 
 const toRad = (d: number) => (d * Math.PI) / 180;
 const toDeg = (r: number) => (r * 180) / Math.PI;
-const isSea = (s: { label: string }) => /laut|sea|unmapped|offshore/i.test(s.label);
+/** Simbol sampel tanpa poligon geologi (laut atau tanpa data peta). Nama unit seperti "Endapan laut" bukan laut. */
+export const SEA_SYMBOL = "Sea";
+export const isSea = (s: { symbol: string }) => s.symbol === SEA_SYMBOL;
+
+/**
+ * Tutup celah sangat sempit antar poligon (sliver kuantisasi tile) di darat yang terbaca sebagai "Laut / tanpa data".
+ * Laut asli di ujung lintasan atau cekungan lebar di elevasi <= 5 m tetap dibiarkan sebagai laut.
+ */
+export function fillLandSliverGaps<T extends { symbol: string; elevM?: number | null }>(
+  samples: readonly T[],
+  maxSliverSamples = 3,
+): T[] {
+  const out = samples.slice();
+  const n = out.length;
+  let i = 0;
+  while (i < n) {
+    if (!isSea(out[i])) {
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < n && isSea(out[i])) i++;
+    const end = i - 1;
+    const len = end - start + 1;
+    // Hanya celah yang diapit darat di kedua sisi
+    if (start === 0 || end === n - 1) continue;
+    const knownElevs = out.slice(start, end + 1).map((s) => s.elevM).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+    const clearlyLand = knownElevs.length > 0 && knownElevs.every((e) => e > 5);
+    if (len <= maxSliverSamples || (clearlyLand && len <= maxSliverSamples * 2)) {
+      const left = out[start - 1];
+      const right = out[end + 1];
+      const mid = start + Math.floor(len / 2);
+      for (let k = start; k <= end; k++) {
+        const donor = k < mid ? left : right;
+        const cur = out[k];
+        // Pertahankan koordinat (point) dan elevasi asli sampel k, salin atribut unit dari tetangga terdekat.
+        out[k] = {
+          ...donor,
+          ...("point" in cur ? { point: (cur as { point?: unknown }).point } : {}),
+          elevM: cur.elevM,
+        };
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Jenis garis struktur pada tile Orebit/Macrostrat. Kelurusan dan kontak (termasuk "Kontak Intrusi / Sesar" yang
+ * sumbernya tidak membedakan) bukan sesar terpeta, jadi tidak memotong penampang.
+ */
+export type LineKind = "fault" | "fold" | "lineament" | "contact";
+export function structureKind(props: Readonly<Record<string, unknown>>): LineKind | null {
+  const text = [props.line_type, props.type, props.descrip, props.name].filter(Boolean).join(" ").toLowerCase();
+  if (/kontak|contact/.test(text)) return "contact";
+  if (/kelurusan|lineament/.test(text)) return "lineament";
+  if (/lipat|fold|anticlin|antiklin|synclin|sinklin/.test(text)) return "fold";
+  return /sesar|fault|thrust|subduk|subduct/.test(text) ? "fault" : null;
+}
+
+/** Dip asumsi sesar menurut jenisnya (naik 30°, mendatar 90°, lainnya 60°); selalu ditandai sebagai asumsi. */
+export function defaultFaultDip(type: string): number {
+  if (/naik|thrust|reverse|subduk/i.test(type)) return 30;
+  if (/mendatar|geser|strike.?slip|transcurrent/i.test(type)) return 90;
+  return DEFAULT_DIP.fault;
+}
 const isPlutonic = (lith: string) => lith.startsWith("plutonic");
 
 /** Apparent dip (deg) in a vertical section for a plane of given true dip and strike. */
@@ -105,8 +170,7 @@ export function apparentDip(trueDipDeg: number, strikeAz: number | null, section
   if (d >= 89.999) return 90;
   if (strikeAz === null || !Number.isFinite(strikeAz)) return d; // strike unknown: assume section is perpendicular to strike
   const beta = toRad(strikeAz - sectionAz);
-  const ap = toDeg(Math.atan(Math.tan(toRad(d)) * Math.abs(Math.sin(beta))));
-  return Math.max(1, ap);
+  return toDeg(Math.atan(Math.tan(toRad(d)) * Math.abs(Math.sin(beta))));
 }
 
 /** Which section end a plane dips toward, from its strike (right-hand rule: dip direction = strike + 90°). */
@@ -192,13 +256,15 @@ export function buildSectionModel(
   overrides: Readonly<Record<string, AttitudeOverride>> = {},
   measured: readonly MeasuredAttitude[] = [],
   measuredTolFrac = 0.05,
+  /** Azimuth ruas lintasan di posisi tertentu; lintasan yang berbelok memotong bidang dengan sudut berbeda. */
+  azAt: (frac: number) => number = () => sectionAz,
 ): SectionModel {
   const runs = buildRuns(samples);
   const n = Math.max(1, samples.length - 1);
-  const tol = 1.6 / n;
+  const tol = Math.max(1.6 / n, 0.0134);
   const faults = structures.filter((s) => !/lipat|fold|anti|syn/i.test(s.type));
   const used = new Set<number>();
-  const draft: Array<{ frac: number; kind: ContactKind; hiatus: number | null; mapped: boolean; strike: number | null; between: [string, string] }> = [];
+  const draft: Array<{ frac: number; kind: ContactKind; hiatus: number | null; mapped: boolean; strike: number | null; faultType: string; between: [string, string] }> = [];
 
   for (let i = 1; i < runs.length; i++) {
     const a = runs[i - 1];
@@ -213,6 +279,7 @@ export function buildSectionModel(
     draft.push({
       frac, kind: c.kind, hiatus: c.hiatusMa, mapped: fi >= 0,
       strike: fi >= 0 ? faults[fi].strikeAz ?? null : null,
+      faultType: fi >= 0 ? faults[fi].type : "",
       between: [younger.label, older.label],
     });
   }
@@ -221,7 +288,7 @@ export function buildSectionModel(
     if (used.has(idx)) return;
     const run = runs.find((r) => f.frac * n >= r.startIdx && f.frac * n <= r.endIdx);
     if (run && isSea(run)) return;
-    draft.push({ frac: f.frac, kind: "fault", hiatus: null, mapped: true, strike: f.strikeAz ?? null, between: [run?.label ?? "", run?.label ?? ""] });
+    draft.push({ frac: f.frac, kind: "fault", hiatus: null, mapped: true, strike: f.strikeAz ?? null, faultType: f.type, between: [run?.label ?? "", run?.label ?? ""] });
   });
   draft.sort((p, q) => p.frac - q.frac);
 
@@ -243,11 +310,12 @@ export function buildSectionModel(
     // Precedence: manual entry in the section table > field measurement (waypoint) > default.
     const strikeAz = ov.strikeAz !== undefined ? ov.strikeAz : m ? m.strikeAz : d.strike;
     const dipSet = typeof ov.dipDeg === "number" && Number.isFinite(ov.dipDeg);
-    const trueDip = dipSet ? Math.max(1, Math.min(90, ov.dipDeg as number)) : m ? Math.max(1, Math.min(90, m.dipDeg)) : DEFAULT_DIP[kind];
-    const toward: DipToward = ov.toward ?? (m ? dipTowardFromStrike(m.strikeAz, sectionAz) : "B");
+    const trueDip = dipSet ? Math.max(0, Math.min(90, ov.dipDeg as number)) : m ? Math.max(0, Math.min(90, m.dipDeg)) : kind === "fault" ? defaultFaultDip(d.faultType) : DEFAULT_DIP[kind];
+    const az = azAt(d.frac);
+    const toward: DipToward = ov.toward ?? (m ? dipTowardFromStrike(m.strikeAz, az) : "B");
     return {
       id, fracX: d.frac, kind, trueDipDeg: trueDip,
-      apparentDipDeg: apparentDip(trueDip, strikeAz, sectionAz), toward,
+      apparentDipDeg: apparentDip(trueDip, strikeAz, az), toward,
       assumed: !dipSet && !m, strikeAz, hiatusMa: d.hiatus, mapped: d.mapped, between: d.between,
       ...(m && !dipSet ? { source: m.name } : {}),
     };
@@ -257,7 +325,17 @@ export function buildSectionModel(
   const edges = [0, ...boundaries.map((b) => b.fracX), 1];
   for (let s = 0; s < edges.length - 1; s++) {
     const mid = ((edges[s] + edges[s + 1]) / 2) * n;
-    const k = runs.findIndex((r) => mid >= r.startIdx - 0.5 && mid <= r.endIdx + 0.5);
+    let k = runs.findIndex((r) => mid >= r.startIdx - 0.5 && mid <= r.endIdx + 0.5);
+    // Slot yang tengahnya laut memakai unit darat terluas di dalamnya; laut digambar terpisah di atasnya.
+    if (k >= 0 && isSea(runs[k])) {
+      const lo = edges[s] * n;
+      const hi = edges[s + 1] * n;
+      let best = 0;
+      runs.forEach((r, i) => {
+        const len = Math.min(hi, r.endIdx + 0.5) - Math.max(lo, r.startIdx - 0.5);
+        if (!isSea(r) && len > best) { best = len; k = i; }
+      });
+    }
     slotRun.push(k >= 0 ? k : 0);
   }
   return { runs, boundaries, slotRun };
@@ -302,7 +380,7 @@ export function layoutSection(model: SectionModel, geo: LayoutGeometry, levels =
     const x0 = geo.padL + b.fracX * geo.plotW;
     const y0 = geo.surfaceY(b.fracX);
     const dir = b.toward === "B" ? 1 : -1;
-    const cot = 1 / Math.tan(toRad(Math.min(89.9, b.apparentDipDeg)));
+    const cot = 1 / Math.tan(toRad(Math.max(1, Math.min(89.9, b.apparentDipDeg))));
     // horizontal px moved per vertical px of depth
     const slope = b.apparentDipDeg >= 89.5 ? 0 : (dir * cot * (geo.pxPerKm / 1000)) / geo.pxPerM;
     return { x0, y0, slope };

@@ -12,7 +12,7 @@ from common import out_dir, read_csv, region_arg
 region = region_arg()
 od = out_dir(region)
 u = gpd.read_parquet(od / "02_units.parquet")
-cw = read_csv("crosswalk.csv")[["source_id", "symbol_orig", "unit_id"]]
+cw = read_csv("crosswalk.csv")[["source_id", "symbol_orig", "name_orig", "unit_id"]]
 units = read_csv("units.csv")
 ics = read_csv("ics_intervals.csv")
 ics["top_ma"] = ics.top_ma.astype(float)
@@ -36,7 +36,16 @@ def ics_color_coarse(age_base: float) -> str:
     return hit.sort_values("width").iloc[0].color_hex
 
 
-u = u.merge(cw, on=["source_id", "symbol_orig"], how="left").merge(units, on="unit_id", how="left")
+# Simbol yang sama dapat dipakai dua formasi pada satu sumber, jadi nama ikut menjadi kunci.
+# Baris tanpa pasangan nama memakai crosswalk pertama untuk simbolnya; satu poligon tidak boleh tergandakan.
+n_src = len(u)
+u["name_orig"] = u["name_orig"].fillna("")
+u = u.merge(cw.drop_duplicates(["source_id", "symbol_orig", "name_orig"]), on=["source_id", "symbol_orig", "name_orig"], how="left")
+by_symbol = cw.drop_duplicates(["source_id", "symbol_orig"]).set_index(["source_id", "symbol_orig"]).unit_id
+fallback = pd.Series(by_symbol.reindex(pd.MultiIndex.from_frame(u[["source_id", "symbol_orig"]])).to_numpy(), index=u.index)
+u["unit_id"] = u.unit_id.fillna(fallback)
+assert len(u) == n_src, "crosswalk menggandakan poligon"
+u = u.merge(units, on="unit_id", how="left")
 u["age_top_ma"] = pd.to_numeric(u.age_top_ma, errors="coerce")
 u["age_base_ma"] = pd.to_numeric(u.age_base_ma, errors="coerce")
 u["color_hex"] = [c if isinstance(c, str) and c else (ics_color(b) if pd.notna(b) else "")

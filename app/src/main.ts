@@ -22,14 +22,16 @@ import {
   setColorMode,
   setLinesVisible,
   styleReady,
+  LINE_COLOR,
 } from "./layers";
 import { renderLegend } from "./legend";
 import { getLoadedNationalUnits, initSearch, loadNationalIndex, type NationalUnit } from "./search";
 import { readState, writeState, type ConfidenceFilter } from "./state";
 import { ERA_PRESETS, intervalName } from "./timescale";
 import { createTransectController } from "./transect";
+import { structureKind } from "./section_model";
 import { createGps } from "./gps";
-import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, KIND_COLOR, kindOf, STRUCT_COLOR, WP_LAYER } from "./waypoints";
+import { attitudeText, createWaypoints, drawWpIcon, hasAttitude, isHorizontal, isVertical, KIND_COLOR, kindOf, STRUCT_COLOR, WP_LAYER } from "./waypoints";
 import { createFieldPackage } from "./field_package";
 import { loadSession, restoreHashIfEmpty, saveSession } from "./session";
 import { createShpImportController } from "./shp_import";
@@ -60,14 +62,16 @@ const isMobile = () => matchMedia("(max-width: 760px)").matches;
 const map = new maplibregl.Map({
   container: "map",
   style: BASEMAPS[state.basemap] ?? CONFIG.basemapStyle,
-  center: CONFIG.initialView.center,
-  zoom: CONFIG.initialView.zoom,
+  // Tanpa posisi di URL atau sesi: seluruh Indonesia di area yang tidak tertutup panel.
+  bounds: REGIONS[0].bbox,
+  fitBoundsOptions: { padding: isMobile() ? { top: 60, right: 12, bottom: 130, left: 12 } : { top: 70, right: 24, bottom: 60, left: innerWidth > 1060 ? 372 : 24 } },
   pitch: state.view3d ? 55 : 0,
   bearing: 0,
   maxPitch: 75,
   maxTileCacheSize: 512,
   canvasContextAttributes: { preserveDrawingBuffer: true },
-  maxBounds: [[CONFIG.bounds[0][0] - 20, CONFIG.bounds[0][1] - 15], [CONFIG.bounds[1][0] + 20, CONFIG.bounds[1][1] + 15]],
+  // Lintang cukup lega (-60..55) agar HP potret dapat memuat seluruh Indonesia dari Sumatra hingga Papua tanpa dipotong maxBounds.
+  maxBounds: [[50, -60], [180, 55]],
   hash: "map",
   dragRotate: true,
   touchPitch: true,
@@ -82,6 +86,18 @@ map.on("error", (ev) => {
     degradedWarned = true;
     toast(t("tileDegraded"));
   }
+});
+
+// Garis kemajuan tipis selama tile dimuat; ditunda supaya tidak berkedip pada pemuatan singkat.
+const mapBusy = $("mapBusy");
+let busyTimer = 0;
+map.on("dataloading", () => {
+  busyTimer ||= window.setTimeout(() => (mapBusy.hidden = false), 350);
+});
+map.on("idle", () => {
+  window.clearTimeout(busyTimer);
+  busyTimer = 0;
+  mapBusy.hidden = true;
 });
 
 // ---------- Kontrol peta kustom ----------
@@ -694,7 +710,7 @@ function composeExport(): HTMLCanvasElement {
       ctx.save();
       ctx.translate(legendX + 26, y - 4);
       if (hasAttitude(w)) ctx.rotate((Number(w.strike) * Math.PI) / 180);
-      drawWpIcon(ctx, kindOf(w), 12, w.structType ?? "bedding", hasAttitude(w) && Number(w.dip) >= 89);
+      drawWpIcon(ctx, kindOf(w), 12, w.structType ?? "bedding", hasAttitude(w) && isVertical(Number(w.dip)), hasAttitude(w) && isHorizontal(Number(w.dip)));
       ctx.restore();
       ctx.fillStyle = hasAttitude(w) ? STRUCT_COLOR[w.structType ?? "bedding"] : KIND_COLOR[kindOf(w)];
       ctx.font = "700 10.5px Barlow, sans-serif";
@@ -1001,6 +1017,7 @@ const TEXT_IDS: Record<string, Key> = {
   "t-confCurated": "confCurated",
   "t-confReview": "confReview",
   "t-lines": "lines",
+  "t-wpToggle": "wpLayerToggle",
   "t-disclaimer": "disclaimer",
   "t-basemapTitle": "basemapTitle",
   "t-baseLight": "baseLight",
@@ -1120,6 +1137,9 @@ function applyText() {
   $("t-esdmTitle").textContent = t("esdmTitle");
   $("t-geoPopoverTitle").textContent = t("geoPopoverTitle");
   $("t-geologyToggle").textContent = t("geologyToggle");
+  $("lineLegend").innerHTML = (["fault", "fold", "lineament", "contact"] as const)
+    .map((k) => `<span><i style="border-top:${k === "contact" ? 1.5 : 2.5}px ${k === "lineament" ? "dashed" : "solid"} ${LINE_COLOR[k]}"></i>${esc(t(`lineKind_${k}`))}</span>`)
+    .join("");
   $("t-esdmDisclaimer").textContent = t("esdmDisclaimer");
   $("esdmClearBtn").textContent = t("esdmClear");
   syncEsdmUi();
@@ -1154,7 +1174,7 @@ function setDrawerMinimized(drawerId: string, minBtnId: string, minimized: boole
   const btn = document.getElementById(minBtnId);
   if (!drawer || !btn) return;
   drawer.classList.toggle("is-minimized", minimized);
-  btn.textContent = minimized ? "▴" : "▾";
+  if (!btn.querySelector("svg")) btn.textContent = minimized ? "▴" : "▾";
   const lbl = t(minimized ? "restorePanel" : "minimizePanel");
   btn.setAttribute("aria-label", lbl);
   btn.title = lbl;
@@ -1423,7 +1443,7 @@ let activeNearbyLines: maplibregl.MapGeoJSONFeature[] | undefined;
 let activeIndexUnit: NationalUnit | null = null;
 
 function collapseLeftPanelOnMediumViewport() {
-  if (!isMobile() && window.innerWidth <= 1060 && !panel.classList.contains("compact")) {
+  if (!isMobile() && (window.innerWidth <= 1060 || window.innerHeight <= 560) && !panel.classList.contains("compact")) {
     panel.classList.add("compact");
     $("panelToggle").setAttribute("aria-expanded", "false");
     updatePanelToggleLabel();
@@ -1442,10 +1462,12 @@ function selectFeature(f: maplibregl.MapGeoJSONFeature, nearbyLines?: maplibregl
   activeIndexUnit = null;
   activeNearbyLines = nearbyLines;
   highlight(map, f);
+  $("detailActions").hidden = false;
   showDetail(
     f,
     nearbyLines?.map((line) => ({
-      type: line.properties?.type,
+      type: line.source === "orebit" ? line.properties?.line_type : line.properties?.type,
+      kind: structureKind(line.properties ?? {}),
       certainty: line.properties?.certainty,
       source: line.source,
     })),
@@ -1464,6 +1486,7 @@ function selectIndexUnit(u: NationalUnit) {
   activeNearbyLines = undefined;
   activeIndexUnit = u;
   highlight(map, null);
+  $("detailActions").hidden = false;
   showIndexUnitDetail(u);
   if (isMobile()) setSnap("peek");
 }
@@ -1554,6 +1577,7 @@ const transect = createTransectController(
       wp.close();
       hideDetail();
       aiChat?.close(false);
+      collapseLeftPanelOnMediumViewport();
       setDrawerMinimized("transectPanel", "transectMin", false);
       hoverTip.hidden = true;
       if (isMobile()) setSnap("peek");
@@ -1942,7 +1966,6 @@ map.on("click", (e) => {
     return;
   }
   if (f) {
-    $("detailActions").hidden = false;
     selectFeature(f, nearbyLines);
     keepVisible(e.point);
   }
@@ -2057,6 +2080,7 @@ syncBasemapButtons();
 applyText();
 applyMode();
 if (isMobile() && !fieldMode.enabled) setSnap("peek");
+else if (!isMobile() && window.innerHeight <= 500) collapseLeftPanelOnMediumViewport();
 
 initGeoAtlasCommands({
   getViewport: () => {

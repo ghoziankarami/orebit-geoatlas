@@ -31,13 +31,16 @@ if (!globalThis.history) globalThis.history = { replaceState: () => {} };
 const keepDir = Boolean(process.env.GEOATLAS_COMPILE_DIR);
 const tempDir = keepDir ? resolve(ROOT, process.env.GEOATLAS_COMPILE_DIR) : mkdtempSync(join(tmpdir(), "geoatlas-contracts-"));
 if (keepDir) mkdirSync(tempDir, { recursive: true });
-const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "shp_import", "gps", "idb", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays", "field_mode"];
+const modulesToCompile = ["config", "i18n", "timescale", "lithology", "layers", "state", "coords", "search", "detail", "transect", "section_model", "section_geology", "shp_import", "gps", "idb", "photos", "waypoints", "zip", "field_package", "install", "session", "offline", "commands", "chat_panel", "esdm_overlays", "field_mode"];
 
 for (const name of modulesToCompile) {
   let src = readFileSync(resolve(ROOT, `app/src/${name}.ts`), "utf-8");
   src = src.replace(/import\.meta\.env/g, "globalThis.importMetaEnv");
   src = src.replace(/import maplibregl from "maplibre-gl";/, "const maplibregl = globalThis.maplibregl ?? {};");
   src = src.replace(/import \{ FetchSource, PMTiles \} from "pmtiles";/, "const FetchSource = class {}; const PMTiles = class {};");
+  src = src.replace(/import \{ PMTiles \} from "pmtiles";/, "const PMTiles = class {};");
+  src = src.replace(/import \{ VectorTile, type VectorTileFeature \} from "@mapbox\/vector-tile";/, "const VectorTile = class {};");
+  src = src.replace(/import Pbf from "pbf";/, "const Pbf = class {};");
   src = src.replace(/from\s+"\.\/([^"]+)"/g, 'from "./$1.mjs"');
   const out = ts.transpileModule(src, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -1573,7 +1576,7 @@ try {
     i18nEsdm.setLang("id");
     const esdmMod = await import(join(tempDir, "esdm_overlays.mjs"));
     const ids = esdmMod.ESDM_OVERLAYS.map((d) => d.id);
-    assert.deepEqual(ids, ["wiup", "wiup_hutan", "wiup_ippkh", "ppkh", "hutan", "karst", "mineral", "nonlogam", "batubara", "panasbumi", "patahan", "gunungapi", "gempa", "cekungan"]);
+    assert.deepEqual(ids, ["wiup", "wiup_hutan", "wiup_ippkh", "ppkh", "hutan", "karst", "mineral", "nonlogam", "batubara", "panasbumi", "patahan", "gunungapi", "gempa", "cekungan", "wk_migas", "wkp", "fm_batubara", "gerakan_tanah", "tsunami", "geologi_ga", "cat", "tanah_lunak", "lempung"]);
     assert.equal(new Set(esdmMod.ESDM_OVERLAYS.map((d) => d.nameId)).size, ids.length, "nama layer harus unik");
     for (const def of esdmMod.ESDM_OVERLAYS) {
       assert.ok(def.legend.length >= 1, `missing legend for ${def.id}`);
@@ -1594,7 +1597,7 @@ try {
     assert.ok(legHtmlEn.includes("Conservation Forest") && legHtmlEn.includes("Protection Forest"));
     i18nEsdm.setLang("id");
 
-    // Mock fetch across all 14 layers (including XSS payload & join_count=0 filtering)
+    // Mock fetch across all layers (including XSS payload & join_count=0 filtering)
     const prevFetch = globalThis.fetch;
     globalThis.fetch = async (url) => {
       const u = String(url);
@@ -1632,6 +1635,24 @@ try {
         body = { results: [{ attributes: { NAMOBJ: "KBAK_Tapin", KLSKBAK: "1", SKKBAK: "Permen ESDM No. 17 Tahun 2012" } }] };
       } else if (u.includes("Bukan_Logam")) {
         body = { results: [{ attributes: { namobj: "Kaolin Bukitlayang", jnskombl: "Kaolin", trekabl: "5824000", hipbl: "0" } }] };
+      } else if (u.includes("Wilayah_Kerja_Panas_Bumi")) {
+        body = { results: [{ attributes: { nama: "WKP JABOI", status_wil: "Ditetapkan Perubahan", tahap_wil: "Eksplorasi", luas: "6969" } }] };
+      } else if (u.includes("Wilayah_Kerja_Migas")) {
+        body = { results: [{ attributes: { NAMOBJ: "EAST AMBALAT", OPRBLK: "PT PHE <b>X</b>", EFFDAT: "5/25/2016", EXPDAT: "5/24/2046", STATUS: "EXPLORATION" } }] };
+      } else if (u.includes("Formasi_Pembawa_Batubara")) {
+        body = { results: [{ attributes: { NAMA_FORMA: "UNK", UMUR: "Neogen", SYMBOLS: "QTu" } }] };
+      } else if (u.includes("Prakiraan_Gerakan_Tanah")) {
+        body = { results: [{ attributes: { zona_perki: "Menengah", wilayah: "Jawa Barat" } }] };
+      } else if (u.includes("KRB_Tsunami")) {
+        body = { results: [{ attributes: { Unsur: "Kawasan Rawan Bencana Tsunami Rendah", "Tahun Terbit": "0", Provinsi: "Bali" } }] };
+      } else if (u.includes("Geologi_Gunung_Api")) {
+        body = { results: [{ attributes: { ga: "TANGKUBAN PERAHU", kb: "3", isb: "Cl", nsb: "Kerucut Lava Cijambu", remark: "Andesit porfiritik" } }] };
+      } else if (u.includes("Cekungan_Air_Tanah")) {
+        body = { results: [{ attributes: { NAMOBJ: "Kuningan", Q1: "445", Q2: "21", LOKASI: "Jawa Barat" } }] };
+      } else if (u.includes("Tanah_Lunak")) {
+        body = { results: [{ attributes: { jenis_tana: "Gambut", sifat_fisi: "Sangat Lunak" } }] };
+      } else if (u.includes("Lempung_Bermasalah")) {
+        body = { results: [{ attributes: { prov: "Banten" } }] };
       } else if (u.includes("Panas_Bumi")) {
         body = { results: [{ attributes: { namobj: "Alue Calong", klstmp: "Sedang", temprsv: "170", spekpb: "49", tdugapb: "-" } }] };
       } else if (u.includes("KRB_Gempa_Bumi")) {
@@ -1644,7 +1665,7 @@ try {
     try {
       const view = { west: 106.4, south: -6.8, east: 106.8, north: -6.4, width: 1000, height: 700 };
       const groups = await esdmMod.queryActiveEsdmOverlays(106.56, -6.65, ids, view);
-      assert.equal(groups.length, 14);
+      assert.equal(groups.length, ids.length);
       const ippkhGroup = groups.find((g) => g.overlayId === "wiup_ippkh");
       assert.equal(ippkhGroup.items.length, 1, "WIUP×IPPKH must exclude join_count=0 permits");
       assert.ok(ippkhGroup.items[0].rows.some((r) => r.value === "SK.123/MENLHK/2023"));
@@ -1658,6 +1679,17 @@ try {
       assert.ok(val("panasbumi", "Suhu reservoir").includes("170 °C"));
       assert.equal(hit("gempa").swatch, "#ffff00");
       assert.equal(hit("cekungan").subtitle, "Belum dieksplorasi, data terbatas");
+      assert.ok(groups.every((g) => g.items.length > 0), "setiap layer punya pembaca atribut saat diklik");
+      assert.equal(val("wk_migas", "Berakhir"), "2046-05-24", "kolom huruf besar tetap terbaca");
+      assert.equal(hit("wk_migas").subtitle, "Eksplorasi");
+      assert.equal(hit("wkp").subtitle, "Ditetapkan, perubahan · Eksplorasi");
+      assert.equal(hit("fm_batubara").title, "Nama formasi tidak tercatat", "UNK tidak boleh tampil sebagai nama formasi");
+      assert.equal(hit("gerakan_tanah").swatch, "#ffff00");
+      assert.equal(hit("tsunami").title, "Rendah");
+      assert.equal(val("tsunami", "Tahun terbit"), undefined, "tahun 0 berarti tidak dicatat");
+      assert.equal(hit("geologi_ga").subtitle, "TANGKUBAN PERAHU · Lava");
+      assert.equal(val("geologi_ga", "Pemerian batuan"), "Andesit porfiritik");
+      assert.ok(val("cat", "Debit bebas Q1").startsWith("445 juta"));
       const html = esdmMod.renderEsdmResultsHtml(groups);
       assert.ok(!html.includes("<script>"), "ESDM overlay HTML must escape untrusted attributes");
       assert.ok(html.includes("SK.123/MENLHK/2023"));
@@ -1716,6 +1748,76 @@ try {
       assert.deepEqual(ov.activeIds(), ["wiup", "hutan"]);
       const savedOv = JSON.parse(localStorage.getItem("geoatlas.session.v1")).overlays;
       assert.deepEqual(savedOv, [{ id: "wiup", opacity: 78 }, { id: "hutan", opacity: 40 }]);
+
+      // Kehutanan 2026: tile URL memakai Planologi Kehutanan (CORS + aktif), query tetap ke serviceUrl
+      assert.ok(esdmMod.buildOverlayTileUrl(esdmMod.ESDM_OVERLAYS.find((d) => d.id === "hutan")).includes("geoportal.planologi.kehutanan.go.id"));
+      assert.ok(esdmMod.buildOverlayTileUrl(esdmMod.ESDM_OVERLAYS.find((d) => d.id === "ppkh")).includes("PPKH_AR_50K_012026"));
+      assert.ok(esdmMod.buildOverlayTileUrl(esdmMod.ESDM_OVERLAYS.find((d) => d.id === "wiup"), 2).includes("_r=2"));
+
+      // Fallback identify PPKH ke Planologi Kehutanan (PPKH_OPNTEKS_AR_50K) saat gis1 ESDM kosong/gangguan
+      const prevFetchPpkh = globalThis.fetch;
+      globalThis.fetch = async (url) => {
+        const u = String(url);
+        if (u.includes("Izin_Pinjam_Pakai")) return { ok: false, status: 500, json: async () => ({}) };
+        if (u.includes("PPKH_OPNTEKS_AR_50K")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              results: [{
+                attributes: {
+                  "Nama Pengguna": "Arkara Prathama Energi, PT",
+                  "Nomor SK PPKH": "NOMOR 205 TAHUN 2025",
+                  "Tanggal SK PPKH": "4/30/2025",
+                  "Luas PPKH (Ha)": "329.2",
+                  Penggunaan: "Batubara",
+                  "Kabupaten Kota": "Kab. Kutai Timur",
+                  "Kode Provinsi": "Kalimantan Timur",
+                },
+              }],
+            }),
+          };
+        }
+        return { ok: true, status: 200, json: async () => ({ results: [] }) };
+      };
+      try {
+        const ppkhDef = esdmMod.ESDM_OVERLAYS.find((d) => d.id === "ppkh");
+        const ppkhFb = await esdmMod.querySingleOverlayAtPoint(ppkhDef, 117.3, 0.5, view);
+        assert.equal(ppkhFb.items.length, 1, "PPKH harus fallback ke Planologi Kehutanan saat gis1 gagal");
+        assert.equal(ppkhFb.items[0].title, "Arkara Prathama Energi, PT");
+        assert.ok(ppkhFb.items[0].rows.some((r) => r.label === "Tanggal SK" && r.value === "2025-04-30"));
+        assert.ok(ppkhFb.items[0].rows.some((r) => r.label === "No. SK" && r.value === "NOMOR 205 TAHUN 2025"));
+      } finally {
+        globalThis.fetch = prevFetchPpkh;
+      }
+
+      // Status per layer: minZoom, progres tile (sourcedataloading/sourcedata/sourcedataabort), error + retry
+      ov.toggle("gerakan_tanah", true);
+      assert.equal(ov.statusOf("gerakan_tanah").kind, "zoom", "zoom 5 < minZoom 7 harus berstatus zoom");
+      assert.ok(esdmMod.formatOverlayStatusHtml("gerakan_tanah", ov.statusOf("gerakan_tanah")).includes("Perbesar ke zoom 7"));
+
+      for (const fn of mapO.handlers.sourcedataloading ?? []) {
+        fn({ sourceId: "esdm-src-wiup", tile: { tileID: { key: "t1" } } });
+        fn({ sourceId: "esdm-src-wiup", tile: { tileID: { key: "t2" } } });
+        fn({ sourceId: "esdm-src-wiup", tile: { tileID: { key: "t3" } } });
+      }
+      for (const fn of mapO.handlers.sourcedata ?? []) fn({ sourceId: "esdm-src-wiup", tile: { tileID: { key: "t1" }, state: "loaded" } });
+      for (const fn of mapO.handlers.sourcedataabort ?? []) fn({ sourceId: "esdm-src-wiup", tile: { tileID: { key: "t3" } } });
+      const loadSt = ov.statusOf("wiup");
+      assert.equal(loadSt.kind, "loading");
+      assert.equal(loadSt.done, 1);
+      assert.equal(loadSt.total, 2);
+      assert.ok(esdmMod.formatOverlayStatusHtml("wiup", loadSt).includes("Memuat 1/2 tile"));
+
+      for (const fn of mapO.handlers.error ?? []) fn({ sourceId: "esdm-src-wiup", tile: { tileID: { key: "t2" } } });
+      const errSt = ov.statusOf("wiup");
+      assert.equal(errSt.kind, "error");
+      const errHtml = esdmMod.formatOverlayStatusHtml("wiup", errSt);
+      assert.ok(errHtml.includes("data-esdm-retry=\"wiup\"") && errHtml.includes("Coba lagi"));
+
+      ov.retry("wiup");
+      assert.notEqual(ov.statusOf("wiup").kind, "error", "retry harus mereset status galat");
+
       ov.clearAll();
       assert.equal(ov.count(), 0);
       assert.deepEqual(JSON.parse(localStorage.getItem("geoatlas.session.v1")).overlays, []);
@@ -1726,7 +1828,92 @@ try {
     }
   }
 
-  // 23. Play Store Field Mode (?mode=field): URL detection, GPS tracklog filtering, distance, transect sampling, GPX
+  // 23. Penampang, struktur, waypoint dipDirectionText, & PMTiles section_geology helpers
+  {
+    const i18nS = await import(join(tempDir, "i18n.mjs"));
+    const prevL = i18nS.getLang();
+    const secMod = await import(join(tempDir, "section_model.mjs"));
+    const trMod = await import(join(tempDir, "transect.mjs"));
+    const wpMod = await import(join(tempDir, "waypoints.mjs"));
+    const geoMod = await import(join(tempDir, "section_geology.mjs"));
+
+    // structureKind & defaultFaultDip
+    assert.equal(secMod.structureKind({ line_type: "Sesar Lembang" }), "fault");
+    assert.equal(secMod.structureKind({ line_type: "Kontak Intrusi / Sesar" }), "contact");
+    assert.equal(secMod.structureKind({ type: "kelurusan" }), "lineament");
+    assert.equal(secMod.structureKind({ line_type: "Antiklin" }), "fold");
+    assert.equal(secMod.structureKind({ line_type: "Sinklin" }), "fold");
+    assert.equal(secMod.structureKind({}), null);
+
+    assert.equal(secMod.defaultFaultDip("Sesar naik"), 30);
+    assert.equal(secMod.defaultFaultDip("Thrust fault"), 30);
+    assert.equal(secMod.defaultFaultDip("Sesar mendatar"), 90);
+    assert.equal(secMod.defaultFaultDip("Strike-slip"), 90);
+    assert.equal(secMod.defaultFaultDip("Sesar normal"), 60);
+
+    // apparentDip 0° (bidang datar selalu 0°) & fillLandSliverGaps
+    assert.equal(secMod.apparentDip(0, 0, 90), 0);
+    assert.equal(secMod.apparentDip(0, null, 45), 0);
+    assert.equal(secMod.apparentDip(90, 10, 90), 90);
+    const land = (sym, elevM = 120) => ({ symbol: sym, label: sym, color: "#aaa", lithClass: "volcanic", ageBaseMa: 2, ageTopMa: 0, elevM });
+    const sea = (elevM = 120) => ({ symbol: secMod.SEA_SYMBOL, label: "Laut", color: "#bae6fd", lithClass: "unconsolidated", ageBaseMa: 0.01, ageTopMa: 0, elevM });
+    const filled = secMod.fillLandSliverGaps([sea(0), land("Qvu"), sea(150), sea(140), land("Tm"), sea(0), sea(0), sea(0), sea(0), land("Qvu"), sea(0)]);
+    assert.equal(filled[0].symbol, secMod.SEA_SYMBOL, "laut di ujung tetap laut");
+    assert.equal(filled[2].symbol, "Qvu", "celah sliver darat kiri ikut tetangga kiri");
+    assert.equal(filled[3].symbol, "Tm", "celah sliver darat kanan ikut tetangga kanan");
+    assert.equal(filled[5].symbol, secMod.SEA_SYMBOL, "celah lebar di elevasi 0 tetap laut");
+    assert.equal(filled[10].symbol, secMod.SEA_SYMBOL, "laut di ujung akhir tetap laut");
+
+    // dipDirectionText (ID & EN: datar, tegak, miring dengan arah kompas)
+    i18nS.setLang("id");
+    assert.ok(wpMod.dipDirectionText(30, 0).includes("mendatar"));
+    assert.ok(wpMod.dipDirectionText(30, 90).includes("tegak"));
+    assert.equal(wpMod.dipDirectionText(0, 45), "Dip 45° ke arah 090° (T)");
+    i18nS.setLang("en");
+    assert.ok(wpMod.dipDirectionText(30, 0).toLowerCase().includes("horizontal"));
+    assert.ok(wpMod.dipDirectionText(30, 90).toLowerCase().includes("vertical"));
+    assert.equal(wpMod.dipDirectionText(0, 45), "Dips 45° toward 090° (E)");
+    i18nS.setLang(prevL);
+
+    // azimuthAt pada lintasan berbelok (timur lalu selatan)
+    const bent = [{ lng: 107.0, lat: -7.0 }, { lng: 108.0, lat: -7.0 }, { lng: 108.0, lat: -8.0 }];
+    const az1 = trMod.azimuthAt(bent, 0.2);
+    const az2 = trMod.azimuthAt(bent, 0.8);
+    assert.ok(Math.abs(az1 - 90) < 2, `expected ~90, got ${az1}`);
+    assert.ok(Math.abs(az2 - 180) < 2, `expected ~180, got ${az2}`);
+
+    // findStructureIntersections: sesar & lipatan tercatat, kontak/kelurusan diabaikan, jarak < 3% didedup
+    const linePts = [{ lng: 107.0, lat: -7.0 }, { lng: 108.0, lat: -7.0 }];
+    const totKm = trMod.computeTransectStats(linePts).totalKm;
+    const tileLines = [
+      { props: { line_type: "Sesar Lembang" }, parts: [[[107.25, -7.2], [107.25, -6.8]]] },
+      { props: { line_type: "Sesar dekat" }, parts: [[[107.26, -7.2], [107.26, -6.8]]] }, // < 3% -> dedup
+      { props: { line_type: "Kontak Intrusi / Sesar" }, parts: [[[107.5, -7.2], [107.5, -6.8]]] }, // contact -> skip
+      { props: { line_type: "Kelurusan" }, parts: [[[107.6, -7.2], [107.6, -6.8]]] }, // lineament -> skip
+      { props: { line_type: "Antiklin" }, parts: [[[107.75, -7.2], [107.75, -6.8]]] }, // fold -> keep
+    ];
+    const hits = trMod.findStructureIntersections(tileLines, linePts, totKm);
+    assert.equal(hits.length, 2);
+    assert.equal(hits[0].type, "Sesar Lembang");
+    assert.equal(hits[1].type, "Lipatan");
+    assert.ok(Math.abs(hits[0].frac - 0.25) < 0.02);
+    assert.ok(Number.isFinite(hits[0].strikeAz));
+
+    // insideRings (termasuk lubang) & pickZoom
+    const outer = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }];
+    const hole = [{ x: 30, y: 30 }, { x: 70, y: 30 }, { x: 70, y: 70 }, { x: 30, y: 70 }];
+    assert.equal(geoMod.insideRings([outer], 50, 50), true);
+    assert.equal(geoMod.insideRings([outer], 150, 50), false);
+    assert.equal(geoMod.insideRings([outer, hole], 50, 50), false, "titik di dalam lubang poligon harus false");
+    assert.equal(geoMod.insideRings([outer, hole], 15, 15), true, "titik di antara cincin luar dan lubang harus true");
+
+    const shortLine = [{ lng: 107.6, lat: -6.9 }, { lng: 107.62, lat: -6.91 }];
+    assert.equal(geoMod.pickZoom(shortLine), 12);
+    const wideLine = trMod.samplePointsAlongLine([{ lng: 95.3, lat: 5.5 }, { lng: 140.7, lat: -2.5 }], 60);
+    assert.ok(geoMod.pickZoom(wideLine) >= 6 && geoMod.pickZoom(wideLine) <= 7, `unexpected wide zoom: ${geoMod.pickZoom(wideLine)}`);
+  }
+
+  // 24. Play Store Field Mode (?mode=field): URL detection, GPS tracklog filtering, distance, transect sampling, GPX
   {
     const fieldMod = await import(join(tempDir, "field_mode.mjs"));
     assert.equal(fieldMod.isFieldModeUrl("?mode=field"), true);

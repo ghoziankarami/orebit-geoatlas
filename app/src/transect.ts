@@ -6,13 +6,19 @@ import { getLang, t } from "./i18n";
 import { QUERY_LAYERS, styleReady } from "./layers";
 import { LITH_CLASSES } from "./lithology";
 import type { NationalUnit } from "./search";
+import { intervalName } from "./timescale";
+import type { TileLine } from "./section_geology";
 import {
   apparentDip,
   buildSectionModel,
   dipTowardFromStrike,
+  fillLandSliverGaps,
+  isSea,
   layoutSection,
   lineAzimuth,
   projectOntoLine,
+  SEA_SYMBOL,
+  structureKind,
   type AttitudeOverride,
   type ContactKind,
   type DipToward,
@@ -226,81 +232,71 @@ function segmentIntersection2D(
   return null;
 }
 
-function findStructureIntersections(
-  map: maplibregl.Map,
-  points: readonly TransectPoint[],
-  totalKm: number,
-): TransectStructureHit[] {
-  const hits: TransectStructureHit[] = [];
-  if (points.length < 2 || totalKm <= 0) return hits;
-
+/** Garis struktur yang sedang tampil di layar; cadangan bila tile tidak bisa dibaca langsung. */
+function renderedLines(map: maplibregl.Map, points: readonly TransectPoint[]): TileLine[] {
   try {
-    if (styleReady(map)) {
-      const lineLayers = ["ob-lines", "ms-lines"].filter((id) => map.getLayer(id));
-      if (lineLayers.length) {
-        const screenPts = points.map((p) => map.project([p.lng, p.lat]));
-        const xs = screenPts.map((p) => p.x);
-        const ys = screenPts.map((p) => p.y);
-        const bbox: [maplibregl.PointLike, maplibregl.PointLike] = [
-          [Math.min(...xs) - 10, Math.min(...ys) - 10],
-          [Math.max(...xs) + 10, Math.max(...ys) + 10],
-        ];
-        const feats = map.queryRenderedFeatures(bbox, { layers: lineLayers });
-        const cumKm: number[] = [0];
-        for (let i = 1; i < points.length; i++) cumKm.push(cumKm[i - 1] + haversineKm(points[i - 1], points[i]));
+    const layers = styleReady(map) ? ["ob-lines", "ms-lines"].filter((id) => map.getLayer(id)) : [];
+    if (!layers.length) return [];
+    const px = points.map((p) => map.project([p.lng, p.lat]));
+    const xs = px.map((p) => p.x);
+    const ys = px.map((p) => p.y);
+    return map
+      .queryRenderedFeatures([[Math.min(...xs) - 10, Math.min(...ys) - 10], [Math.max(...xs) + 10, Math.max(...ys) + 10]], { layers })
+      .flatMap(({ geometry: g, properties }) =>
+        g.type === "LineString"
+          ? [{ props: properties, parts: [g.coordinates as [number, number][]] }]
+          : g.type === "MultiLineString"
+            ? [{ props: properties, parts: g.coordinates as [number, number][][] }]
+            : [],
+      );
+  } catch {
+    return []; // layer struktur belum selesai dimuat
+  }
+}
 
-        for (const feat of feats) {
-          const geom = feat.geometry;
-          const rings: number[][][] =
-            geom.type === "LineString"
-              ? [geom.coordinates as number[][]]
-              : geom.type === "MultiLineString"
-                ? (geom.coordinates as number[][][])
-                : [];
-          if (!rings.length) continue;
-          const props = (feat.properties ?? {}) as Record<string, unknown>;
-          const rawType = String(props.line_type || props.type || props.descrip || props.name || "Sesar").trim();
-          const type =
-            rawType === "fault"
-              ? "Sesar"
-              : rawType === "anticline"
-                ? "Antiklin"
-                : rawType === "syncline"
-                  ? "Sinklin"
-                  : rawType === "contact"
-                    ? "Kontak Sesar / Formasi"
-                    : rawType || "Sesar";
-
-          for (const line of rings) {
-            for (let j = 1; j < line.length; j++) {
-              const [cx, cy] = line[j - 1];
-              const [dx, dy] = line[j];
-              for (let i = 1; i < points.length; i++) {
-                const tHit = segmentIntersection2D(
-                  points[i - 1].lng, points[i - 1].lat,
-                  points[i].lng, points[i].lat,
-                  cx, cy, dx, dy,
-                );
-                if (tHit !== null) {
-                  const segKm = cumKm[i] - cumKm[i - 1];
-                  const km = cumKm[i - 1] + tHit * segKm;
-                  const frac = km / totalKm;
-                  if (!hits.some((h) => Math.abs(h.frac - frac) < 0.03)) {
-                    hits.push({ km: Number(km.toFixed(2)), frac, type, strikeAz: lineAzimuth(cx, cy, dx, dy) });
-                  }
-                }
-              }
-            }
-          }
+/** Sesar dan sumbu lipatan terpeta yang dipotong lintasan. Beda unit digolongkan di section_model. */
+export function findStructureIntersections(lines: readonly TileLine[], points: readonly TransectPoint[], totalKm: number): TransectStructureHit[] {
+  const hits: (TransectStructureHit & { kind: "fault" | "fold" })[] = [];
+  if (points.length < 2 || totalKm <= 0) return hits;
+  const cumKm: number[] = [0];
+  for (let i = 1; i < points.length; i++) cumKm.push(cumKm[i - 1] + haversineKm(points[i - 1], points[i]));
+  for (const { props, parts } of lines) {
+    const kind = structureKind(props);
+    if (kind !== "fault" && kind !== "fold") continue;
+    const raw = String(props.line_type || props.type || "").trim();
+    const type = kind === "fold" ? "Lipatan" : !raw || raw === "fault" ? "Sesar" : raw;
+    for (const line of parts) {
+      for (let j = 1; j < line.length; j++) {
+        const [cx, cy] = line[j - 1];
+        const [dx, dy] = line[j];
+        for (let i = 1; i < points.length; i++) {
+          const tHit = segmentIntersection2D(points[i - 1].lng, points[i - 1].lat, points[i].lng, points[i].lat, cx, cy, dx, dy);
+          if (tHit === null) continue;
+          const km = cumKm[i - 1] + tHit * (cumKm[i] - cumKm[i - 1]);
+          hits.push({ km: Number(km.toFixed(2)), frac: km / totalKm, type, kind, strikeAz: lineAzimuth(cx, cy, dx, dy) });
         }
       }
     }
-  } catch {
-    // Abaikan bila layer struktur belum selesai dimuat
   }
+  hits.sort((a, b) => a.frac - b.frac);
+  // Jarak minimum 3% panjang lintasan supaya label tidak bertumpuk; sesar yang lebih rapat diwakili yang pertama.
+  const last = { fault: -1, fold: -1 };
+  return hits.filter((h) => {
+    if (h.frac - last[h.kind] < 0.03) return false;
+    last[h.kind] = h.frac;
+    return true;
+  });
+}
 
-  // Faults are only those mapped on the layers above; unit changes are classified in section_model.
-  return hits.sort((a, b) => a.frac - b.frac).slice(0, 10);
+/** Azimuth ruas lintasan pada posisi 0..1. */
+export function azimuthAt(points: readonly TransectPoint[], frac: number): number {
+  const { totalKm, azimuthDeg } = computeTransectStats(points);
+  let km = 0;
+  for (let i = 1; i < points.length; i++) {
+    km += haversineKm(points[i - 1], points[i]);
+    if (km >= frac * totalKm - 1e-9) return bearingDeg(points[i - 1], points[i]);
+  }
+  return azimuthDeg;
 }
 
 const SVG_LITH_PATTERNS = `
@@ -338,9 +334,29 @@ const SVG_LITH_PATTERNS = `
 `;
 
 // Geometri dasar penampang (dipakai juga oleh hover sinkron di controller)
-const SEC_W = 820;
-const SEC_PAD_L = 48;
+const SEC_PAD_L = 54;
 const SEC_PAD_R = 18;
+/** Lebar gambar ekspor, sama di semua perangkat. Di layar lebar mengikuti panel agar teks tidak mengecil. */
+const EXPORT_W = 1000;
+const MIN_W = 460;
+
+/** Potong label badge di batas kata tanpa keluar dari kotak lebar `maxPx`. */
+function fitBadgeText(tag: string, label: string, maxPx: number): string {
+  const charW = 6.2;
+  const pad = 12;
+  const maxChars = Math.floor((maxPx - pad) / charW);
+  if (maxChars < tag.length) return "";
+  const clean = label.replace(/^(Formasi|Kompleks|Batuan|Endapan|Produk)\s+/i, "").trim();
+  if (!tag || !clean || clean.toLowerCase() === tag.toLowerCase()) return tag;
+  const prefix = `${tag} · `;
+  const avail = maxChars - prefix.length;
+  if (avail < 8) return tag;
+  if (clean.length <= avail) return `${prefix}${clean}`;
+  const cut = clean.slice(0, avail - 1);
+  const sp = cut.lastIndexOf(" ");
+  if (sp >= 5) return `${prefix}${cut.slice(0, sp).trim()}…`;
+  return tag;
+}
 
 function buildSectionSvg(
   samples: readonly SampleHit[],
@@ -349,15 +365,14 @@ function buildSectionSvg(
   azimuthDeg: number,
   ve = 1,
   marks: readonly SectionMark[] = [],
+  folds: readonly TransectStructureHit[] = [],
+  W = EXPORT_W,
 ): string {
-  const W = SEC_W;
   const padL = SEC_PAD_L;
   const padR = SEC_PAD_R;
-  const padT = 26;
+  const padT = 30;
   const padB = 28;
-  const H = Math.round(268 + (Math.max(1, ve) - 1) * (268 - padT - padB));
   const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
   const lang = getLang();
   const n = Math.max(1, samples.length - 1);
 
@@ -367,14 +382,25 @@ function buildSectionSvg(
   const rawMin = hasDem ? Math.min(...validElevs, 0) : 0;
   const rawMax = hasDem ? Math.max(...validElevs, 150) : 150;
   const topoSpan = Math.max(80, rawMax - rawMin);
-  const subDepthM = Math.max(250, Math.round(topoSpan * 1.45));
-  const yMin = rawMin - subDepthM;
-  const yMax = rawMax + topoSpan * 0.22;
+
+  // Hitung skala vertikal agar pilihan VE (1×/2×/5×/10×) benar-benar cocok dengan judul VE gambar.
+  const targetVe = Math.max(1, ve);
+  const pxPerKm = plotW / Math.max(0.001, totalKm);
+  let pxPerM = (targetVe * pxPerKm) / 1000;
+  const minPlotH = 210;
+  const maxPlotH = 440;
+  const neededPlotH = Math.ceil(topoSpan * pxPerM * 1.45 + 64);
+  const plotH = Math.max(minPlotH, Math.min(maxPlotH, neededPlotH));
+  if (topoSpan * pxPerM > plotH * 0.72) {
+    pxPerM = (plotH * 0.72) / topoSpan;
+  }
+  const H = plotH + padT + padB;
+  const headClearM = Math.max(topoSpan * 0.14, 24 / pxPerM);
+  const yMax = rawMax + headClearM;
+  const yMin = yMax - plotH / pxPerM;
   const yToPx = (elev: number) => padT + ((yMax - elev) / (yMax - yMin)) * plotH;
   const xToPx = (idx: number) => padL + (idx / n) * plotW;
   const yBase = H - padB;
-  const pxPerM = plotH / (yMax - yMin);
-  const pxPerKm = plotW / Math.max(0.001, totalKm);
   const trueVe = (pxPerM * 1000) / pxPerKm; // real vertical exaggeration of the drawing
   const surfaceY = (frac: number) => {
     const f = Math.max(0, Math.min(1, frac)) * n;
@@ -383,6 +409,35 @@ function buildSectionSvg(
     const e = elevOf(i0) + (elevOf(i1) - elevOf(i0)) * (f - i0);
     return yToPx(e);
   };
+
+  // Pelacak kotak label terpakai untuk mencegah tabrakan antar badge unit, label dip, MSL, dan catatan kedalaman.
+  const placed: Array<[number, number, number, number]> = [];
+  const collides = (x0: number, y0: number, x1: number, y1: number, pad = 3) =>
+    placed.some(([ax0, ay0, ax1, ay1]) => !(x1 + pad < ax0 || ax1 + pad < x0 || y1 + pad < ay0 || ay1 + pad < y0));
+  const reserve = (x0: number, y0: number, x1: number, y1: number) => placed.push([x0, y0, x1, y1]);
+
+  const inferred = lang === "en" ? "inferred at depth" : "interpretasi di kedalaman";
+  const infW = inferred.length * 5.8 + 12;
+  const infX0 = W - padR - 6 - infW;
+  const infY0 = yBase - 20;
+  reserve(infX0, infY0, infX0 + infW, infY0 + 16);
+
+  const seaLineY = yToPx(0);
+  const showSeaLine = seaLineY >= padT + 8 && seaLineY <= yBase - 8;
+  let seaLblRight = true;
+  if (showSeaLine) {
+    const mslW = 64;
+    const rx0 = W - padR - 4 - mslW;
+    const ry0 = seaLineY - 15;
+    if (!collides(rx0, ry0, rx0 + mslW, ry0 + 14, 4)) {
+      reserve(rx0, ry0, rx0 + mslW, ry0 + 14);
+    } else {
+      seaLblRight = false;
+      const lx0 = padL + 4;
+      const ly0 = seaLineY - 15;
+      reserve(lx0, ly0, lx0 + mslW, ly0 + 14);
+    }
+  }
 
   const layout = layoutSection(model, { padL, plotW, pxPerKm, pxPerM, yTop: padT, yFloor: yBase, surfaceY });
   const surfacePts = samples.map((s, i) => `${xToPx(i).toFixed(1)},${yToPx(s.elevM ?? 0).toFixed(1)}`).join(" ");
@@ -396,6 +451,7 @@ function buildSectionSvg(
     if (slot.left.length < 2) continue;
     const run = model.runs[slot.run];
     if (!run) continue;
+    if (isSea(run)) continue;
     const poly = pts([...slot.left, ...[...slot.right].reverse()]);
     const lithMeta = LITH_CLASSES.find((c) => c.id === run.lithClass);
     const col = safeColor(run.color && run.color !== "#D9DEE1" ? run.color : lithMeta?.color || "#E4B77A");
@@ -403,35 +459,43 @@ function buildSectionSvg(
       `<polygon points="${poly}" fill="${col}" fill-opacity="0.93"/>`,
       `<polygon points="${poly}" fill="url(#pat-${run.lithClass || "siliciclastic"})"/>`,
     );
-    // label where the unit is widest within the upper part of the section
-    let best = -1;
-    let bestW = 0;
-    const lim = Math.floor(slot.left.length * 0.55);
+    // Pilih posisi vertikal terbaik dalam slot yang bebas tabrakan dan di bawah permukaan.
+    const candidates: Array<{ cx: number; cy: number; w: number }> = [];
+    const lim = Math.floor(slot.left.length * 0.78);
     for (let i = 1; i < lim; i++) {
       const w = slot.right[i][0] - slot.left[i][0];
-      const midFrac = ((slot.left[i][0] + slot.right[i][0]) / 2 - padL) / plotW;
-      if (w > bestW && slot.left[i][1] > surfaceY(midFrac) + 10) {
-        bestW = w;
-        best = i;
+      const cx = (slot.left[i][0] + slot.right[i][0]) / 2;
+      const cy = slot.left[i][1];
+      const midFrac = (cx - padL) / plotW;
+      if (w >= 28 && cy > surfaceY(midFrac) + 14 && cy < yBase - 14) {
+        candidates.push({ cx, cy, w });
       }
     }
-    if (best >= 0 && bestW >= 30) {
-      const cx = (slot.left[best][0] + slot.right[best][0]) / 2;
-      const cy = slot.left[best][1];
-      const tag = (run.symbol || run.label.slice(0, 6)).trim();
-      const short = run.label.replace(/^(Formasi|Kompleks|Batuan|Endapan)\s+/i, "").slice(0, 16);
-      const full = bestW >= 84 && run.symbol ? `${tag} · ${short}` : tag;
-      const bw = Math.min(bestW - 6, Math.max(26, full.length * 5.7 + 12));
+    candidates.sort((a, b) => b.w - a.w || a.cy - b.cy);
+    const tag = (run.symbol || run.label.slice(0, 6)).trim();
+    for (const c of candidates) {
+      const full = fitBadgeText(tag, run.label, c.w - 6);
+      if (!full) continue;
+      const bw = Math.min(c.w - 4, Math.max(26, full.length * 6.2 + 12));
+      const x0 = Math.max(padL + 2, Math.min(W - padR - 2 - bw, c.cx - bw / 2));
+      const y0 = c.cy - 9;
+      if (collides(x0, y0, x0 + bw, y0 + 18, 4)) continue;
+      reserve(x0, y0, x0 + bw, y0 + 18);
+      const tx = x0 + bw / 2;
       badgeSvg.push(
-        `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(cy - 8).toFixed(1)}" width="${bw.toFixed(1)}" height="16" rx="4" fill="rgba(255,255,255,0.92)" stroke="rgba(31,43,51,0.65)" stroke-width="0.9"/>`,
-        `<text x="${cx.toFixed(1)}" y="${(cy + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#1F2B33">${esc(full)}</text>`,
+        `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="4" fill="rgba(255,255,255,0.94)" stroke="rgba(31,43,51,0.65)" stroke-width="0.9"/>`,
+        `<text x="${tx.toFixed(1)}" y="${(y0 + 12.7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1F2B33">${esc(full)}</text>`,
       );
+      break;
     }
   }
 
-  // Contacts and structures drawn as the planes that were projected to depth.
+  // Contacts and structures drawn as the planes projected to depth.
+  // Garis bidang tetap di dalam clip topografi; tag permukaan (F1/I/U) dan label dip (60°*) dirender di luar clip agar tidak pernah terpotong.
   let faultNo = 0;
   const lineSvg: string[] = [];
+  const tagSvg: string[] = [];
+  const dipLabelSvg: string[] = [];
   for (const lb of layout.boundaries) {
     const b = model.boundaries[lb.index];
     if (lb.path.length < 2) continue;
@@ -452,18 +516,43 @@ function buildSectionSvg(
     lineSvg.push(`<polyline points="${path}" fill="none" stroke="${stroke}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
     const sy = surfaceY(b.fracX);
     if (tag) {
-      const ly = Math.max(13, sy - 7);
-      lineSvg.push(
-        `<rect x="${(surfX - 11).toFixed(1)}" y="${(ly - 9).toFixed(1)}" width="22" height="12" rx="3" fill="${stroke}"/>`,
-        `<text x="${surfX.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">${tag}</text>`,
+      const tw = Math.max(20, tag.length * 6.5 + 8);
+      let tx0 = Math.max(padL + 1, Math.min(W - padR - 1 - tw, surfX - tw / 2));
+      let ty0 = Math.max(padT + 2, sy - 17);
+      for (let tier = 0; tier < 3 && collides(tx0, ty0, tx0 + tw, ty0 + 13, 2); tier++) {
+        if (ty0 - 14 >= padT + 2) ty0 -= 14;
+        else tx0 = Math.min(W - padR - 1 - tw, tx0 + tw + 3);
+      }
+      reserve(tx0, ty0, tx0 + tw, ty0 + 13);
+      tagSvg.push(
+        `<rect x="${tx0.toFixed(1)}" y="${ty0.toFixed(1)}" width="${tw.toFixed(1)}" height="13" rx="3" fill="${stroke}"/>`,
+        `<text x="${(tx0 + tw / 2).toFixed(1)}" y="${(ty0 + 9.8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${tag}</text>`,
       );
     }
-    // dip annotation halfway down the plane (true dip; * = assumed default, not measured)
+    // Label dip di luar clip & anti-tabrakan (coba beberapa titik sepanjang garis, sisi kanan lalu kiri)
     if (b.kind !== "conformable" || !b.assumed) {
-      const mid = lb.path[Math.floor(lb.path.length * 0.55)];
-      lineSvg.push(
-        `<text x="${(mid[0] + 4).toFixed(1)}" y="${mid[1].toFixed(1)}" font-size="8.4" font-weight="700" fill="#111827" stroke="#FFFFFF" stroke-width="2.4" paint-order="stroke">${Math.round(b.trueDipDeg)}°${b.assumed ? "*" : ""}</text>`,
-      );
+      const txt = `${Math.round(b.trueDipDeg)}°${b.assumed ? "*" : ""}`;
+      const dw = txt.length * 6.2 + 8;
+      let placedDip = false;
+      for (const f of [0.55, 0.38, 0.72, 0.25]) {
+        const pt = lb.path[Math.min(lb.path.length - 1, Math.max(1, Math.floor(lb.path.length * f)))];
+        if (pt[1] < surfaceY(b.fracX) + 14 || pt[1] > yBase - 14) continue;
+        for (const side of [1, -1] as const) {
+          const x0 = side > 0 ? pt[0] + 4 : pt[0] - 4 - dw;
+          const y0 = pt[1] - 11;
+          if (x0 < padL + 2 || x0 + dw > W - padR - 2) continue;
+          if (collides(x0, y0, x0 + dw, y0 + 14, 3)) continue;
+          reserve(x0, y0, x0 + dw, y0 + 14);
+          const anchor = side > 0 ? "start" : "end";
+          const tx = side > 0 ? x0 + 2 : x0 + dw - 2;
+          dipLabelSvg.push(
+            `<text x="${tx.toFixed(1)}" y="${(y0 + 10.5).toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="700" fill="#111827" stroke="#FFFFFF" stroke-width="3.2" paint-order="stroke">${txt}</text>`,
+          );
+          placedDip = true;
+          break;
+        }
+        if (placedDip) break;
+      }
     }
   }
 
@@ -483,7 +572,10 @@ function buildSectionSvg(
       const L = 30;
       let dx = 0;
       let dy = 1;
-      if (m.appDipDeg < 89.5) {
+      if (m.appDipDeg < 0.5) {
+        dx = dir;
+        dy = 0;
+      } else if (m.appDipDeg < 89.5) {
         const k = (dir * (1 / Math.tan((m.appDipDeg * Math.PI) / 180)) * (pxPerKm / 1000)) / pxPerM;
         const norm = Math.hypot(k, 1);
         dx = k / norm;
@@ -492,31 +584,55 @@ function buildSectionSvg(
       markSvg.push(
         `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + dx * L).toFixed(1)}" y2="${(y + dy * L).toFixed(1)}" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>`,
         `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + dx * L).toFixed(1)}" y2="${(y + dy * L).toFixed(1)}" stroke="${m.color}" stroke-width="2.2" stroke-linecap="round"/>`,
-        `<text x="${(x + dx * L + (dir > 0 ? 3 : -3)).toFixed(1)}" y="${(y + dy * L + 3).toFixed(1)}" text-anchor="${dir > 0 ? "start" : "end"}" font-size="8.2" font-weight="700" fill="${m.color}" stroke="#FFFFFF" stroke-width="2.2" paint-order="stroke">${Math.round(m.appDipDeg)}°</text>`,
+        `<text x="${(x + dx * L + (dir > 0 ? 3 : -3)).toFixed(1)}" y="${(y + dy * L + 3).toFixed(1)}" text-anchor="${dir > 0 ? "start" : "end"}" font-size="10" font-weight="700" fill="${m.color}" stroke="#FFFFFF" stroke-width="2.2" paint-order="stroke">${Math.round(m.appDipDeg)}°</text>`,
       );
     }
     markSvg.push(
       `<line x1="${x.toFixed(1)}" y1="${pinY.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${m.color}" stroke-width="1.2"/>`,
       `<circle cx="${x.toFixed(1)}" cy="${pinY.toFixed(1)}" r="4.2" fill="${m.color}" stroke="#FFFFFF" stroke-width="1.6"/>`,
-      `<text x="${(x + 6).toFixed(1)}" y="${(pinY + 3).toFixed(1)}" font-size="8.6" font-weight="800" fill="#1F2B33" stroke="#FFFFFF" stroke-width="2.6" paint-order="stroke">${esc(m.name)}${m.att ? ` ${esc(m.att)}` : ""}</text>`,
+      `<text x="${(x + 6).toFixed(1)}" y="${(pinY + 3).toFixed(1)}" font-size="10.5" font-weight="800" fill="#1F2B33" stroke="#FFFFFF" stroke-width="2.6" paint-order="stroke">${esc(m.name)}${m.att ? ` ${esc(m.att)}` : ""}</text>`,
     );
   }
 
-  const seaLineY = yToPx(0);
-  const seaLine =
-    seaLineY >= padT + 6 && seaLineY <= yBase - 6
-      ? `<line x1="${padL}" y1="${seaLineY.toFixed(1)}" x2="${W - padR}" y2="${seaLineY.toFixed(1)}" stroke="#0284C7" stroke-width="1.1" stroke-dasharray="4,3"/>
-         <text x="${W - padR - 4}" y="${(seaLineY - 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="600" fill="#0284C7">0 m (MSL)</text>`
-      : "";
+  // Laut dan area tanpa poligon: tidak ada data geologi, jadi tidak diisi unit di sebelahnya.
+  const seaSvg = model.runs
+    .filter(isSea)
+    .map((r) => {
+      const x0 = padL + Math.max(0, (r.startIdx - 0.5) / n) * plotW;
+      const x1 = padL + Math.min(1, (r.endIdx + 0.5) / n) * plotW;
+      const label = x1 - x0 > 90 ? `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${(yBase - plotH * 0.35).toFixed(1)}" text-anchor="middle" font-size="10" fill="#33586B">${lang === "en" ? "no geology data" : "tanpa data geologi"}</text>` : "";
+      return `<rect x="${x0.toFixed(1)}" y="${padT}" width="${(x1 - x0).toFixed(1)}" height="${plotH}" fill="#DCEEF6"/>${label}`;
+    })
+    .join("");
+  const foldSvg = folds
+    .map((h) => {
+      const x = padL + h.frac * plotW;
+      const y = surfaceY(h.frac) - 5;
+      return `<g stroke="#6D28D9" stroke-width="1.8" fill="none"><path d="M${(x - 8).toFixed(1)},${y.toFixed(1)} q8,-11 16,0"/><path d="M${x.toFixed(1)},${(y - 5.5).toFixed(1)} v-7"/></g>`;
+    })
+    .join("");
+
+  const mslX = seaLblRight ? W - padR - 4 : padL + 4;
+  const mslAnchor = seaLblRight ? "end" : "start";
+  const mslBoxX = seaLblRight ? mslX - 60 : mslX;
+  const seaLine = showSeaLine
+    ? `<line x1="${padL}" y1="${seaLineY.toFixed(1)}" x2="${W - padR}" y2="${seaLineY.toFixed(1)}" stroke="#0284C7" stroke-width="1.1" stroke-dasharray="4,3"/>
+       <rect x="${mslBoxX.toFixed(1)}" y="${(seaLineY - 14.5).toFixed(1)}" width="60" height="13" rx="3" fill="rgba(255,255,255,0.9)"/>
+       <text x="${(seaLblRight ? mslX - 3 : mslX + 3).toFixed(1)}" y="${(seaLineY - 4.5).toFixed(1)}" text-anchor="${mslAnchor}" font-size="9.5" font-weight="700" fill="#0369A1">0 m (MSL)</text>`
+    : "";
 
   const maxLabel = `${Math.round(rawMax)} m`;
   const midLabel = `${Math.round((rawMax + yMin) / 2)} m`;
   const minLabel = `${Math.round(yMin)} m`;
   const azCard = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.floor(((azimuthDeg + 22.5) % 360) / 45)];
-  const inferred = lang === "en" ? "inferred at depth" : "interpretasi di kedalaman";
-  const veTxt = `VE ≈ ${trueVe >= 10 ? trueVe.toFixed(0) : trueVe.toFixed(1)}×`;
+  const exactVe = Math.abs(trueVe - targetVe) < 0.08;
+  const veNum = exactVe ? String(targetVe) : trueVe >= 10 ? trueVe.toFixed(0) : trueVe.toFixed(1);
+  const veTxt = `VE ${exactVe ? "=" : "≈"} ${veNum}×`;
 
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Geological Cross-Section A to A' (${veTxt})" data-ve="${ve}">
+  const tick = (k: number) =>
+    `<text x="${(padL + plotW * k).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#4B5563">${(totalKm * k).toFixed(1)} km</text>`;
+
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Geological Cross-Section A to A' (${veTxt})" data-ve="${ve}">
     ${SVG_LITH_PATTERNS}
     <defs>
       <clipPath id="secTopo"><polygon points="${clipPts}"/></clipPath>
@@ -526,25 +642,30 @@ function buildSectionSvg(
     <g clip-path="url(#secTopo)">
       ${unitSvg.join("")}
       ${lineSvg.join("")}
+      ${seaSvg}
       <rect x="${padL}" y="${(yBase - plotH * 0.5).toFixed(1)}" width="${plotW}" height="${(plotH * 0.5).toFixed(1)}" fill="url(#secFade)"/>
     </g>
     ${seaLine}
     <polyline points="${surfacePts}" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linejoin="round"/>
     ${badgeSvg.join("")}
+    ${dipLabelSvg.join("")}
+    ${tagSvg.join("")}
+    ${foldSvg}
     ${markSvg.join("")}
-    <text x="${(W - padR - 6).toFixed(1)}" y="${(yBase - 8).toFixed(1)}" text-anchor="end" font-size="8.5" font-style="italic" fill="#374151">${esc(inferred)}</text>
+    <rect x="${infX0.toFixed(1)}" y="${infY0.toFixed(1)}" width="${infW.toFixed(1)}" height="15" rx="3" fill="rgba(255,255,255,0.88)"/>
+    <text x="${(W - padR - 10).toFixed(1)}" y="${(yBase - 8.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-style="italic" fill="#374151">${esc(inferred)}</text>
     <line id="secCursor" x1="${padL}" y1="${padT}" x2="${padL}" y2="${yBase}" stroke="#0F172A" stroke-width="1" stroke-dasharray="2,2" visibility="hidden" pointer-events="none"/>
-    <text x="${padL + 6}" y="${padT - 8}" font-size="10" font-weight="800" fill="#0F172A">A</text>
-    <text x="${(W / 2).toFixed(1)}" y="${padT - 8}" text-anchor="middle" font-size="9" font-weight="700" fill="#374151">${esc(veTxt)}</text>
-    <text x="${W - padR - 6}" y="${padT - 8}" text-anchor="end" font-size="10" font-weight="800" fill="#0F172A">A' (${azimuthDeg.toFixed(0)}° ${azCard})</text>
-    <text x="${padL - 5}" y="${padT + 8}" text-anchor="end" font-size="8.8" font-weight="600" fill="#374151">${maxLabel}</text>
-    <text x="${padL - 5}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#6B7280">${midLabel}</text>
-    <text x="${padL - 5}" y="${yBase - 2}" text-anchor="end" font-size="8.8" font-weight="600" fill="#374151">${minLabel}</text>
-    <text x="${padL}" y="${H - 7}" text-anchor="start" font-size="9" font-weight="700" fill="#1F2937">0 km</text>
-    <text x="${padL + plotW * 0.25}" y="${H - 7}" text-anchor="middle" font-size="8.5" fill="#4B5563">${(totalKm * 0.25).toFixed(1)} km</text>
-    <text x="${padL + plotW * 0.5}" y="${H - 7}" text-anchor="middle" font-size="8.5" fill="#4B5563">${(totalKm * 0.5).toFixed(1)} km</text>
-    <text x="${padL + plotW * 0.75}" y="${H - 7}" text-anchor="middle" font-size="8.5" fill="#4B5563">${(totalKm * 0.75).toFixed(1)} km</text>
-    <text x="${W - padR}" y="${H - 7}" text-anchor="end" font-size="9" font-weight="700" fill="#1F2937">${totalKm.toFixed(1)} km</text>
+    <text x="${padL + 6}" y="${padT - 10}" font-size="12" font-weight="800" fill="#0F172A">A</text>
+    <text x="${(W / 2).toFixed(1)}" y="${padT - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#374151">${esc(veTxt)}</text>
+    <text x="${W - padR - 6}" y="${padT - 10}" text-anchor="end" font-size="12" font-weight="800" fill="#0F172A">A' (${azimuthDeg.toFixed(0)}° ${azCard})</text>
+    <text x="${padL - 5}" y="${padT + 8}" text-anchor="end" font-size="10.5" font-weight="600" fill="#374151">${maxLabel}</text>
+    <text x="${padL - 5}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#6B7280">${midLabel}</text>
+    <text x="${padL - 5}" y="${yBase - 2}" text-anchor="end" font-size="10.5" font-weight="600" fill="#374151">${minLabel}</text>
+    <text x="${padL}" y="${H - 7}" text-anchor="start" font-size="10.5" font-weight="700" fill="#1F2937">0 km</text>
+    ${tick(0.25)}
+    ${tick(0.5)}
+    ${tick(0.75)}
+    <text x="${W - padR}" y="${H - 7}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1F2937">${totalKm.toFixed(1)} km</text>
   </svg>`;
 }
 
@@ -552,18 +673,22 @@ function buildSectionSvg(
 const SECTION_TXT = {
   id: {
     attTitle: "Struktur & kemiringan (strike/dip)",
-    attNote: "Kontak dan sesar diproyeksikan ke kedalaman dengan kemiringan semu (tan δ_semu = tan δ · |sin β|). Isi dip (°) bila Anda punya pengukuran; tanda * berarti nilai asumsi, bukan pengukuran. Sesar hanya dari garis yang terpeta di peta, bukan ditebak dari perbedaan umur.",
+    attNote: "Kontak dan sesar diproyeksikan ke kedalaman dengan kemiringan semu (tan δ_semu = tan δ · |sin β|). Isi dip (°) bila Anda punya pengukuran; tanda * berarti nilai asumsi, bukan pengukuran. Sesar hanya dari garis yang terpeta di peta, bukan ditebak dari perbedaan umur. Asumsi dip sesar: naik 30°, mendatar 90°, lainnya 60°.", fold: "Sumbu lipatan",
+    estimate: "Sebagian unit diperkirakan dari kotak batas indeks karena peta belum termuat. Perbesar peta ke lintasan lalu buka lagi penampangnya.",
+    loading: "Membaca geologi di sepanjang lintasan…",
     kind: "Jenis", dip: "Dip °", toward: "Miring ke", strike: "Strike °", auto: "otomatis",
     hiatus: "hiatus", mapped: "terpeta",
-    kinds: { fault: "Sesar", intrusive: "Kontak intrusi", unconformity: "Ketidakselarasan", conformable: "Kontak selaras" },
+    kinds: { fault: "Sesar", intrusive: "Kontak intrusi", unconformity: "Ketidakselarasan", conformable: "Kontak formasi" },
     lgd: "Legenda kontak",
   },
   en: {
     attTitle: "Structures & attitude (strike/dip)",
-    attNote: "Contacts and faults are projected to depth with their apparent dip (tan δ_app = tan δ · |sin β|). Enter a dip (°) if you have a measurement; * marks an assumed value, not a measurement. Faults come only from lines mapped on the map, never inferred from an age difference.",
+    attNote: "Contacts and faults are projected to depth with their apparent dip (tan δ_app = tan δ · |sin β|). Enter a dip (°) if you have a measurement; * marks an assumed value, not a measurement. Faults come only from lines mapped on the map, never inferred from an age difference. Assumed fault dips: thrust 30°, strike-slip 90°, others 60°.", fold: "Fold axis",
+    estimate: "Some units are estimated from index bounding boxes because the map has not loaded. Zoom to the line and open the section again.",
+    loading: "Reading geology along the line…",
     kind: "Type", dip: "Dip °", toward: "Dips toward", strike: "Strike °", auto: "auto",
     hiatus: "hiatus", mapped: "mapped",
-    kinds: { fault: "Fault", intrusive: "Intrusive contact", unconformity: "Unconformity", conformable: "Conformable contact" },
+    kinds: { fault: "Fault", intrusive: "Intrusive contact", unconformity: "Unconformity", conformable: "Formation contact" },
     lgd: "Contact legend",
   },
 } as const;
@@ -590,6 +715,7 @@ export function createTransectController(
   let points: TransectPoint[] = [];
   let lastSegments: TransectSegment[] = [];
   let lastStructures: TransectStructureHit[] = [];
+  let exportSvg: (() => string) | null = null;
   let lastElevRange: [number, number] | null = null;
   let overrides: Record<string, AttitudeOverride> = {};
   let renderSeq = 0;
@@ -624,10 +750,11 @@ export function createTransectController(
     const svgEl = body.querySelector<SVGSVGElement>(".transect-section svg");
     if (!svgEl || hits.length < 2) return;
     const cursor = svgEl.querySelector<SVGLineElement>("#secCursor");
-    const plotW = SEC_W - SEC_PAD_L - SEC_PAD_R;
+    const W = svgEl.viewBox.baseVal.width;
+    const plotW = W - SEC_PAD_L - SEC_PAD_R;
     svgEl.addEventListener("pointermove", (ev) => {
       const r = svgEl.getBoundingClientRect();
-      const vx = ((ev.clientX - r.left) / r.width) * SEC_W;
+      const vx = ((ev.clientX - r.left) / r.width) * W;
       const frac = Math.min(1, Math.max(0, (vx - SEC_PAD_L) / plotW));
       const idx = Math.round(frac * (hits.length - 1));
       const x = (SEC_PAD_L + (idx / (hits.length - 1)) * plotW).toFixed(1);
@@ -689,7 +816,7 @@ export function createTransectController(
     try {
       if (!styleReady(map)) return;
       ensureLayers();
-      const features: Array<{ type: "Feature"; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } }> = points.map((p, idx) => ({
+      const features: GeoJSON.Feature[] = points.map((p, idx) => ({
         type: "Feature",
         properties: { idx },
         geometry: { type: "Point", coordinates: [p.lng, p.lat] },
@@ -710,12 +837,49 @@ export function createTransectController(
     }
   };
 
+  const ageLabel = (base: unknown, top: unknown, lang: "id" | "en") =>
+    [...new Set([base, top].filter(Boolean).map((v) => intervalName(v, lang)))].join("–");
+
+  const unitFromProps = (p: Record<string, unknown>, isOrebit: boolean, lang: "id" | "en"): Omit<SampleHit, "point" | "elevM"> | null => {
+    const label = String(p.formation || p.strat_name || p.name_orig || p.name || "").trim();
+    const symbol = String(p.symbol || "").trim();
+    if (!label && !symbol) return null;
+    const rawLith = String(p.lith_class || "");
+    const lithClass = LITH_CLASSES.some((c) => c.id === rawLith)
+      ? rawLith
+      : inferLithClassFromText(String(p.lith || p.lith_detail || p.descrip || label), symbol);
+    const lithMeta = LITH_CLASSES.find((c) => c.id === lithClass);
+    return {
+      label: label || symbol,
+      symbol,
+      color: String(p.color_hex || p.color || lithMeta?.color || "#E4B77A"),
+      lithClass,
+      lithLabel: lithMeta ? (lang === "id" ? lithMeta.id_label : lithMeta.en) : String(p.lith || (lang === "id" ? "Batuan" : "Rock")),
+      lithDetail: String(p.lith_detail || p.lith || ""),
+      age: isOrebit ? ageLabel(p.interval_base, p.interval_top, lang) : [...new Set([p.b_int, p.t_int].filter(Boolean))].join("–"),
+      ageBaseMa: Number(p.age_base_ma ?? p.best_age_bottom ?? 25) || 25,
+      ageTopMa: Number(p.age_top_ma ?? p.best_age_top ?? 0) || 0,
+    };
+  };
+
+  const seaSample = (lang: "id" | "en"): Omit<SampleHit, "point" | "elevM"> => ({
+    label: lang === "id" ? "Laut / tanpa data peta" : "Sea / no map data",
+    symbol: SEA_SYMBOL,
+    color: "#BAE6FD",
+    lithClass: "unconsolidated",
+    lithLabel: lang === "id" ? "Tidak ada poligon geologi" : "No geology polygon",
+    lithDetail: "",
+    age: "",
+    ageBaseMa: 0.01,
+    ageTopMa: 0,
+  });
+
   const resolveSampleUnit = (
     s: TransectPoint,
     layers: string[],
     natUnits: NationalUnit[],
     lang: "id" | "en",
-  ): Omit<SampleHit, "point" | "elevM"> => {
+  ): Omit<SampleHit, "point" | "elevM"> & { estimated?: boolean } => {
     const pt = map.project([s.lng, s.lat]);
     let feat: maplibregl.MapGeoJSONFeature | undefined;
     try {
@@ -732,38 +896,8 @@ export function createTransectController(
       feat = undefined;
     }
 
-    if (feat) {
-      const p = (feat.properties ?? {}) as Record<string, unknown>;
-      const label = String(p.formation || p.strat_name || p.name_orig || p.name || "").trim();
-      const symbol = String(p.symbol || "").trim();
-      if (label || symbol) {
-        const rawLith = String(p.lith_class || "");
-        const lithClass = LITH_CLASSES.some((c) => c.id === rawLith)
-          ? rawLith
-          : inferLithClassFromText(String(p.lith || p.lith_detail || p.descrip || label), symbol);
-        const lithMeta = LITH_CLASSES.find((c) => c.id === lithClass);
-        const lithLabel = lithMeta ? (lang === "id" ? lithMeta.id_label : lithMeta.en) : String(p.lith || (lang === "id" ? "Batuan" : "Rock"));
-        const lithDetail = String(p.lith_detail || p.lith || "");
-        const color = String(p.color_hex || p.color || lithMeta?.color || "#E4B77A");
-        const age =
-          feat.source === "orebit"
-            ? [p.interval_base, p.interval_top].filter(Boolean).join("–")
-            : [p.b_int, p.t_int].filter(Boolean).join("–");
-        const ageBaseMa = Number(p.age_base_ma ?? p.best_age_bottom ?? 25) || 25;
-        const ageTopMa = Number(p.age_top_ma ?? p.best_age_top ?? 0) || 0;
-        return {
-          label: label || symbol,
-          symbol,
-          color,
-          lithClass,
-          lithLabel,
-          lithDetail,
-          age,
-          ageBaseMa,
-          ageTopMa,
-        };
-      }
-    }
+    const hit = feat && unitFromProps(feat.properties ?? {}, feat.source === "orebit", lang);
+    if (hit) return hit;
 
     // Fallback: cari unit katalog nasional dengan bbox terkecil yang mencakup titik (s.lng, s.lat)
     let bestUnit: NationalUnit | null = null;
@@ -791,23 +925,14 @@ export function createTransectController(
         lithClass,
         lithLabel,
         lithDetail: bestUnit.lith_detail || "",
-        age: [bestUnit.interval_base, bestUnit.interval_top].filter(Boolean).join("–"),
+        age: ageLabel(bestUnit.interval_base, bestUnit.interval_top, lang),
         ageBaseMa: Number(bestUnit.age_base_ma ?? 25) || 25,
         ageTopMa: Number(bestUnit.age_top_ma ?? 0) || 0,
+        estimated: true,
       };
     }
 
-    return {
-      label: lang === "id" ? "Laut / Lepas Pantai" : "Sea / Offshore",
-      symbol: "Sea",
-      color: "#BAE6FD",
-      lithClass: "unconsolidated",
-      lithLabel: lang === "id" ? "Perairan / Endapan Laut" : "Marine / Unconsolidated",
-      lithDetail: "",
-      age: "Holosen",
-      ageBaseMa: 0.01,
-      ageTopMa: 0,
-    };
+    return seaSample(lang);
   };
 
   const renderPanel = () => {
@@ -833,57 +958,47 @@ export function createTransectController(
       layers = [];
     }
     const natUnits = getNationalUnits ? getNationalUnits() : [];
-    const samplePts = samplePointsAlongLine(points, 120);
-    const rawRuns: {
-      label: string;
-      symbol: string;
-      color: string;
-      lithClass: string;
-      lithLabel: string;
-      lithDetail: string;
-      age: string;
-      ageBaseMa: number;
-      count: number;
-    }[] = [];
-    const sampleHits: SampleHit[] = [];
-
-    for (const s of samplePts) {
-      const resolved = resolveSampleUnit(s, layers, natUnits, lang);
-      let syncElev: number | null = null;
-      if (hasTerrain) {
-        try {
-          syncElev = map.queryTerrainElevation([s.lng, s.lat]);
-        } catch {
-          syncElev = null;
+    const samplePts = samplePointsAlongLine(points, 240);
+    let estimated = false;
+    let loadingTiles = true;
+    let sampleHits: SampleHit[] = fillLandSliverGaps(
+      samplePts.map((s) => {
+        const { estimated: guess, ...unit } = resolveSampleUnit(s, layers, natUnits, lang);
+        estimated ||= Boolean(guess);
+        let elev: number | null = null;
+        if (hasTerrain) {
+          try {
+            elev = map.queryTerrainElevation([s.lng, s.lat]);
+          } catch {
+            elev = null;
+          }
         }
-      }
-      sampleHits.push({
-        point: s,
-        ...resolved,
-        elevM: typeof syncElev === "number" && Number.isFinite(syncElev) ? Math.round(syncElev) : null,
-      });
-      const last = rawRuns[rawRuns.length - 1];
-      if (last && last.label === resolved.label && last.symbol === resolved.symbol) {
-        last.count += 1;
-      } else {
-        rawRuns.push({ ...resolved, count: 1 });
-      }
-    }
+        return { point: s, ...unit, elevM: typeof elev === "number" && Number.isFinite(elev) ? Math.round(elev) : null };
+      }),
+    );
+    lastStructures = findStructureIntersections(renderedLines(map, points), points, totalKm);
 
-    const totalCount = samplePts.length;
-    lastSegments = rawRuns.map((r) => ({
-      label: r.label,
-      symbol: r.symbol,
-      color: r.color,
-      lithClass: r.lithClass,
-      lithLabel: r.lithLabel,
-      lithDetail: r.lithDetail,
-      age: r.age,
-      ageBaseMa: r.ageBaseMa,
-      km: Number(((r.count / totalCount) * totalKm).toFixed(2)),
-      pct: Math.round((r.count / totalCount) * 100),
-    }));
-    lastStructures = findStructureIntersections(map, points, totalKm);
+    const updateSegments = () => {
+      const counts: { hit: SampleHit; count: number }[] = [];
+      for (const hit of sampleHits) {
+        const last = counts[counts.length - 1];
+        if (last && last.hit.label === hit.label && last.hit.symbol === hit.symbol) last.count += 1;
+        else counts.push({ hit, count: 1 });
+      }
+      lastSegments = counts.map(({ hit, count }) => ({
+        label: hit.label,
+        symbol: isSea(hit) ? "" : hit.symbol,
+        color: hit.color,
+        lithClass: hit.lithClass,
+        lithLabel: hit.lithLabel,
+        lithDetail: hit.lithDetail,
+        age: hit.age,
+        ageBaseMa: hit.ageBaseMa,
+        km: Number(((count / sampleHits.length) * totalKm).toFixed(2)),
+        pct: Math.round((count / sampleHits.length) * 100),
+      }));
+    };
+    updateSegments();
 
     const drawHtml = () => {
       const validElevs = sampleHits.map((s) => s.elevM).filter((v): v is number => v !== null);
@@ -894,8 +1009,11 @@ export function createTransectController(
       const bufM = Math.max(50, Number(bufSelect?.value) || 500);
       const marks: SectionMark[] = [];
       const measured: MeasuredAttitude[] = [];
+      let nearest: { name: string; m: number } | null = null;
+      const azHere = (frac: number) => azimuthAt(points, frac);
       for (const w of gpsHooks?.getWaypoints?.() ?? []) {
         const pr = projectOntoLine(points, w);
+        if (!nearest || pr.offsetM < nearest.m) nearest = { name: w.name, m: pr.offsetM };
         if (pr.offsetM > bufM || pr.totalKm <= 0) continue;
         const frac = pr.alongKm / pr.totalKm;
         const att = hasAttitude(w);
@@ -907,14 +1025,21 @@ export function createTransectController(
           offsetM: pr.offsetM,
           side: pr.side,
           att: attitudeText(w),
-          appDipDeg: att ? apparentDip(Number(w.dip), Number(w.strike), azimuthDeg) : null,
-          toward: att ? dipTowardFromStrike(Number(w.strike), azimuthDeg) : "B",
+          appDipDeg: att ? apparentDip(Number(w.dip), Number(w.strike), azHere(frac)) : null,
+          toward: att ? dipTowardFromStrike(Number(w.strike), azHere(frac)) : "B",
         });
         if (att && st !== "joint") measured.push({ frac, strikeAz: Number(w.strike), dipDeg: Number(w.dip), target: st === "fault" ? "fault" : "contact", name: w.name });
       }
-      const model = buildSectionModel(sampleHits, lastStructures, azimuthDeg, overrides, measured, Math.min(0.15, Math.max(0.02, 0.5 / Math.max(0.01, totalKm))));
+      const model = buildSectionModel(sampleHits, lastStructures, azimuthDeg, overrides, measured, Math.min(0.15, Math.max(0.02, 0.5 / Math.max(0.01, totalKm))), azHere);
       const X = SECTION_TXT[lang];
-      const sectionHtml = `<div class="transect-section">${buildSectionSvg(sampleHits, model, totalKm, azimuthDeg, ve, marks)}</div>`;
+      const folds = lastStructures.filter((h) => h.type === "Lipatan");
+      const svgAt = (w: number) => buildSectionSvg(sampleHits, model, totalKm, azimuthDeg, ve, marks, folds, w);
+      exportSvg = () => svgAt(EXPORT_W);
+      // Lebar kolom gambar: isi panel dikurangi bingkai; di layar lebar kolom kanan memakai sisanya.
+      const wide = window.matchMedia("(min-width: 1100px)").matches;
+      const room = body.clientWidth ? (wide ? ((body.clientWidth - 14) * 1.7) / 2.7 : body.clientWidth) - 18 : 820;
+      const note = loadingTiles ? X.loading : estimated ? X.estimate : "";
+      const sectionHtml = `${note ? `<p class="transect-note" role="status">${esc(note)}</p>` : ""}<div class="transect-section">${svgAt(Math.max(MIN_W, Math.floor(room)))}</div>`;
       let fNo = 0;
       const tagOf = (k: ContactKind) => (k === "fault" ? `F${++fNo}` : k === "intrusive" ? "I" : k === "unconformity" ? "U" : "C");
       const kindOpts = (cur: ContactKind) =>
@@ -925,7 +1050,7 @@ export function createTransectController(
           return `<div class="att-row" data-id="${b.id}">
             <span class="att-name"><b>${tagOf(b.kind)}</b> ${esc(b.between[0])}${b.between[1] !== b.between[0] ? ` | ${esc(b.between[1])}` : ""}<small>${(b.fracX * totalKm).toFixed(1)} km${b.hiatusMa ? ` · ${X.hiatus} ${b.hiatusMa} Ma` : ""}${b.mapped ? ` · ${X.mapped}` : ""}${b.source ? ` · ${esc(b.source)} (${esc(t("transectMeasured"))})` : ""}</small></span>
             <label>${X.kind}<select data-att="kind">${kindOpts(b.kind)}</select></label>
-            <label>${X.dip}<input type="number" inputmode="numeric" min="1" max="90" step="1" data-att="dip" value="${typeof ov.dipDeg === "number" ? ov.dipDeg : ""}" placeholder="${b.trueDipDeg}*"></label>
+            <label>${X.dip}<input type="number" inputmode="numeric" min="0" max="90" step="1" data-att="dip" value="${typeof ov.dipDeg === "number" ? ov.dipDeg : ""}" placeholder="${Math.round(b.trueDipDeg)}${b.assumed ? "*" : ""}"></label>
             <label>${X.toward}<select data-att="toward"><option value="A"${b.toward === "A" ? " selected" : ""}>A</option><option value="B"${b.toward === "B" ? " selected" : ""}>A'</option></select></label>
             <label>${X.strike}<input type="number" inputmode="numeric" min="0" max="360" step="1" data-att="strike" value="${typeof ov.strikeAz === "number" ? ov.strikeAz : ""}" placeholder="${b.strikeAz === null ? X.auto : Math.round(b.strikeAz)}"></label>
           </div>`;
@@ -940,14 +1065,14 @@ export function createTransectController(
               .sort((a, b) => a.frac - b.frac)
               .map((m) => `<li><i class="wp-dot" style="background:${m.color}"></i><strong>${esc(m.name)}</strong><span>${(m.frac * totalKm).toFixed(2)} km · ${Math.round(m.offsetM)} m ${esc(t(m.side === "L" ? "sideL" : "sideR"))}${m.att ? ` · ${esc(m.att)}${m.appDipDeg !== null ? ` → ${Math.round(m.appDipDeg)}° (${m.toward === "B" ? "A'" : "A"})` : ""}` : ""}</span></li>`)
               .join("")}</ul>`
-          : `<p class="muted">${esc(t("transectWpNone"))}</p>`
+          : `<p class="muted">${esc(t("transectWpNone"))}${nearest ? ` ${esc(t("transectWpNearest"))}: ${esc(nearest.name)}, ${nearest.m >= 1000 ? `${(nearest.m / 1000).toFixed(1)} km` : `${Math.round(nearest.m)} m`}.` : ""}</p>`
       }</details>`;
       const legendHtml = `<div class="transect-legend" aria-label="${esc(X.lgd)}">${(["fault", "intrusive", "unconformity", "conformable"] as ContactKind[])
         .map((k) => {
           const st = k === "fault" ? 'stroke="#DC2626" stroke-width="2.3" stroke-dasharray="7,2.5"' : k === "intrusive" ? 'stroke="#7F1D1D" stroke-width="1.9"' : k === "unconformity" ? 'stroke="#1F2B33" stroke-width="1.5" stroke-dasharray="9,3,2,3"' : 'stroke="#334155" stroke-width="1.2"';
           return `<span><svg width="30" height="8" aria-hidden="true"><line x1="0" y1="4" x2="30" y2="4" ${st}/></svg>${esc(X.kinds[k])}</span>`;
         })
-        .join("")}</div>`;
+        .join("")}${folds.length ? `<span><svg width="20" height="14" aria-hidden="true"><path d="M2,13 q8,-11 16,0 M10,7.5 v-6" stroke="#6D28D9" stroke-width="1.8" fill="none"/></svg>${esc(X.fold)}</span>` : ""}</div>`;
       const listHtml = `<ul class="transect-list">${lastSegments
         .map(
           (seg) => `<li>
@@ -997,6 +1122,22 @@ export function createTransectController(
 
     drawHtml();
 
+    void import("./section_geology")
+      .then((m) => m.sampleSectionGeology(samplePts))
+      .catch(() => null) // luring tanpa area tersimpan atau server gagal: pakai contoh dari layar
+      .then((geo) => {
+        if (seq !== renderSeq || points.length < 2) return;
+        loadingTiles = false;
+        if (geo && geo.units.some(Boolean)) {
+          estimated = false;
+          geo.units.forEach((p, i) => Object.assign(sampleHits[i], (p && unitFromProps(p, true, lang)) || seaSample(lang)));
+          sampleHits = fillLandSliverGaps(sampleHits);
+          lastStructures = findStructureIntersections(geo.lines, points, totalKm);
+          updateSegments();
+        }
+        drawHtml();
+      });
+
     if (sampleHits.some((s) => s.elevM === null)) {
       void sampleDemElevations(samplePts, totalKm).then((elevs) => {
         if (seq !== renderSeq || points.length < 2) return;
@@ -1007,7 +1148,11 @@ export function createTransectController(
             updated = true;
           }
         });
-        if (updated) drawHtml();
+        if (updated) {
+          sampleHits = fillLandSliverGaps(sampleHits);
+          updateSegments();
+          drawHtml();
+        }
       });
     }
   };
@@ -1084,6 +1229,8 @@ export function createTransectController(
   const clear = () => {
     setHoverPoint(null);
     points = [];
+    redrawSection = null;
+    exportSvg = null;
     lastSegments = [];
     lastStructures = [];
     overrides = {};
@@ -1143,6 +1290,13 @@ export function createTransectController(
     clear();
   });
 
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (!panel.hidden && points.length >= 2) redrawSection?.();
+    }, 180);
+  });
   veSelect?.addEventListener("change", () => redrawSection?.());
   bufSelect?.addEventListener("change", () => redrawSection?.());
 
@@ -1155,10 +1309,8 @@ export function createTransectController(
     window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
   const sectionXml = (): string | null => {
-    const svgEl = body.querySelector(".transect-section svg");
-    if (!svgEl) return null;
-    const xml = new XMLSerializer().serializeToString(svgEl);
-    return xml.includes("xmlns=") ? xml : xml.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    const svg = exportSvg?.();
+    return svg ? svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"') : null;
   };
 
   svgExportBtn?.addEventListener("click", () => {
@@ -1169,8 +1321,7 @@ export function createTransectController(
   // PNG siap laporan: judul, jarak/azimuth, koordinat A & A', penampang 2×, dan atribusi.
   exportBtn.addEventListener("click", async () => {
     const xml = sectionXml();
-    const svgEl = body.querySelector<SVGSVGElement>(".transect-section svg");
-    if (!xml || !svgEl || points.length < 2) return;
+    if (!xml || points.length < 2) return;
     exportBtn.disabled = true;
     try {
       const img = new Image();
@@ -1178,7 +1329,7 @@ export function createTransectController(
       const sansXml = xml.replace("<svg", '<svg font-family="Helvetica, Arial, sans-serif"');
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sansXml)}`;
       await img.decode();
-      const vb = svgEl.viewBox.baseVal;
+      const vb = { width: img.naturalWidth, height: img.naturalHeight };
       const k = 2;
       const pad = 24;
       const headH = 64;

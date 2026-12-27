@@ -126,8 +126,9 @@ class TestPipelineContracts(unittest.TestCase):
 
 
     def test_units_reference_has_no_empty_lith_detail_and_sharp_miocene(self) -> None:
-        rows = list(csv.DictReader((ROOT / "reference" / "units.csv").open(encoding="utf-8")))
-        self.assertEqual(len(rows), 2096)
+        with (ROOT / "reference" / "units.csv").open(encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual(len(rows), 2109)
         empty = [r["unit_id"] for r in rows if not r["lith_detail"].strip()]
         self.assertEqual(empty, [], "lith_detail kosong")
         # Sub-kala Miosen ICS: Tml = Miosen Awal, Tmm = Miosen Tengah, Tmu = Miosen Akhir
@@ -136,6 +137,72 @@ class TestPipelineContracts(unittest.TestCase):
             m = re.match(r"^(TML|TMM|TMU)(_|$)", r["unit_id"].upper())
             if m:
                 self.assertEqual((float(r["age_top_ma"]), float(r["age_base_ma"])), expected[m.group(1)], r["unit_id"])
+
+    def test_reconcile_esdm_age_resolution_and_unique_crosswalk(self) -> None:
+        import reconcile_esdm as rec  # noqa: PLC0415
+
+        # Irisan simbol & istilah ESDM -> pakai yang lebih sempit
+        top, base, label, conflict = rec.resolve_age("Tm", "Miosen Tengah")
+        self.assertFalse(conflict)
+        self.assertEqual((top, base), (11.63, 15.98))
+
+        # Simbol dua umur (Tom = Oligosen-Miosen) tetap mempertahankan rentang simbol meski ESDM hanya menyebut 1 kala
+        top, base, label, conflict = rec.resolve_age("Tom", "Miosen")
+        self.assertFalse(conflict)
+        self.assertEqual((top, base), (5.333, 33.9))
+
+        # Konflik nyata antara simbol & istilah ESDM -> pertahankan simbol & tandai konflik
+        top, base, label, conflict = rec.resolve_age("Qa", "Kapur")
+        self.assertTrue(conflict)
+        self.assertEqual((top, base), (0.0, 2.58))
+
+        # Tidak ada simbol umur maupun istilah ESDM -> Tidak tercatat
+        top, base, label, conflict = rec.resolve_age("Di", None)
+        self.assertFalse(conflict)
+        self.assertEqual(label, rec.UNKNOWN)
+
+        # Lembar Sumatra Pu* -> Karbon-Perm
+        top, base, label, conflict = rec.resolve_age("Puk", "Perm", region="sumatra")
+        self.assertFalse(conflict)
+        self.assertEqual((top, base), (251.902, 358.9))
+
+        # Crosswalk unik pada (source_id, symbol_orig, name_orig) & semua unit_id ada di units.csv
+        units = {r["unit_id"] for r in read_csv_rows("units.csv")}
+        cw_rows = read_csv_rows("crosswalk.csv")
+        keys = [(r["source_id"], r["symbol_orig"], r["name_orig"]) for r in cw_rows]
+        self.assertEqual(len(keys), len(set(keys)), "duplikat (source_id, symbol_orig, name_orig) di crosswalk.csv")
+        missing = [r["unit_id"] for r in cw_rows if r["unit_id"] not in units]
+        self.assertEqual(missing, [], "unit_id crosswalk tidak ditemukan di units.csv")
+
+    def test_structure_line_classification_rules(self) -> None:
+        """Kontrak pemisahan jenis garis struktur di pipeline/05_export.py."""
+        import pandas as pd  # noqa: PLC0415
+
+        samples = [
+            ("Sesar Lembang", "fault", "certain", "Sesar Lembang"),
+            ("Sesar diperkirakan", "fault", "inferred", "Sesar diperkirakan"),
+            ("Kontak Intrusi / Sesar", "contact", "certain", "Kontak Intrusi / Sesar"),
+            ("Kelurusan", "lineament", "inferred", "Kelurusan"),
+            ("Sumbu Antiklin", "anticline", "certain", "Sumbu Antiklin"),
+            ("Sinklin", "syncline", "certain", "Sinklin"),
+            ("5035", "contact", "certain", "Kontak Geologi"),
+            ("", "contact", "certain", "Kontak Geologi"),
+        ]
+        s = pd.Series([r[0] for r in samples])
+        t = s.fillna("").astype(str).str.lower()
+        kind = (
+            pd.Series("contact", index=s.index)
+            .mask(t.str.contains("sesar|fault|subduksi") & ~t.str.contains("kontak"), "fault")
+            .mask(t.str.contains("kelurusan|lineament"), "lineament")
+            .mask(t.str.contains("antiklin|anticline|lipatan|fold"), "anticline")
+            .mask(t.str.contains("sinklin|syncline"), "syncline")
+        )
+        line_type = s.fillna("").astype(str).str.replace(r"^\d*$", "Kontak Geologi", regex=True)
+        certainty = t.str.contains("duga|inferred|diperkirakan|kelurusan").map({True: "inferred", False: "certain"})
+        for i, (raw, exp_kind, exp_cert, exp_lt) in enumerate(samples):
+            self.assertEqual(kind.iloc[i], exp_kind, f"kind({raw!r})")
+            self.assertEqual(certainty.iloc[i], exp_cert, f"certainty({raw!r})")
+            self.assertEqual(line_type.iloc[i], exp_lt, f"line_type({raw!r})")
 
     def test_mcp_server_tools_and_jsonrpc(self) -> None:
         import mcp_server  # noqa: PLC0415

@@ -132,8 +132,9 @@ export function toCsv(wps: readonly Waypoint[]): string {
  * Draw a waypoint symbol centred at (0,0) on a 2D canvas, `s` = nominal size in px.
  * Structures use the standard strike/dip symbol with strike pointing up (north) and the
  * dip tick to the right (right-hand rule); callers rotate by the strike azimuth.
+ * Vertical planes get a tick on both sides; horizontal planes use the circled cross.
  */
-export function drawWpIcon(ctx: CanvasRenderingContext2D, kind: WpKind, s: number, struct: StructType = "bedding", vertical = false): void {
+export function drawWpIcon(ctx: CanvasRenderingContext2D, kind: WpKind, s: number, struct: StructType = "bedding", vertical = false, horizontal = false): void {
   const r = s / 2;
   ctx.save();
   ctx.lineJoin = "round";
@@ -144,6 +145,15 @@ export function drawWpIcon(ctx: CanvasRenderingContext2D, kind: WpKind, s: numbe
       ctx.strokeStyle = color;
       ctx.lineWidth = w;
       ctx.beginPath();
+      if (horizontal) {
+        ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2);
+        ctx.moveTo(0, -r);
+        ctx.lineTo(0, r);
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.stroke();
+        return;
+      }
       ctx.moveTo(0, -r);
       ctx.lineTo(0, r);
       ctx.moveTo(0, 0);
@@ -156,7 +166,7 @@ export function drawWpIcon(ctx: CanvasRenderingContext2D, kind: WpKind, s: numbe
     };
     strokeSym("rgba(255,255,255,0.95)", s * 0.26);
     strokeSym(col, s * 0.12);
-    if (struct === "foliation" || struct === "fault") {
+    if (!horizontal && (struct === "foliation" || struct === "fault")) {
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.moveTo(r * 0.2, -r * 0.24);
@@ -205,22 +215,35 @@ export function drawWpIcon(ctx: CanvasRenderingContext2D, kind: WpKind, s: numbe
   ctx.restore();
 }
 
+/** Kemiringan yang memakai simbol khusus: tegak (≥ 89°) dan mendatar (< 1°). */
+export const isVertical = (dip: number) => dip >= 89;
+export const isHorizontal = (dip: number) => dip < 1;
+
+/** "Dip 45° ke 120° (TG)": arah dip menurut kaidah tangan kanan, untuk memeriksa isian sebelum disimpan. */
+export function dipDirectionText(strike: number, dip: number): string {
+  if (isHorizontal(dip)) return t("wpHorizontal");
+  if (isVertical(dip)) return t("wpVertical");
+  const dir = Math.round(strike + 90) % 360;
+  return `${t("wpDipTo").replace("{dip}", String(Math.round(dip))).replace("{dir}", String(dir).padStart(3, "0"))} (${t("compass8").split(",")[Math.round(dir / 45) % 8]})`;
+}
+
 const iconId = (w: Waypoint): string =>
   kindOf(w) === "structure" && hasAttitude(w)
-    ? `wp-st-${w.structType ?? "bedding"}${(w.dip as number) >= 89 ? "-v" : ""}`
+    ? `wp-st-${w.structType ?? "bedding"}${isVertical(w.dip as number) ? "-v" : isHorizontal(w.dip as number) ? "-h" : ""}`
     : `wp-${kindOf(w) === "structure" ? "other" : kindOf(w)}`;
 
 function ensureIcons(map: maplibregl.Map) {
-  const ids: Array<[string, WpKind, StructType, boolean]> = [
-    ...WP_KINDS.filter((k) => k !== "structure").map((k) => [`wp-${k}`, k, "bedding", false] as [string, WpKind, StructType, boolean]),
+  const ids: Array<[string, WpKind, StructType, boolean, boolean]> = [
+    ...WP_KINDS.filter((k) => k !== "structure").map((k) => [`wp-${k}`, k, "bedding", false, false] as (typeof ids)[number]),
     ...STRUCT_TYPES.flatMap((t) => [
-      [`wp-st-${t}`, "structure", t, false] as [string, WpKind, StructType, boolean],
-      [`wp-st-${t}-v`, "structure", t, true] as [string, WpKind, StructType, boolean],
+      [`wp-st-${t}`, "structure", t, false, false] as (typeof ids)[number],
+      [`wp-st-${t}-v`, "structure", t, true, false] as (typeof ids)[number],
+      [`wp-st-${t}-h`, "structure", t, false, true] as (typeof ids)[number],
     ]),
   ];
   const ratio = 2;
   const size = 26;
-  for (const [id, kind, st, vert] of ids) {
+  for (const [id, kind, st, vert, horiz] of ids) {
     if (map.hasImage(id)) continue;
     const c = document.createElement("canvas");
     c.width = c.height = size * ratio;
@@ -228,7 +251,7 @@ function ensureIcons(map: maplibregl.Map) {
     if (!ctx) continue;
     ctx.scale(ratio, ratio);
     ctx.translate(size / 2, size / 2);
-    drawWpIcon(ctx, kind, size - 4, st, vert);
+    drawWpIcon(ctx, kind, size - 4, st, vert, horiz);
     map.addImage(id, ctx.getImageData(0, 0, c.width, c.height), { pixelRatio: ratio });
   }
 }
@@ -260,7 +283,11 @@ export function createWaypoints(
   const structSel = $<HTMLSelectElement>("wpStructType");
   const strikeIn = $<HTMLInputElement>("wpStrike");
   const dipIn = $<HTMLInputElement>("wpDip");
+  const preview = $<HTMLElement>("wpAttPreview");
+  const layerToggle = $<HTMLInputElement>("wpToggle");
   let editKind: WpKind = "outcrop";
+  /** Ada ketikan yang belum disimpan di panel. */
+  let dirty = false;
   const strikeErr = $<HTMLElement>("wpStrikeErr");
   const dipErr = $<HTMLElement>("wpDipErr");
   const photoGrid = $<HTMLElement>("wpPhotoGrid");
@@ -275,6 +302,22 @@ export function createWaypoints(
     kindGroup.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === k)));
     structBox.hidden = k !== "structure";
   };
+  const renderPreview = () => {
+    const att = parseAttitude(strikeIn.value, dipIn.value);
+    const dip = att.ok ? att.dip : null;
+    const strike = att.ok ? (att.strike ?? (dip === 0 ? 0 : null)) : null;
+    preview.hidden = dip === null || strike === null;
+    if (dip === null || strike === null) return;
+    preview.querySelector("span")!.textContent = dipDirectionText(strike, dip);
+    const canvas = preview.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((strike * Math.PI) / 180);
+    drawWpIcon(ctx, "structure", canvas.width * 0.72, structSel.value as StructType, isVertical(dip), isHorizontal(dip));
+  };
   // Label & ikon tombol jenis dibangun sekali; teks diperbarui saat bahasa berganti.
   const renderKindButtons = () => {
     kindGroup.innerHTML = WP_KINDS.map((k) => `<button type="button" data-kind="${k}" aria-pressed="${k === editKind}"><canvas width="36" height="36" aria-hidden="true"></canvas><span>${esc(t(`wpKind_${k}` as Parameters<typeof t>[0]))}</span></button>`).join("");
@@ -287,9 +330,14 @@ export function createWaypoints(
         if (b.dataset.kind === "structure") ctx.rotate(Math.PI / 6);
         drawWpIcon(ctx, b.dataset.kind as WpKind, 15);
       }
-      b.addEventListener("click", () => setEditKind(b.dataset.kind as WpKind));
+      b.addEventListener("click", () => {
+        dirty = true;
+        setEditKind(b.dataset.kind as WpKind);
+      });
     });
+    const chosen = structSel.value; // ganti bahasa atau basemap saat panel terbuka tidak boleh mengubah pilihan
     structSel.innerHTML = STRUCT_TYPES.map((st) => `<option value="${st}">${esc(t(`wpStruct_${st}` as Parameters<typeof t>[0]))}</option>`).join("");
+    if (chosen) structSel.value = chosen;
   };
   renderKindButtons();
   // Label foto yang statis (bukan bagian dari daftar yang dirender ulang).
@@ -330,6 +378,7 @@ export function createWaypoints(
       } else {
         map.moveLayer(WP_LAYER);
       }
+      map.setLayoutProperty(WP_LAYER, "visibility", layerToggle.checked ? "visible" : "none");
       (map.getSource(SRC) as maplibregl.GeoJSONSource).setData({
         type: "FeatureCollection",
         features: wps.map((w) => ({
@@ -465,8 +514,10 @@ export function createWaypoints(
   const open = (id: string) => {
     const w = wps.find((x) => x.id === id);
     if (!w) return;
+    flushEdits();
     opts.beforeOpen();
     openId = id;
+    dirty = false;
     nameIn.value = w.name;
     noteIn.value = w.note;
     setEditKind(kindOf(w));
@@ -475,6 +526,7 @@ export function createWaypoints(
     dipIn.value = Number.isFinite(w.dip as number) ? String(w.dip) : "";
     strikeErr.hidden = true;
     dipErr.hidden = true;
+    renderPreview();
     void renderPhotos(w);
     meta.innerHTML = `<dl>
       <div><dt>${esc(t("wpCoords"))}</dt><dd>${w.lat.toFixed(6)}°, ${w.lng.toFixed(6)}°</dd></div>
@@ -486,7 +538,45 @@ export function createWaypoints(
     panel.hidden = false;
   };
 
+  /** Isian panel ke waypoint. Mengembalikan kunci pesan galat bila ada isian salah; tidak ada yang tersimpan. */
+  const applyEdits = (): { field?: "strike" | "dip"; key: Key } | null => {
+    const w = wps.find((x) => x.id === openId);
+    if (!w) return null;
+    let strike: number | null = null;
+    let dip: number | null = null;
+    if (editKind === "structure") {
+      // validity.badInput: teks yang tidak bisa dibaca input number (value-nya "") harus ditolak, bukan disimpan sebagai null.
+      if (strikeIn.validity.badInput) return { field: "strike", key: "wpStrikeErr" };
+      if (dipIn.validity.badInput) return { field: "dip", key: "wpDipErr" };
+      const att = parseAttitude(strikeIn.value, dipIn.value);
+      if (!att.ok) return att;
+      dip = att.dip;
+      strike = att.strike ?? (dip === 0 ? 0 : null); // bidang mendatar tidak punya strike
+    }
+    if (Array.from(photoGrid.querySelectorAll<HTMLInputElement>('[data-k="az"]')).some((el) => !parseAzimuth(el.value).ok)) return { key: "wpAzErr" };
+    const before = editableKey(w);
+    w.name = nameIn.value.trim() || w.name;
+    w.note = noteIn.value.trim();
+    w.kind = editKind;
+    w.strike = strike;
+    w.dip = dip;
+    if (editKind === "structure") w.structType = structSel.value as StructType;
+    else delete w.structType;
+    // updatedAt hanya naik bila isi yang diedit benar-benar berubah.
+    if (editableKey(w) !== before) w.updatedAt = new Date().toISOString();
+    dirty = false;
+    save();
+    return null;
+  };
+  /** Panel ditutup atau pindah waypoint: ketikan yang sah tetap disimpan, yang salah dilepas dengan pemberitahuan. */
+  const flushEdits = () => {
+    if (!dirty || !openId) return;
+    if (applyEdits()) opts.toast(t("wpDiscarded"));
+    dirty = false;
+  };
+
   const close = () => {
+    flushEdits();
     panel.hidden = true;
     openId = null;
     photoSeq++; // batalkan render foto yang masih berjalan
@@ -520,6 +610,7 @@ export function createWaypoints(
       time: now,
       updatedAt: now,
     };
+    layerToggle.checked = true; // titik baru selalu terlihat
     wps.push(w);
     save();
     open(w.id);
@@ -540,48 +631,27 @@ export function createWaypoints(
     else setPlacing(true);
   });
   $("wpSave").addEventListener("click", () => {
-    const w = wps.find((x) => x.id === openId);
-    if (w) {
-      // validity.badInput: teks yang tidak bisa dibaca input number (value-nya "") harus ditolak, bukan disimpan sebagai null.
-      let att: ReturnType<typeof parseAttitude> = { ok: true, strike: null, dip: null };
-      if (editKind === "structure") {
-        if (strikeIn.validity.badInput) att = { ok: false, field: "strike", key: "wpStrikeErr" };
-        else if (dipIn.validity.badInput) att = { ok: false, field: "dip", key: "wpDipErr" };
-        else att = parseAttitude(strikeIn.value, dipIn.value);
-      }
-      strikeErr.textContent = !att.ok && att.field === "strike" ? t(att.key) : "";
-      strikeErr.hidden = strikeErr.textContent === "";
-      dipErr.textContent = !att.ok && att.field === "dip" ? t(att.key) : "";
-      dipErr.hidden = dipErr.textContent === "";
-      if (!att.ok) return; // isian salah: panel tetap terbuka, tidak ada yang tersimpan
-      if (Array.from(photoGrid.querySelectorAll<HTMLInputElement>('[data-k="az"]')).some((el) => !parseAzimuth(el.value).ok)) {
-        opts.toast(t("wpAzErr"));
-        return;
-      }
-      const before = editableKey(w);
-      w.name = nameIn.value.trim() || w.name;
-      w.note = noteIn.value.trim();
-      w.kind = editKind;
-      if (editKind === "structure") {
-        w.structType = structSel.value as StructType;
-        w.strike = att.strike;
-        w.dip = att.dip;
-      } else {
-        delete w.structType;
-        w.strike = null;
-        w.dip = null;
-      }
-      // updatedAt hanya naik bila isi yang diedit benar-benar berubah.
-      if (editableKey(w) !== before) w.updatedAt = new Date().toISOString();
-      save();
-    }
-    close();
+    const err = applyEdits();
+    strikeErr.textContent = err?.field === "strike" ? t(err.key) : "";
+    strikeErr.hidden = strikeErr.textContent === "";
+    dipErr.textContent = err?.field === "dip" ? t(err.key) : "";
+    dipErr.hidden = dipErr.textContent === "";
+    if (!err) return close();
+    if (!err.field) opts.toast(t(err.key)); // isian salah: panel tetap terbuka, tidak ada yang tersimpan
   });
+  for (const el of [nameIn, noteIn, strikeIn, dipIn, structSel]) {
+    el.addEventListener("input", () => {
+      dirty = true;
+      renderPreview();
+    });
+  }
+  layerToggle.addEventListener("change", draw);
   // Hapus waypoint selalu minta konfirmasi; foto ikut terhapus dan hanya dilepas dari waypoint bila berkas foto berhasil dihapus.
   $("wpDelete").addEventListener("click", async () => {
     const w = wps.find((x) => x.id === openId);
     if (!w || !window.confirm(t("wpDeleteConfirm"))) return;
     if (w.photos?.length && !(await deletePhotos(w.photos))) return;
+    dirty = false;
     wps = wps.filter((x) => x.id !== w.id);
     save();
     close();
@@ -675,6 +745,7 @@ export function createWaypoints(
       renderKindButtons();
       renderStatic();
       setEditKind(editKind);
+      renderPreview();
       draw();
       renderList();
     },

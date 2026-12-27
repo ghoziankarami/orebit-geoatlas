@@ -70,6 +70,7 @@ AGE_MAP: dict[str, tuple[float, float]] = {
     "perm": (251.902, 298.9),
     "permian": (251.902, 298.9),
     "karbon": (298.9, 358.9),
+    "carbonifer": (298.9, 358.9),
     "carboniferous": (298.9, 358.9),
     "permo karbon": (251.902, 358.9),
     "permo-karbon": (251.902, 358.9),
@@ -84,6 +85,7 @@ AGE_MAP: dict[str, tuple[float, float]] = {
     "cambrian": (486.85, 538.8),
     "paleozoikum": (251.902, 538.8),
     "paleozoic": (251.902, 538.8),
+    "proteroz": (538.8, 2500.0),
     "prakambrium": (538.8, 4567.0),
     "precambrian": (538.8, 4567.0),
     "meso - paleo": (66.0, 538.8),
@@ -120,7 +122,7 @@ LITH_RULES: list[tuple[str, str]] = [
     ),
     (r"bancuh|melange|m[eé]lange|campuran|olistostrom", "melange"),
     (
-        r"komplek.*malih|malihan|metamorf|metamorphic|sekis|schist|filit|phyllite|batusabak|slate|milonit|gneiss|kuarsit|quartzite|marmer|marble|amfibolit|eklogit",
+        r"komplek.*malih|malihan|metamorf|metamorphic|sekis|schist|filit|phyllite|batusabak|slate|milonit|gneiss|kuarsit|quartzite|marmer|marble|am[fp]h?ibolit|eklogit",
         "metamorphic",
     ),
     (
@@ -151,42 +153,75 @@ def sanitize_id(s: str) -> str:
     return re.sub(r"[^A-Z0-9_]", "", s.upper().replace(" ", "_").replace("-", "_"))
 
 
-def infer_age_from_symbol(sym: str) -> tuple[float | None, float | None, str]:
-    """Fallback umur dari konvensi notasi stratigrafi Peta Geologi PSG/Badan Geologi."""
+# Notasi stratigrafi Peta Geologi PSG/Badan Geologi: awalan simbol -> umur. Urutan = prioritas (spesifik dahulu).
+SYMBOL_PREFIXES: list[tuple[str, float, float, str]] = [
+    ("QT", 0.0117, 5.333, "Plio-Plistosen"),
+    ("TQ", 0.0117, 5.333, "Plio-Plistosen"),
+    ("Qh", 0.0, 0.0117, "Holosen"),
+    ("Qp", 0.0117, 2.58, "Pleistosen"),
+    ("Q", 0.0, 2.58, "Kuarter"),
+    ("Tom", 5.333, 33.9, "Oligosen - Miosen"),
+    ("Teo", 23.03, 56.0, "Eosen - Oligosen"),
+    ("Tem", 5.333, 56.0, "Eosen - Miosen"),
+    ("Tpe", 33.9, 66.0, "Paleosen - Eosen"),
+    ("Tpo", 23.03, 66.0, "Paleogen"),
+    ("Tmp", 2.58, 23.03, "Neogen"),
+    ("Tp", 2.58, 5.333, "Pliosen"),
+    ("Tm", 5.333, 23.03, "Miosen"),
+    ("To", 23.03, 33.9, "Oligosen"),
+    ("Te", 33.9, 56.0, "Eosen"),
+    ("TK", 33.9, 143.1, "Kapur - Paleogen"),
+    ("KT", 33.9, 143.1, "Kapur - Paleogen"),
+    ("JK", 66.0, 201.4, "Jura - Kapur"),
+    ("KJ", 66.0, 201.4, "Jura - Kapur"),
+    ("TRJ", 143.1, 251.902, "Trias - Jura"),
+    ("RJ", 143.1, 251.902, "Trias - Jura"),
+    ("TRj", 143.1, 251.902, "Trias - Jura"),
+    ("TR", 201.4, 251.902, "Trias"),
+    ("Tr", 201.4, 251.902, "Trias"),
+    ("PzTR", 201.4, 538.8, "Paleozoikum - Trias"),
+    ("PzT", 201.4, 538.8, "Paleozoikum - Trias"),
+    ("PzM", 66.0, 538.8, "Paleozoikum - Mesozoikum"),
+    ("Pz", 251.902, 538.8, "Paleozoikum"),
+    ("PT", 201.4, 298.9, "Perm - Trias"),
+    ("CP", 251.902, 358.9, "Karbon - Perm"),
+    ("PC", 251.902, 358.9, "Karbon - Perm"),
+    ("pC", 538.8, 4567.0, "Prakambrium"),
+    ("pT", 66.0, 538.8, "Pra Tersier"),
+    ("T", 2.58, 66.0, "Tersier"),
+    ("M", 66.0, 251.902, "Mesozoikum"),
+    ("K", 66.0, 143.1, "Kapur"),
+    ("J", 143.1, 201.4, "Jura"),
+    ("PE", 33.9, 66.0, "Paleosen - Eosen"),
+    ("P", 251.902, 298.9, "Perm"),
+    ("C", 298.9, 358.9, "Karbon"),
+    ("D", 358.9, 419.62, "Devon"),
+    ("SF", 2.58, 23.03, "Neogen"),  # bancuh zona Sesar Sorong
+    ("S", 419.62, 443.1, "Silur"),
+    ("O", 443.1, 486.85, "Ordovisium"),
+]
+# Lembar Jawa skala 1:100.000 memakai satu huruf kala Tersier (Pb = Pliosen, Mt = Miosen, Oml = Oligo-Miosen).
+# Notasi ini berbenturan dengan zaman Paleozoikum, sehingga hanya dipakai bila umur sumber mendukungnya.
+SYMBOL_ALTERNATES: list[tuple[str, float, float, str]] = [
+    ("Om", 5.333, 33.9, "Oligosen - Miosen"),
+    ("O", 23.03, 33.9, "Oligosen"),
+    ("M", 5.333, 23.03, "Miosen"),
+    ("P", 2.58, 5.333, "Pliosen"),
+    ("E", 33.9, 56.0, "Eosen"),
+]
+
+
+def symbol_age_candidates(sym: str) -> list[tuple[float, float, str]]:
+    """Semua pembacaan umur yang mungkin dari satu simbol; pembacaan utama di urutan pertama."""
     s = (sym or "").strip()
-    if not s:
-        return None, None, ""
-    prefixes = [
-        ("QT", 0.0117, 5.333, "Plio-Plistosen"),
-        ("Qh", 0.0, 0.0117, "Holosen"),
-        ("Qp", 0.0117, 2.58, "Pleistosen"),
-        ("Q", 0.0, 2.58, "Kuarter"),
-        ("Tp", 2.58, 5.333, "Pliosen"),
-        ("Tm", 5.333, 23.03, "Miosen"),
-        ("To", 23.03, 33.9, "Oligosen"),
-        ("Te", 33.9, 56.0, "Eosen"),
-        ("KT", 33.9, 143.1, "Kapur-Paleogen"),
-        ("JK", 66.0, 201.4, "Jura-Kapur"),
-        ("TR", 201.4, 251.902, "Trias"),
-        ("Tr", 201.4, 251.902, "Trias"),
-        ("CP", 251.902, 358.9, "Karbon-Perm"),
-        ("PC", 251.902, 358.9, "Karbon-Perm"),
-        ("pC", 538.8, 4567.0, "Prakambrium"),
-        ("Pr", 538.8, 4567.0, "Prakambrium"),
-        ("T", 2.58, 66.0, "Tersier"),
-        ("M", 5.333, 23.03, "Miosen"),
-        ("K", 66.0, 143.1, "Kapur"),
-        ("J", 143.1, 201.4, "Jura"),
-        ("P", 251.902, 298.9, "Perm"),
-        ("C", 298.9, 358.9, "Karbon"),
-        ("D", 358.9, 419.62, "Devon"),
-        ("S", 419.62, 443.1, "Silur"),
-        ("O", 443.1, 486.85, "Ordovisium"),
-    ]
-    for pfx, top_ma, base_ma, label in prefixes:
-        if s.startswith(pfx):
-            return top_ma, base_ma, label
-    return None, None, ""
+    primary = next(((t, b, n) for p, t, b, n in SYMBOL_PREFIXES if s.startswith(p)), None)
+    return ([primary] if primary else []) + [(t, b, n) for p, t, b, n in SYMBOL_ALTERNATES if s.startswith(p)]
+
+
+def infer_age_from_symbol(sym: str) -> tuple[float | None, float | None, str]:
+    """Fallback umur dari notasi simbol bila sumber tidak memuat istilah umur."""
+    cands = symbol_age_candidates(sym)
+    return cands[0] if cands else (None, None, "")
 
 
 def main() -> None:

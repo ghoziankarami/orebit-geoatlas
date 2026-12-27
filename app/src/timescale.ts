@@ -68,6 +68,10 @@ const INTERVAL_EN: Record<string, string> = {
   Plio: "Plio",
   Meso: "Mesozoic",
   Paleo: "Paleozoic",
+  Plistosen: "Pleistocene",
+  Proteroz: "Proterozoic",
+  Carbonifer: "Carboniferous",
+  "Tidak tercatat": "Not recorded",
 };
 const PART_EN: Record<string, string> = { Awal: "Early", Tengah: "Middle", Akhir: "Late" };
 

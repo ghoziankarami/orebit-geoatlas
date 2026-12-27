@@ -5,6 +5,7 @@ import { CONFIG, REGIONS } from "./config";
 import { getLang, t } from "./i18n";
 import { LITH_CLASSES } from "./lithology";
 import type { NationalUnit } from "./search";
+import type { LineKind } from "./section_model";
 import { intervalName, periodName } from "./timescale";
 
 export const esc = (v: unknown) =>
@@ -68,6 +69,7 @@ function unitScaleBadge(conf: string | undefined) {
   if (conf === "flagged") {
     return `<span class="conf-badge is-flagged">${esc(t("confBadgeFlagged"))}</span>`;
   }
+  if (conf === "auto") return `<span class="conf-badge is-auto">${esc(t("confBadgeAuto"))}</span>`;
   return `<span class="conf-badge is-curated">${esc(t("confBadgeCurated"))}</span>`;
 }
 
@@ -159,7 +161,7 @@ function nameKind(name: unknown) {
   return /\b(formasi|formation)\b/i.test(String(name ?? "")) ? t("formation") : t("geologicUnit");
 }
 
-type NearbyStructure = { type?: unknown; certainty?: unknown; source?: string };
+type NearbyStructure = { type?: unknown; kind?: LineKind | null; certainty?: unknown; source?: string };
 function structures(lines?: NearbyStructure[]) {
   const unique = new Map<string, NearbyStructure>();
   (lines ?? []).forEach((line) => {
@@ -174,7 +176,7 @@ function structures(lines?: NearbyStructure[]) {
         ? `<ul>${content
             .map(
               (line) =>
-                `<li><strong>${esc(line.type || t("mappedLine"))}</strong>${line.certainty ? ` · ${esc(line.certainty)}` : ""}<span>${esc(line.source === "orebit" ? t("sourceOrebit") : t("sourceMacrostrat"))}</span></li>`,
+                `<li><strong>${esc(line.kind ? t(`lineKind_${line.kind}`) : line.type || t("mappedLine"))}</strong>${line.kind && line.type && getLang() === "id" && String(line.type).toLowerCase() !== t(`lineKind_${line.kind}`).toLowerCase() ? ` · ${esc(line.type)}` : ""}${line.certainty ? ` · ${esc(line.certainty)}` : ""}<span>${esc(line.source === "orebit" ? t("sourceOrebit") : t("sourceMacrostrat"))}</span></li>`,
             )
             .join("")}</ul>`
         : `<p class="muted">${esc(t("noNearbyStructure"))}</p>`;
@@ -215,7 +217,7 @@ function renderOrebit(p: Record<string, unknown>, lines?: NearbyStructure[]) {
     ${qualityWarning ? `<p class="detail-quality">${esc(qualityWarning)}</p>` : ""}
     <dl>
       ${row(t("age"), `${esc(ageText)}<br><span class="muted">${esc(fmtMa(top, base))}</span>${stratPositionBar(top, base, String(p.color_hex || ""))}`)}
-      ${row(t("lith"), esc([lithLabel, p.lith_detail].filter(Boolean).join(" — ") || t("notInSource")))}
+      ${row(t("lith"), `${esc([lithLabel, p.lith_detail].filter(Boolean).join(" — ") || t("notInSource"))}${conf === "curated" ? "" : `<br><span class="muted">${esc(t("lithEstimate"))}</span>`}`)}
       ${area !== undefined && area > 0 ? row(t("areaLabel"), `${area.toLocaleString(getLang(), { maximumFractionDigits: 1 })} km²`) : ""}
       ${row(t("regionLabel"), esc(region ? (getLang() === "id" ? region.labelId : region.labelEn) : p.region))}
       ${p.unit_id !== p.symbol ? row(t("unitCode"), esc(p.unit_id)) : ""}

@@ -51,11 +51,13 @@ try:
     t = ln.type_orig.fillna("").astype(str).str.lower()
     ln["type"] = (
         pd.Series("contact", index=ln.index)
-        .mask(t.str.contains("sesar|fault|subduksi|kelurusan|lineament|intrusi"), "fault")
+        .mask(t.str.contains("sesar|fault|subduksi") & ~t.str.contains("kontak"), "fault")
+        .mask(t.str.contains("kelurusan|lineament"), "lineament")
         .mask(t.str.contains("antiklin|anticline|lipatan|fold"), "anticline")
         .mask(t.str.contains("sinklin|syncline"), "syncline")
     )
-    ln["line_type"] = ln.type_orig.fillna("").astype(str).replace("", "Kontak Geologi")
+    # Kode numerik (mis. "5035", "0") bukan nama jenis garis; pembaca melihat "Kontak Geologi".
+    ln["line_type"] = ln.type_orig.fillna("").astype(str).str.replace(r"^\d*$", "Kontak Geologi", regex=True)
     ln["certainty"] = t.str.contains("duga|inferred|diperkirakan|kelurusan").map({True: "inferred", False: "certain"})
     ln["region"] = region
     ln[["source_id", "region", "type", "line_type", "certainty", "geometry"]].to_file(od / "lines.geojsonl", driver="GeoJSONSeq")

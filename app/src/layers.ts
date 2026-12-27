@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Orebit (Ghozian Islam Karami)
 import type maplibregl from "maplibre-gl";
-import type { ExpressionSpecification } from "maplibre-gl";
+import type { DataDrivenPropertyValueSpecification, ExpressionSpecification } from "maplibre-gl";
 import { CONFIG } from "./config";
 import type { ConfidenceFilter } from "./state";
 import {
@@ -107,8 +107,8 @@ export function addGeologyLayers(map: maplibregl.Map) {
         ...msRange,
         layout: { "line-join": "round" },
         paint: {
-          "line-color": "#1F2B33",
-          "line-width": zoomRamp(4, 0.5, 12, 1.6),
+          "line-color": lineColor,
+          "line-width": lineWidth(4, 0.5, 12, 1.6),
           "line-opacity": CONFIG.orebitTiles ? zoomRamp(6, 0.7, 6.8, 0) : 0.75,
         },
       },
@@ -160,10 +160,10 @@ export function addGeologyLayers(map: maplibregl.Map) {
         minzoom: CONFIG.orebitMinZoom,
         layout: { "line-join": "round" },
         paint: {
-          "line-color": "#1F2B33",
+          "line-color": lineColor,
           // Sesar dan kontak sangat rapat pada skala regional: samar saat jauh, penuh mulai z11
-          "line-width": zoomRamp(6, 0.35, 8, 0.65, 11, 1.2, 16, 2.4),
-          "line-dasharray": ["case", ["==", ["get", "certainty"], "inferred"], ["literal", [3, 2]], ["literal", [1, 0]]],
+          "line-width": lineWidth(6, 0.35, 8, 0.65, 11, 1.2, 16, 2.4),
+          "line-dasharray": lineDash,
           "line-opacity": zoomRamp(6, 0, 7, 0.4, 9, 0.75, 11, 1),
         },
       },
@@ -237,6 +237,30 @@ const obLithColor: ExpressionSpecification = [
   FINE_ZOOM + 0.5,
   orebitLithColor,
 ] as unknown as ExpressionSpecification;
+
+/** Warna garis struktur, dipakai layer peta dan legendanya. */
+export const LINE_COLOR = { fault: "#B42318", fold: "#6D28D9", lineament: "#475569", contact: "#1F2B33" } as const;
+const lineText = ["downcase", ["concat", ["coalesce", ["get", "line_type"], ""], " ", ["coalesce", ["get", "type"], ""]]];
+const hasAny = (...words: string[]) => ["any", ...words.map((w) => ["in", w, lineText])];
+/** Urutan sama dengan structureKind() di section_model.ts. */
+const byLineKind = (contact: unknown, lineament: unknown, fold: unknown, fault: unknown) => [
+  "case",
+  hasAny("kontak", "contact"), contact,
+  hasAny("kelurusan", "lineament"), lineament,
+  hasAny("lipat", "fold", "anticlin", "antiklin", "synclin", "sinklin"), fold,
+  hasAny("sesar", "fault", "thrust", "subduk", "subduct"), fault,
+  contact,
+];
+const lineColor = byLineKind(LINE_COLOR.contact, LINE_COLOR.lineament, LINE_COLOR.fold, LINE_COLOR.fault) as unknown as ExpressionSpecification;
+/** Sesar dan lipatan lebih tebal daripada kontak dan kelurusan pada zoom yang sama. */
+const lineWidth = (...stops: number[]) =>
+  ["interpolate", ["linear"], ["zoom"], ...stops.map((v, i): unknown => (i % 2 ? byLineKind(v * 0.75, v * 0.85, v * 1.25, v * 1.35) : v))] as unknown as DataDrivenPropertyValueSpecification<number>;
+const lineDash = [
+  "case",
+  hasAny("kelurusan", "lineament"), ["literal", [5, 3]],
+  ["==", ["get", "certainty"], "inferred"], ["literal", [3, 2]],
+  ["literal", [1, 0]],
+] as unknown as DataDrivenPropertyValueSpecification<number[]>;
 
 export function setColorMode(map: maplibregl.Map, mode: ColorMode) {
   try {

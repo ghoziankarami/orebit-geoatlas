@@ -33,6 +33,7 @@
 </head>
 <body>
   <div id="map" aria-label="Peta geologi"></div>
+  <div id="mapBusy" class="map-busy" aria-hidden="true" hidden></div>
   <div id="hoverTip" class="hover-tip" role="tooltip" hidden></div>
 
   <aside class="panel" id="panel" data-snap="peek" aria-label="Kontrol peta">
@@ -167,7 +168,9 @@
 
   <aside class="detail" id="detail" hidden aria-live="polite">
     <div class="drawer-ctrl-btns">
-      <button class="close drawer-min" id="detailMin" type="button" aria-expanded="true">▾</button>
+      <button class="close drawer-min" id="detailMin" type="button" aria-expanded="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" /></svg>
+      </button>
       <button class="close" id="detailClose" type="button">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
       </button>
@@ -184,7 +187,9 @@
 
   <aside class="detail wp-panel" id="wpPanel" hidden aria-labelledby="wpPanelTitle">
     <div class="drawer-ctrl-btns">
-      <button class="close drawer-min" id="wpMin" type="button" aria-expanded="true">▾</button>
+      <button class="close drawer-min" id="wpMin" type="button" aria-expanded="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" /></svg>
+      </button>
       <button class="close" id="wpClose" type="button">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
       </button>
@@ -197,6 +202,7 @@
       <label class="wp-field"><span id="t-wpDip"></span><input id="wpDip" type="number" inputmode="numeric" min="0" max="90" step="1" placeholder="45" /></label>
       <p class="wp-err" id="wpStrikeErr" role="alert" hidden></p>
       <p class="wp-err" id="wpDipErr" role="alert" hidden></p>
+      <p class="wp-att-preview" id="wpAttPreview" aria-live="polite" hidden><canvas width="72" height="72" aria-hidden="true"></canvas><span></span></p>
       <p class="opacity-hint wp-rhr" id="t-wpRhr"></p>
     </div>
     <label class="wp-field"><span id="t-wpName"></span><input id="wpName" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" /></label>
@@ -221,7 +227,9 @@
     <header class="transect-head">
       <h2 id="transectTitle"></h2>
       <div class="transect-head-btns">
-        <button class="close drawer-min" id="transectMin" type="button" aria-expanded="true">▾</button>
+        <button class="close drawer-min" id="transectMin" type="button" aria-expanded="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" /></svg>
+        </button>
         <button class="close" id="transectClose" type="button" aria-label="Tutup">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
         </button>
@@ -336,6 +344,8 @@
         <div class="popover-layer-toggles">
           <label class="toggle toggle-compact"><input type="checkbox" id="geologyToggle" checked /> <span id="t-geologyToggle"></span></label>
           <label class="toggle toggle-compact"><input type="checkbox" id="linesToggle" checked /> <span id="t-lines"></span></label>
+          <div class="line-legend" id="lineLegend"></div>
+          <label class="toggle toggle-compact"><input type="checkbox" id="wpToggle" checked /> <span id="t-wpToggle"></span></label>
         </div>
         <div class="popover-op-row">
           <div class="esdm-op-row"><label for="geologyOpacity" id="opacityLabel"></label><output id="opacityValue" for="geologyOpacity">75%</output></div>
