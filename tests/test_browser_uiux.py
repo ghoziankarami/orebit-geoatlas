@@ -1573,6 +1573,83 @@ class TestBrowserUIUX(unittest.TestCase):
             m_ctx.close()
             browser.close()
 
+    def test_wp16_shp_zip_crs_cpg_roundtrip(self) -> None:
+        """Real binary SHP ZIP (.shp/.shx/.dbf/.prj/.cpg) preserves UTM->WGS84 CRS & Windows-1252 text across export/reimport."""
+        import io
+        import struct
+
+        # Point geometry: UTM Zone 48S (Easting 790000, Northing 9230000 -> ~107.624E, -6.959S, West Java)
+        rec_content = struct.pack("<i2d", 1, 790000.0, 9230000.0)
+        shp_len_words = (100 + 8 + len(rec_content)) // 2
+        shp = (
+            struct.pack(">7i", 9994, 0, 0, 0, 0, 0, shp_len_words)
+            + struct.pack("<2i8d", 1000, 1, 790000.0, 9230000.0, 790000.0, 9230000.0, 0.0, 0.0, 0.0, 0.0)
+            + struct.pack(">2i", 1, len(rec_content) // 2)
+            + rec_content
+        )
+        shx = (
+            struct.pack(">7i", 9994, 0, 0, 0, 0, 0, (100 + 8) // 2)
+            + struct.pack("<2i8d", 1000, 1, 790000.0, 9230000.0, 790000.0, 9230000.0, 0.0, 0.0, 0.0, 0.0)
+            + struct.pack(">2i", 50, len(rec_content) // 2)
+        )
+        val_bytes = "Gamping — Café".encode("cp1252").ljust(24, b" ")
+        dbf_hdr = struct.pack("<4BIHH20x", 3, 26, 12, 30, 1, 65, 25)
+        dbf_field = b"NAMA".ljust(11, b"\x00") + b"C" + b"\x00" * 4 + bytes([24, 0]) + b"\x00" * 14
+        dbf = dbf_hdr + dbf_field + b"\x0d" + b" " + val_bytes + b"\x1a"
+        prj = (
+            'PROJCS["WGS_1984_UTM_Zone_48S",GEOGCS["GCS_WGS_1984",'
+            'DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],'
+            'PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],'
+            'PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],'
+            'PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",105.0],'
+            'PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]'
+        )
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("sampel.shp", shp)
+            zf.writestr("sampel.shx", shx)
+            zf.writestr("sampel.dbf", dbf)
+            zf.writestr("sampel.prj", prj)
+            zf.writestr("sampel.cpg", "Windows-1252")
+        zip_bytes = buf.getvalue()
+
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="id-ID")
+            route_external_hermetic(ctx, self.base_url)
+            page = ctx.new_page()
+            perr, _ = attach_error_guards(page)
+            page.on("dialog", lambda d: d.accept())
+            page.goto(self.app_url, wait_until="domcontentloaded")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
+            page.locator("#shpFileInput").set_input_files(
+                {"name": "sampel_utm48s.zip", "mimeType": "application/zip", "buffer": zip_bytes}
+            )
+            page.locator("#toolsSummary").click()
+            row = page.locator("#shpLayerList .my-layer")
+            row.wait_for(state="visible")
+            self.assertIn("sampel_utm48s.shp", row.inner_text())
+            self.assertIn(".cpg", page.locator("#shpFileInput").get_attribute("accept") or "")
+            with page.expect_download() as dl:
+                page.locator("#shpBackup").click()
+            exported_zip = dl.value.path().read_bytes()
+            with zipfile.ZipFile(io.BytesIO(exported_zip)) as zf:
+                gj = json.loads(zf.read("1-sampel_utm48s.geojson").decode("utf-8"))
+            feat = gj["features"][0]
+            lng, lat = feat["geometry"]["coordinates"]
+            self.assertTrue(107.4 < lng < 107.9 and -7.2 < lat < -6.7, (lng, lat))
+            self.assertEqual(feat["properties"]["NAMA"], "Gamping — Café")
+            # Clear & re-import exported GeoJSON archive
+            row.locator('[data-act="delete"]').click()
+            page.wait_for_function("document.querySelectorAll('#shpLayerList .my-layer').length === 0")
+            page.locator("#shpFileInput").set_input_files(
+                {"name": "geoatlas.zip", "mimeType": "application/zip", "buffer": exported_zip}
+            )
+            row.wait_for(state="visible")
+            self.assertEqual(perr, [])
+            ctx.close()
+            browser.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
