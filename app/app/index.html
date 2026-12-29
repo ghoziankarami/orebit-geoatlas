@@ -331,6 +331,17 @@
         <span class="overlay-badge" id="overlayBadge" hidden>0</span>
       </summary>
       <div class="tools-popover">
+        <div class="popover-row">
+          <p class="popover-label" id="t-shpTitle"></p>
+          <button type="button" class="link-btn" id="shpClearBtn" hidden></button>
+        </div>
+        <input type="file" id="shpFileInput" accept=".zip,.kmz,.shp,.dbf,.prj,.geojson,.json,.kml" multiple hidden />
+        <div class="esdm-list esdm-list-compact" id="shpLayerList"></div>
+        <button type="button" class="btn shp-import-btn" id="shpImportBtn"></button>
+        <button type="button" class="link-btn" id="shpBackup" hidden></button>
+        <a class="link-btn" id="shpAccount" href="https://orebit.id/akun/#proyek" target="_blank" rel="noopener"></a>
+        <details id="shpImportSummary" class="shp-summary" hidden></details>
+        <div class="popover-sep"></div>
         <p class="popover-label" id="t-basemapTitle"></p>
         <div class="basemap-group" id="basemapGroup" role="group">
           <button type="button" data-base="light" id="t-baseLight" aria-pressed="true"></button>
@@ -351,15 +362,6 @@
           <div class="esdm-op-row"><label for="geologyOpacity" id="opacityLabel"></label><output id="opacityValue" for="geologyOpacity">75%</output></div>
           <input type="range" id="geologyOpacity" min="0" max="100" step="5" value="75" aria-labelledby="opacityLabel" />
         </div>
-        <div class="popover-sep"></div>
-        <div class="popover-row">
-          <p class="popover-label" id="t-shpTitle"></p>
-          <button type="button" class="link-btn" id="shpClearBtn" hidden></button>
-        </div>
-        <input type="file" id="shpFileInput" accept=".zip,.kmz,.shp,.dbf,.prj,.geojson,.json,.kml" multiple hidden />
-        <div class="esdm-list esdm-list-compact" id="shpLayerList"></div>
-        <button type="button" class="btn shp-import-btn" id="shpImportBtn"></button>
-        <details id="shpImportSummary" class="shp-summary" hidden></details>
         <div class="popover-sep"></div>
         <div class="popover-row">
           <p class="popover-label" id="t-esdmTitle"></p>

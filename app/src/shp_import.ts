@@ -8,7 +8,7 @@ import { QUERY_LAYERS, styleReady } from "./layers";
 import { LITH_CLASSES } from "./lithology";
 import type { NationalUnit } from "./search";
 import { WP_LAYER } from "./waypoints";
-import { crc32 } from "./zip";
+import { buildZip, crc32 } from "./zip";
 
 export interface ImportedFeatureCollection {
   type: "FeatureCollection";
@@ -571,12 +571,14 @@ export function createShpImportController(
   getNationalUnits?: () => NationalUnit[],
   opts: {
     /** Dipanggil saat jumlah atau visibilitas layer berubah. */
+    saveBlob?: (blob: Blob, filename: string) => void;
     onChange?: () => void;
     /** true saat klik peta sedang dipakai alat lain (menggambar lintasan, menempatkan waypoint). */
     isBusy?: () => boolean;
   } = {},
 ) {
   const input = document.getElementById("shpFileInput") as HTMLInputElement | null;
+  const backup = document.getElementById("shpBackup");
   const clearBtn = document.getElementById("shpClearBtn") as HTMLButtonElement | null;
   const summaryEl = document.getElementById("shpImportSummary") as HTMLElement | null;
   const listEl = document.getElementById("shpLayerList");
@@ -734,6 +736,7 @@ export function createShpImportController(
       .join("");
     const html = layers.length ? `${rows}<p class="opacity-hint">${esc(t(stored ? "shpStored" : "shpNotSaved"))}</p>` : `<p class="opacity-hint">${esc(t("shpNoLayers"))}</p>`;
     if (listEl) listEl.innerHTML = html;
+    if (backup) backup.hidden = !layers.length;
     if (clearBtn) clearBtn.hidden = layers.length < 2;
     if (hadFocus && focused?.act) {
       listEl?.querySelector<HTMLElement>(`[data-act="${focused.act}"][data-id="${focused.id}"]`)?.focus();
@@ -925,6 +928,18 @@ export function createShpImportController(
     if (!input.files) return;
     await handleFiles(input.files);
     input.value = "";
+  });
+  backup?.addEventListener("click", () => {
+    try {
+      const encoder = new TextEncoder();
+      const entries = layers.map((layer, i) => ({
+        name: `${i + 1}-${layer.name.replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]/gi, "_")}.geojson`,
+        data: encoder.encode(JSON.stringify(layer.fc)),
+      }));
+      opts.saveBlob?.(new Blob([buildZip(entries)], { type: "application/zip" }), "geoatlas.zip");
+    } catch {
+      toast(t("shpBackupFailed"));
+    }
   });
   clearBtn?.addEventListener("click", () => {
     if (window.confirm(t("shpClearConfirm"))) void remove(layers.map((l) => l.id));

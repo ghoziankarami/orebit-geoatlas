@@ -1062,6 +1062,8 @@ const TEXT_IDS: Record<string, Key> = {
   snapFull: "sheetSnapFull",
   "t-shpTitle": "shpTitle",
   shpImportBtn: "shpImportBtn",
+  shpBackup: "shpBackup",
+  shpAccount: "shpAccount",
   shpClearBtn: "shpClearBtn",
 };
 const LABEL_IDS: Record<string, Key> = {
@@ -1648,6 +1650,7 @@ const fieldPkg = createFieldPackage({
 
 // ---------- Layer Saya (impor SHP / GeoJSON / KML) ----------
 const shpImport = createShpImportController(map, pushViewHistory, toast, getLoadedNationalUnits, {
+  saveBlob,
   onChange: syncOverlayBadge,
   isBusy: () => wp.isPlacing() || transect.isActive(),
 });

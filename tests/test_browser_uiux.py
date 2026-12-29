@@ -11,6 +11,7 @@ import json
 import re
 import threading
 import unittest
+import zipfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -1243,6 +1244,12 @@ class TestBrowserUIUX(unittest.TestCase):
                     page.locator("#toolsSummary").click()
                     row.wait_for(state="visible")
                     self.assertIn("blok.geojson", row.inner_text())
+                    self.assertTrue(page.locator("#shpAccount").get_attribute("href").endswith("/akun/#proyek"))
+                    with page.expect_download() as backup:
+                        page.locator("#shpBackup").click()
+                    with zipfile.ZipFile(backup.value.path()) as archive:
+                        saved = json.loads(archive.read("1-blok.geojson"))
+                        self.assertEqual(saved["features"][0]["properties"]["BLOK"], "Blok Uji")
                     self.assertTrue(page.locator('#esdmLayerList input[data-esdm="ppkh"]').is_checked())
                     self.assertEqual(slider.input_value(), "40")
                     self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "2")
