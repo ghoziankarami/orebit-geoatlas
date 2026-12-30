@@ -1391,3 +1391,4 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6px; st
   .transect-panel .transect-ve:nth-child(2) { margin-right: auto; }
   .transect-panel .transect-actions .btn { min-height: 32px; padding: 0 8px; font-size: var(--fs-xs); white-space: nowrap; }
 }
+#shpBackup,#shpAccount{display:flex;align-items:center;min-height:44px;white-space:normal;text-align:left}#shpBackup[hidden]{display:none}

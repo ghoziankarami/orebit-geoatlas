@@ -8,7 +8,7 @@ import { QUERY_LAYERS, styleReady } from "./layers";
 import { LITH_CLASSES } from "./lithology";
 import type { NationalUnit } from "./search";
 import { WP_LAYER } from "./waypoints";
-import { crc32 } from "./zip";
+import { buildZip, crc32 } from "./zip";
 
 export interface ImportedFeatureCollection {
   type: "FeatureCollection";
@@ -265,15 +265,32 @@ function parseShpBuffer(buf: ArrayBuffer): Array<{ type: "Point" | "MultiPoint" 
   return geoms;
 }
 
+/** Peta label .cpg (ESRI code page) ke label TextDecoder; fallback UTF-8 agar berkas lama tetap terbaca. */
+function resolveDbfEncoding(cpgText: string | null): string {
+  const raw = (cpgText ?? "").replace(/^\ufeff/, "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (!raw || raw === "utf-8" || raw === "utf8" || raw === "65001") return "utf-8";
+  if (raw === "windows-1252" || raw === "cp1252" || raw === "1252" || raw === "ansi" || raw === "ansi-1252") return "windows-1252";
+  if (raw === "iso-8859-1" || raw === "iso88591" || raw === "iso-88591" || raw === "88591" || raw === "latin1" || raw === "latin-1" || raw === "28591") return "windows-1252";
+  if (raw === "iso-8859-15" || raw === "latin9" || raw === "28605") return "iso-8859-15";
+  if (raw === "windows-1250" || raw === "cp1250" || raw === "1250" || raw === "ansi-1250") return "windows-1250";
+  if (raw === "windows-1251" || raw === "cp1251" || raw === "1251" || raw === "ansi-1251") return "windows-1251";
+  if (raw === "shift-jis" || raw === "sjis" || raw === "932") return "shift_jis";
+  try {
+    return new TextDecoder(raw).encoding;
+  } catch {
+    return "utf-8";
+  }
+}
+
 /** Satu entri per record .shp; baris yang ditandai terhapus menjadi null agar atribut tidak bergeser ke fitur lain. */
-function parseDbfBuffer(buf: ArrayBuffer): (Record<string, unknown> | null)[] {
+function parseDbfBuffer(buf: ArrayBuffer, cpgText: string | null = null): (Record<string, unknown> | null)[] {
   const dv = new DataView(buf);
   const bytes = new Uint8Array(buf);
   if (buf.byteLength < 32) return [];
   const numRecords = dv.getUint32(4, true);
   const headerLen = dv.getUint16(8, true);
   const recordLen = dv.getUint16(10, true);
-  const dec = new TextDecoder("utf-8", { fatal: false });
+  const dec = new TextDecoder(resolveDbfEncoding(cpgText), { fatal: false });
 
   const fields: { name: string; type: string; len: number }[] = [];
   let fOff = 32;
@@ -458,7 +475,8 @@ export async function parseImportedFiles(
     } else if (/\.shp$/i.test(name)) {
       const dbf = sibling(path, ".dbf");
       const prj = sibling(path, ".prj");
-      const attrs = dbf ? parseDbfBuffer(dbf) : [];
+      const cpg = sibling(path, ".cpg");
+      const attrs = dbf ? parseDbfBuffer(dbf, cpg ? utf8(cpg) : null) : [];
       const features: ImportedFeatureCollection["features"] = [];
       parseShpBuffer(buf).forEach((geometry, idx) => {
         if (geometry && attrs[idx] !== null) {
@@ -571,12 +589,14 @@ export function createShpImportController(
   getNationalUnits?: () => NationalUnit[],
   opts: {
     /** Dipanggil saat jumlah atau visibilitas layer berubah. */
+    saveBlob?: (blob: Blob, filename: string) => void;
     onChange?: () => void;
     /** true saat klik peta sedang dipakai alat lain (menggambar lintasan, menempatkan waypoint). */
     isBusy?: () => boolean;
   } = {},
 ) {
   const input = document.getElementById("shpFileInput") as HTMLInputElement | null;
+  const backup = document.getElementById("shpBackup");
   const clearBtn = document.getElementById("shpClearBtn") as HTMLButtonElement | null;
   const summaryEl = document.getElementById("shpImportSummary") as HTMLElement | null;
   const listEl = document.getElementById("shpLayerList");
@@ -734,6 +754,7 @@ export function createShpImportController(
       .join("");
     const html = layers.length ? `${rows}<p class="opacity-hint">${esc(t(stored ? "shpStored" : "shpNotSaved"))}</p>` : `<p class="opacity-hint">${esc(t("shpNoLayers"))}</p>`;
     if (listEl) listEl.innerHTML = html;
+    if (backup) backup.hidden = !layers.length;
     if (clearBtn) clearBtn.hidden = layers.length < 2;
     if (hadFocus && focused?.act) {
       listEl?.querySelector<HTMLElement>(`[data-act="${focused.act}"][data-id="${focused.id}"]`)?.focus();
@@ -925,6 +946,18 @@ export function createShpImportController(
     if (!input.files) return;
     await handleFiles(input.files);
     input.value = "";
+  });
+  backup?.addEventListener("click", () => {
+    try {
+      const encoder = new TextEncoder();
+      const entries = layers.map((layer, i) => ({
+        name: `${i + 1}-${layer.name.replace(/\.[^.]+$/, "").replace(/[^a-z0-9_-]/gi, "_")}.geojson`,
+        data: encoder.encode(JSON.stringify(layer.fc)),
+      }));
+      opts.saveBlob?.(new Blob([buildZip(entries)], { type: "application/zip" }), "geoatlas.zip");
+    } catch {
+      toast(t("shpBackupFailed"));
+    }
   });
   clearBtn?.addEventListener("click", () => {
     if (window.confirm(t("shpClearConfirm"))) void remove(layers.map((l) => l.id));

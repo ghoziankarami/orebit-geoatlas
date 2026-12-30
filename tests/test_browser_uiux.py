@@ -11,6 +11,7 @@ import json
 import re
 import threading
 import unittest
+import zipfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -1243,6 +1244,12 @@ class TestBrowserUIUX(unittest.TestCase):
                     page.locator("#toolsSummary").click()
                     row.wait_for(state="visible")
                     self.assertIn("blok.geojson", row.inner_text())
+                    self.assertTrue(page.locator("#shpAccount").get_attribute("href").endswith("/akun/#proyek"))
+                    with page.expect_download() as backup:
+                        page.locator("#shpBackup").click()
+                    with zipfile.ZipFile(backup.value.path()) as archive:
+                        saved = json.loads(archive.read("1-blok.geojson"))
+                        self.assertEqual(saved["features"][0]["properties"]["BLOK"], "Blok Uji")
                     self.assertTrue(page.locator('#esdmLayerList input[data-esdm="ppkh"]').is_checked())
                     self.assertEqual(slider.input_value(), "40")
                     self.assertEqual(page.locator("#overlayBadge").inner_text().strip(), "2")
@@ -1564,6 +1571,114 @@ class TestBrowserUIUX(unittest.TestCase):
             self.assertEqual(m_perr, [], f"Unexpected field-mode pageerrors: {m_perr}")
             self.assertEqual(m_cerr, [], f"Unexpected field-mode console.errors: {m_cerr}")
             m_ctx.close()
+            browser.close()
+
+    def test_wp16_shp_zip_crs_cpg_roundtrip(self) -> None:
+        """Real binary SHP ZIP (.shp/.shx/.dbf/.prj/.cpg) preserves UTM->WGS84 CRS & Windows-1252 text across export/reimport."""
+        import io
+        import struct
+
+        # Point geometry: UTM Zone 48S (Easting 790000, Northing 9230000 -> ~107.624E, -6.959S, West Java)
+        rec_content = struct.pack("<i2d", 1, 790000.0, 9230000.0)
+        shp_len_words = (100 + 8 + len(rec_content)) // 2
+        shp = (
+            struct.pack(">7i", 9994, 0, 0, 0, 0, 0, shp_len_words)
+            + struct.pack("<2i8d", 1000, 1, 790000.0, 9230000.0, 790000.0, 9230000.0, 0.0, 0.0, 0.0, 0.0)
+            + struct.pack(">2i", 1, len(rec_content) // 2)
+            + rec_content
+        )
+        shx = (
+            struct.pack(">7i", 9994, 0, 0, 0, 0, 0, (100 + 8) // 2)
+            + struct.pack("<2i8d", 1000, 1, 790000.0, 9230000.0, 790000.0, 9230000.0, 0.0, 0.0, 0.0, 0.0)
+            + struct.pack(">2i", 50, len(rec_content) // 2)
+        )
+        val_bytes = "Gamping — Café".encode("cp1252").ljust(24, b" ")
+        dbf_hdr = struct.pack("<4BIHH20x", 3, 26, 12, 30, 1, 65, 25)
+        dbf_field = b"NAMA".ljust(11, b"\x00") + b"C" + b"\x00" * 4 + bytes([24, 0]) + b"\x00" * 14
+        dbf = dbf_hdr + dbf_field + b"\x0d" + b" " + val_bytes + b"\x1a"
+        prj = (
+            'PROJCS["WGS_1984_UTM_Zone_48S",GEOGCS["GCS_WGS_1984",'
+            'DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],'
+            'PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],'
+            'PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],'
+            'PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",105.0],'
+            'PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]'
+        )
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("sampel.shp", shp)
+            zf.writestr("sampel.shx", shx)
+            zf.writestr("sampel.dbf", dbf)
+            zf.writestr("sampel.prj", prj)
+            zf.writestr("sampel.cpg", "Windows-1252")
+        zip_bytes = buf.getvalue()
+
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="id-ID")
+            route_external_hermetic(ctx, self.base_url)
+            page = ctx.new_page()
+            perr, _ = attach_error_guards(page)
+            page.on("dialog", lambda d: d.accept())
+            page.goto(self.app_url, wait_until="domcontentloaded")
+            page.wait_for_selector("#regionBar .region-chip", state="attached")
+            page.locator("#shpFileInput").set_input_files(
+                {"name": "sampel_utm48s.zip", "mimeType": "application/zip", "buffer": zip_bytes}
+            )
+            page.locator("#toolsSummary").click()
+            row = page.locator("#shpLayerList .my-layer")
+            row.wait_for(state="visible")
+            self.assertIn("sampel_utm48s.shp", row.inner_text())
+            self.assertIn(".cpg", page.locator("#shpFileInput").get_attribute("accept") or "")
+            with page.expect_download() as dl:
+                page.locator("#shpBackup").click()
+            exported_zip = dl.value.path().read_bytes()
+            with zipfile.ZipFile(io.BytesIO(exported_zip)) as zf:
+                gj = json.loads(zf.read("1-sampel_utm48s.geojson").decode("utf-8"))
+            feat = gj["features"][0]
+            lng, lat = feat["geometry"]["coordinates"]
+            self.assertTrue(107.4 < lng < 107.9 and -7.2 < lat < -6.7, (lng, lat))
+            self.assertEqual(feat["properties"]["NAMA"], "Gamping — Café")
+            # Clear & re-import exported GeoJSON archive
+            row.locator('[data-act="delete"]').click()
+            page.wait_for_function("document.querySelectorAll('#shpLayerList .my-layer').length === 0")
+            page.locator("#shpFileInput").set_input_files(
+                {"name": "geoatlas.zip", "mimeType": "application/zip", "buffer": exported_zip}
+            )
+            row.wait_for(state="visible")
+            row.locator('[data-act="delete"]').click()
+            page.wait_for_function("document.querySelectorAll('#shpLayerList .my-layer').length === 0")
+
+            # Verify additional .cpg labels: ANSI 1252, 88591, 1251
+            for slug, cpg_label, text_val, enc in (
+                ("ansi1252", "ANSI 1252", "Gamping — Café", "cp1252"),
+                ("c88591", "88591", "Zona Café", "latin-1"),
+                ("c1251", "1251", "Порода", "cp1251"),
+            ):
+                vb = text_val.encode(enc).ljust(24, b" ")
+                dbf_v = dbf_hdr + dbf_field + b"\x0d" + b" " + vb + b"\x1a"
+                zbuf = io.BytesIO()
+                with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as zf:
+                    zf.writestr(f"{slug}.shp", shp)
+                    zf.writestr(f"{slug}.shx", shx)
+                    zf.writestr(f"{slug}.dbf", dbf_v)
+                    zf.writestr(f"{slug}.prj", prj)
+                    zf.writestr(f"{slug}.cpg", cpg_label)
+                page.locator("#shpFileInput").set_input_files(
+                    {"name": f"{slug}.zip", "mimeType": "application/zip", "buffer": zbuf.getvalue()}
+                )
+                row.wait_for(state="visible")
+                self.assertIn(f"{slug}.shp", row.inner_text())
+                with page.expect_download() as dl2:
+                    page.locator("#shpBackup").click()
+                with zipfile.ZipFile(io.BytesIO(dl2.value.path().read_bytes())) as zf:
+                    gj2 = json.loads(zf.read(f"1-{slug}.geojson").decode("utf-8"))
+                self.assertEqual(gj2["features"][0]["properties"]["NAMA"], text_val, (cpg_label, gj2))
+                row.locator('[data-act="delete"]').click()
+                page.wait_for_function("document.querySelectorAll('#shpLayerList .my-layer').length === 0")
+
+            self.assertEqual(perr, [])
+            ctx.close()
             browser.close()
 
 
