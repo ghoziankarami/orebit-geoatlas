@@ -1646,6 +1646,37 @@ class TestBrowserUIUX(unittest.TestCase):
                 {"name": "geoatlas.zip", "mimeType": "application/zip", "buffer": exported_zip}
             )
             row.wait_for(state="visible")
+            row.locator('[data-act="delete"]').click()
+            page.wait_for_function("document.querySelectorAll('#shpLayerList .my-layer').length === 0")
+
+            # Verify additional .cpg labels: ANSI 1252, 88591, 1251
+            for slug, cpg_label, text_val, enc in (
+                ("ansi1252", "ANSI 1252", "Gamping — Café", "cp1252"),
+                ("c88591", "88591", "Zona Café", "latin-1"),
+                ("c1251", "1251", "Порода", "cp1251"),
+            ):
+                vb = text_val.encode(enc).ljust(24, b" ")
+                dbf_v = dbf_hdr + dbf_field + b"\x0d" + b" " + vb + b"\x1a"
+                zbuf = io.BytesIO()
+                with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as zf:
+                    zf.writestr(f"{slug}.shp", shp)
+                    zf.writestr(f"{slug}.shx", shx)
+                    zf.writestr(f"{slug}.dbf", dbf_v)
+                    zf.writestr(f"{slug}.prj", prj)
+                    zf.writestr(f"{slug}.cpg", cpg_label)
+                page.locator("#shpFileInput").set_input_files(
+                    {"name": f"{slug}.zip", "mimeType": "application/zip", "buffer": zbuf.getvalue()}
+                )
+                row.wait_for(state="visible")
+                self.assertIn(f"{slug}.shp", row.inner_text())
+                with page.expect_download() as dl2:
+                    page.locator("#shpBackup").click()
+                with zipfile.ZipFile(io.BytesIO(dl2.value.path().read_bytes())) as zf:
+                    gj2 = json.loads(zf.read(f"1-{slug}.geojson").decode("utf-8"))
+                self.assertEqual(gj2["features"][0]["properties"]["NAMA"], text_val, (cpg_label, gj2))
+                row.locator('[data-act="delete"]').click()
+                page.wait_for_function("document.querySelectorAll('#shpLayerList .my-layer').length === 0")
+
             self.assertEqual(perr, [])
             ctx.close()
             browser.close()

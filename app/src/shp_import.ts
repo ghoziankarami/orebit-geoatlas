@@ -269,10 +269,11 @@ function parseShpBuffer(buf: ArrayBuffer): Array<{ type: "Point" | "MultiPoint" 
 function resolveDbfEncoding(cpgText: string | null): string {
   const raw = (cpgText ?? "").replace(/^\ufeff/, "").trim().toLowerCase().replace(/[\s_]+/g, "-");
   if (!raw || raw === "utf-8" || raw === "utf8" || raw === "65001") return "utf-8";
-  if (raw === "windows-1252" || raw === "cp1252" || raw === "1252" || raw === "ansi") return "windows-1252";
-  if (raw === "iso-8859-1" || raw === "latin1" || raw === "latin-1" || raw === "28591") return "windows-1252";
+  if (raw === "windows-1252" || raw === "cp1252" || raw === "1252" || raw === "ansi" || raw === "ansi-1252") return "windows-1252";
+  if (raw === "iso-8859-1" || raw === "iso88591" || raw === "iso-88591" || raw === "88591" || raw === "latin1" || raw === "latin-1" || raw === "28591") return "windows-1252";
   if (raw === "iso-8859-15" || raw === "latin9" || raw === "28605") return "iso-8859-15";
-  if (raw === "windows-1250" || raw === "cp1250" || raw === "1250") return "windows-1250";
+  if (raw === "windows-1250" || raw === "cp1250" || raw === "1250" || raw === "ansi-1250") return "windows-1250";
+  if (raw === "windows-1251" || raw === "cp1251" || raw === "1251" || raw === "ansi-1251") return "windows-1251";
   if (raw === "shift-jis" || raw === "sjis" || raw === "932") return "shift_jis";
   try {
     return new TextDecoder(raw).encoding;
